@@ -1,8 +1,8 @@
 {
   "name": "siyuan-quickadd",
   "author": "chen",
-  "url": "https://github.com/chenrongchaogiveme/siyuan-quickadd",
-  "version": "1.0.3",
+  "url": "https://github.com/Ouaaye/siyuan-quickadd",
+  "version": "1.0.4",
   "minAppVersion": "3.8.0",
   "backends": [
     "all"

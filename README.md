@@ -2,7 +2,7 @@
 
 类似 [Obsidian QuickAdd](https://github.com/chhoumann/quickadd) 的思源笔记插件,：把「记录想法」「新建笔记」「一串组合操作」变成一次点击 / 一个快捷键。
 
-> 当前版本：`1.0.3`，适配思源 3.8.9，零构建,更低版本的思源没有经过测试（直接运行 `index.js`）。
+> 当前版本：`1.0.4`，适配思源 3.8.9，零构建,更低版本的思源没有经过测试（直接运行 `index.js`）。
 
 ## 功能
 
@@ -32,7 +32,7 @@
 {
   "name": "siyuan-quickadd",
   "displayName": "QuickAdd 快速添加",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "enabled": true,
   "incompatible": false,
   "disabledInPublish": false,
