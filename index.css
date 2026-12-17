@@ -60,22 +60,34 @@
     border: 1px solid var(--b3-border-color);
 }
 
+.qa-search:focus-within {
+    border-color: var(--b3-theme-primary);
+}
+
 .qa-search .qa-svg {
+    flex-shrink: 0;
     opacity: .5;
 }
 
-.qa-search-input.b3-text-field {
+.qa-panel .qa-search > input.qa-search-input {
     flex: 1;
-    border: 0;
-    background: transparent;
-    box-shadow: none;
-    padding: 9px 0;
+    min-width: 0;
+    appearance: none;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    outline: none !important;
+    box-sizing: border-box;
+    color: var(--b3-theme-on-background);
+    padding: 0;
     height: 38px;
+    font: inherit;
     font-size: 14px;
 }
 
-.qa-search-input.b3-text-field:focus {
-    box-shadow: none;
+.qa-search-input::placeholder {
+    color: var(--b3-theme-on-surface);
 }
 
 .qa-list {

@@ -1,4 +1,5 @@
 
+const {t} = require("./i18n");
 const {hostRequire} = require("./host");
 const {getActiveEditor, insertContent} = hostRequire();
 const {joinHPath} = require("./utils");
@@ -133,7 +134,7 @@ async function pickNotebookId(ctx) {
     }
     const notebooks = await listNotebooks();
     if (!notebooks.length) {
-        throw new Error("没有可用的笔记本");
+        throw new Error(t("noNotebooks"));
     }
     if (notebooks.length === 1) {
         return notebooks[0].id;
@@ -145,7 +146,7 @@ async function resolveTargetDoc(capture, ctx) {
     const target = capture.target || "current";
     if (target === "macro-created") {
         if (!ctx.lastCreatedId) {
-            throw new Error("宏中还没有新建或打开文档");
+            throw new Error(t("macroDocumentMissing"));
         }
         return {
             id: ctx.lastCreatedId,
@@ -156,7 +157,7 @@ async function resolveTargetDoc(capture, ctx) {
     }
     if (target === "current" || target === "cursor") {
         if (!ctx.docId) {
-            throw new Error("请先打开一篇文档");
+            throw new Error(t("openDocumentFirst"));
         }
         return {id: ctx.docId, title: ctx.docTitle, notebook: ctx.notebookId};
     }
@@ -164,25 +165,25 @@ async function resolveTargetDoc(capture, ctx) {
         const notebook = capture.notebook || await pickNotebookId(ctx);
         const id = await createDailyNote(notebook);
         if (!id) {
-            throw new Error("创建日记失败");
+            throw new Error(t("dailyNoteFailed"));
         }
-        return {id: id, title: "日记", notebook: notebook, isDaily: true};
+        return {id: id, title: t("dailyNote"), notebook: notebook, isDaily: true};
     }
     if (target === "docId") {
         const id = String(capture.docId || "").trim();
         if (!id) {
-            throw new Error("未填写目标文档 ID");
+            throw new Error(t("targetIdRequired"));
         }
         return {id: id, title: "", notebook: ""};
     }
     if (target === "path") {
         const notebook = capture.notebook || ctx.notebookId;
         if (!notebook) {
-            throw new Error("请为「指定路径」选择笔记本");
+            throw new Error(t("targetNotebookRequired"));
         }
         const hpath = joinHPath(renderVars(capture.path, ctx));
         if (hpath === "/") {
-            throw new Error("未填写目标文档路径");
+            throw new Error(t("targetPathRequired"));
         }
         let ids = await getIDsByHPath(notebook, hpath);
         if (!ids.length && capture.createIfMissing !== false) {
@@ -190,29 +191,29 @@ async function resolveTargetDoc(capture, ctx) {
             ids = [created];
         }
         if (!ids.length) {
-            throw new Error("找不到文档：" + hpath);
+            throw new Error(t("documentNotFound", {path: hpath}));
         }
         return {id: ids[0], title: hpath.split("/").filter(Boolean).pop() || "", notebook: notebook, created: ids.length && !ids[0] ? false : undefined};
     }
-    throw new Error("未知的目标类型：" + target);
+    throw new Error(t("unknownTarget", {target}));
 }
 
 async function insertMarkdown(target, position, markdown, ctx) {
     const data = String(markdown == null ? "" : markdown);
     if (!data.trim()) {
-        throw new Error("内容为空");
+        throw new Error(t("contentRequired"));
     }
     if (position === "cursor") {
         const result = insertContent({data: data, dataType: "markdown", editor: ctx.protyle});
         if (result && result.status && result.status !== "inserted") {
-            throw new Error("无法在光标处插入：" + result.status);
+            throw new Error(t("cursorInsertFailed", {status: result.status}));
         }
         return target && target.id;
     }
     if (position === "after-block" || position === "child-block") {
         const blockId = getSelectionBlockId();
         if (!blockId) {
-            throw new Error("请将光标放在要插入的块中");
+            throw new Error(t("cursorBlockRequired"));
         }
         if (position === "after-block") {
             await postOk("/api/block/insertBlock", {dataType: "markdown", data: data, previousID: blockId});
@@ -222,7 +223,7 @@ async function insertMarkdown(target, position, markdown, ctx) {
         return target && target.id;
     }
     if (!target || !target.id) {
-        throw new Error("未找到目标文档");
+        throw new Error(t("missingTargetDocument"));
     }
     if (position === "prepend") {
         await postOk("/api/block/prependBlock", {dataType: "markdown", data: data, parentID: target.id});

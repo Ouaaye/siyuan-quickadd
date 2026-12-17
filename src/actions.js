@@ -1,4 +1,5 @@
 
+const {t} = require("./i18n");
 const {hostRequire} = require("./host");
 const {openTab} = hostRequire();
 const {
@@ -84,7 +85,7 @@ async function executeCapture(action, ctx) {
     let markdown = renderVars(capture.content, ctx);
     if (capture.target === "cursor") {
         const docId = await insertMarkdown(null, "cursor", markdown, ctx);
-        return {docId: docId, message: "已插入到光标处"};
+        return {docId: docId, message: t("insertedAtCursor")};
     }
     const target = await resolveTargetDoc(capture, ctx);
     let position = capture.position || "append";
@@ -96,7 +97,7 @@ async function executeCapture(action, ctx) {
     if (capture.openAfter) {
         openDocument(target.id, ctx);
     }
-    return {docId: target.id, message: "已记录到「" + (target.title || target.id) + "」"};
+    return {docId: target.id, message: t("capturedAt", {name: target.title || target.id})};
 }
 
 async function readWorkspaceFile(relPath) {
@@ -108,7 +109,7 @@ async function readWorkspaceFile(relPath) {
         body: JSON.stringify({path: clean}),
     });
     if (!response.ok) {
-        throw new Error("读取模板文件失败：" + response.status);
+        throw new Error(t("templateReadFailed", {status: response.status}));
     }
     return await response.text();
 }
@@ -144,7 +145,7 @@ async function prepareTemplateFolderChoice(action, ctx) {
         const pickedLocation = await ui.pickLocation({
             notebook: tpl.notebook || ctx.notebookId || "",
             basePath: basePath,
-            title: "选择保存位置",
+            title: t("chooseLocation"),
         });
         if (pickedLocation == null) {
             return false;
@@ -157,7 +158,7 @@ async function prepareTemplateFolderChoice(action, ctx) {
     const picked = await ui.pickFolder({
         notebook: notebook,
         basePath: basePath,
-        title: "选择保存路径",
+        title: t("chooseFolder"),
     });
     if (picked == null) {
         return false;
@@ -171,25 +172,25 @@ async function resolveTemplateLocation(tpl, ctx, action) {
     const location = tpl.location || "notebook";
     if (location === "current-folder") {
         if (!ctx.docId) {
-            throw new Error("请先打开一篇文档，或改用「指定笔记本 + 父路径」");
+            throw new Error(t("openDocumentOrSetLocation"));
         }
-        return {notebook: ctx.notebookId, folder: ctx.docPath ? parentFolderOf(ctx.docPath) : "/", label: "当前文档所在目录"};
+        return {notebook: ctx.notebookId, folder: ctx.docPath ? parentFolderOf(ctx.docPath) : "/", label: t("currentDocumentFolder")};
     }
     if (location === "current-doc") {
         if (!ctx.docId) {
-            throw new Error("请先打开一篇文档，或改用「指定笔记本 + 父路径」");
+            throw new Error(t("openDocumentOrSetLocation"));
         }
-        return {notebook: ctx.notebookId, folder: ctx.docPath || "/", label: "当前文档下"};
+        return {notebook: ctx.notebookId, folder: ctx.docPath || "/", label: t("underCurrentDocument")};
     }
     if (location === "current-notebook") {
         if (!ctx.notebookId) {
-            throw new Error("请先打开一篇文档，或改用「指定笔记本 + 父路径」");
+            throw new Error(t("openDocumentOrSetLocation"));
         }
-        return {notebook: ctx.notebookId, folder: "/", label: "当前笔记本根目录"};
+        return {notebook: ctx.notebookId, folder: "/", label: t("currentNotebookRoot")};
     }
     const pickedChoice = action && ctx.templateFolderChoices && ctx.templateFolderChoices[action.id];
     if (pickedChoice) {
-        return {notebook: pickedChoice.notebook, folder: pickedChoice.folder, label: "运行时选择"};
+        return {notebook: pickedChoice.notebook, folder: pickedChoice.folder, label: t("runtimeLocation")};
     }
     if (location === "runtime") {
         const notebook = tpl.notebook || ctx.notebookId || "";
@@ -197,17 +198,17 @@ async function resolveTemplateLocation(tpl, ctx, action) {
         const pickedLocation = await ui.pickLocation({
             notebook: notebook,
             basePath: folder,
-            title: "选择保存位置",
+            title: t("chooseLocation"),
         });
         if (pickedLocation == null) {
-            const error = new Error("已取消选择位置");
+            const error = new Error(t("locationCanceled"));
             error.cancelled = true;
             throw error;
         }
         return {
             notebook: pickedLocation.notebook,
             folder: pickedLocation.folder,
-            label: "运行时选择",
+            label: t("runtimeLocation"),
         };
     }
     const notebook = tpl.notebook || await pickNotebookId(ctx);
@@ -216,16 +217,16 @@ async function resolveTemplateLocation(tpl, ctx, action) {
         const picked = await ui.pickFolder({
             notebook: notebook,
             basePath: folder,
-            title: "选择保存路径",
+            title: t("chooseFolder"),
         });
         if (picked == null) {
-            const error = new Error("已取消选择路径");
+            const error = new Error(t("pathCanceled"));
             error.cancelled = true;
             throw error;
         }
-        return {notebook: notebook, folder: picked, label: "运行时选择"};
+        return {notebook: notebook, folder: picked, label: t("runtimeLocation")};
     }
-    return {notebook: notebook, folder: folder, label: "指定路径"};
+    return {notebook: notebook, folder: folder, label: t("specifiedPath")};
 }
 
 async function executeTemplate(action, ctx) {
@@ -233,12 +234,12 @@ async function executeTemplate(action, ctx) {
     const target = await resolveTemplateLocation(tpl, ctx, action);
     const notebook = target.notebook;
     if (!notebook) {
-        throw new Error("未选择笔记本");
+        throw new Error(t("notebookRequired"));
     }
     const folder = target.folder || "/";
     const title = sanitizeTitle(renderVars(tpl.title || "{{datetime}}", ctx));
     if (!title) {
-        throw new Error("标题为空");
+        throw new Error(t("titleRequired"));
     }
     const hpath = joinHPath(folder, title);
     const existing = await getIDsByHPath(notebook, hpath);
@@ -250,7 +251,7 @@ async function executeTemplate(action, ctx) {
             notebook: notebook,
         }, tpl.openAfter !== false);
         openDocument(existing[0], ctx);
-        return {docId: existing[0], message: "文档已存在，已打开"};
+        return {docId: existing[0], message: t("openedExisting")};
     }
     const childCtx = Object.assign({}, ctx, {title: title, notebookId: notebook});
     const source = tpl.source === "file" ? "file" : "inline";
@@ -258,7 +259,7 @@ async function executeTemplate(action, ctx) {
     if (source === "file") {
         const file = String(tpl.file || "").trim();
         if (!file) {
-            throw new Error("未填写模板文件");
+            throw new Error(t("templateFileRequired"));
         }
         const created = await createDoc(notebook, hpath, "");
         createdId = created;
@@ -310,11 +311,11 @@ async function executeTemplate(action, ctx) {
     if (tpl.openAfter !== false) {
         openDocument(createdId, ctx);
     }
-    return {docId: createdId, message: "已新建「" + title + "」"};
+    return {docId: createdId, message: t("createdDocument", {name: title})};
 }
 
 function cancelledActionError() {
-    const error = new Error("已取消");
+    const error = new Error(t("canceled"));
     error.cancelled = true;
     return error;
 }
@@ -345,7 +346,7 @@ async function runActionWithContext(action, ctx, stack) {
         return null;
     }
     if (action.type === "multi") {
-        throw new Error("选择动作不能再嵌套选择动作");
+        throw new Error(t("nestedChooseAction"));
     }
     if (action.type === "template") {
         const ready = await prepareTemplateFolderChoice(action, ctx);
@@ -372,7 +373,7 @@ async function executeMultiSelection(actions, ctx, options) {
     const stopOnError = opts.stopOnError !== false;
     const queue = (actions || []).filter((action) => action && action.enabled !== false);
     if (!queue.length) {
-        throw new Error("请至少选择一个动作");
+        throw new Error(t("selectAtLeastOne"));
     }
 
     const results = [];
@@ -405,12 +406,12 @@ async function executeMultiSelection(actions, ctx, options) {
 async function executeMacro(action, ctx, stack) {
     const chain = stack || [];
     if (chain.includes(action.id)) {
-        throw new Error("宏出现循环调用：" + action.name);
+        throw new Error(t("macroCycle", {name: action.name}));
     }
     const nextChain = chain.concat(action.id);
     const steps = (action.macro && action.macro.steps) || [];
     if (!steps.length) {
-        throw new Error("宏没有步骤");
+        throw new Error(t("emptyMacro"));
     }
     let last = null;
     for (let i = 0; i < steps.length; i++) {
@@ -424,7 +425,7 @@ async function executeMacro(action, ctx, stack) {
         }
         last = await runActionWithContext(child, ctx, nextChain);
     }
-    return last || {message: "宏已执行"};
+    return last || {message: t("macroFinished")};
 }
 
 function resolveStepAction(step, actions) {
@@ -454,7 +455,7 @@ async function runActionInternal(action, ctx, stack) {
         return executeMacro(action, ctx, stack);
     }
     if (action.type === "multi") {
-        throw new Error("选择动作不能在宏或多选执行中嵌套");
+        throw new Error(t("unsupportedNestedChooseAction"));
     }
     return null;
 }
@@ -469,7 +470,7 @@ async function runAction(action) {
             .map((id) => getApp().settings.actions.find((item) => item.id === id))
             .filter((item) => item && item.enabled !== false && item.type !== "multi");
         if (!children.length) {
-            toast("这个选择动作还没有可执行的子动作", "error");
+            toast(t("emptyChooseAction"), "error");
             return;
         }
         try {
@@ -491,10 +492,10 @@ async function runAction(action) {
             });
             getApp().markRecent(action.id);
             if (multiple && outcome.errors.length) {
-                toast("已执行 " + outcome.results.length + " 个动作，" + outcome.errors.length + " 个失败", "error", 6000);
+                toast(t("actionsRunWithFailures", {count: outcome.results.length, failed: outcome.errors.length}), "error", 6000);
             } else if (getApp().settings.notifyOnRun !== false) {
                 if (multiple) {
-                    toast("已执行 " + outcome.results.length + " 个动作");
+                    toast(t("actionsRun", {count: outcome.results.length}));
                 } else if (outcome.lastResult && outcome.lastResult.message) {
                     toast(outcome.lastResult.message);
                 }
@@ -528,7 +529,7 @@ async function runAction(action) {
 function runActionById(id) {
     const action = getApp() && getApp().settings.actions.find((item) => item.id === id);
     if (!action) {
-        toast("动作不存在或已删除", "error");
+        toast(t("missingAction"), "error");
         return;
     }
     return runAction(action);

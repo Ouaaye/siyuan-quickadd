@@ -1,4 +1,5 @@
 
+const {t} = require("./i18n");
 const {formatDate} = require("./utils");
 
 let resolveStepAction = () => null;
@@ -23,7 +24,7 @@ function collectInputs(template, out) {
         if (INPUT_NAMES.includes(name)) {
             const label = String(arg || "").trim() || "内容";
             if (!list.some((item) => item.key === label)) {
-                list.push({key: label, label: label});
+                list.push({key: label, label: String(arg || "").trim() || t("defaultPrompt")});
             }
         }
         return match;

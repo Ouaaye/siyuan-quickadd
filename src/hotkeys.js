@@ -23,19 +23,24 @@ function normalizeHotkey(value) {
     return order.filter((item) => mods.has(item)).concat(key ? [key] : []).join("+");
 }
 
-function eventHotkey(event) {
-    const mods = [];
-    if (event.ctrlKey) mods.push("ctrl");
-    if (event.altKey) mods.push("alt");
-    if (event.shiftKey) mods.push("shift");
-    if (event.metaKey) mods.push("meta");
-    let key = String(event.key || "").toLowerCase();
-    if (key === " ") key = "space";
-    return mods.concat(key ? [key] : []).join("+");
+function toSiYuanHotkey(value) {
+    const parts = normalizeHotkey(value).split("+");
+    const key = parts.pop();
+    const modifiers = {ctrl: "⌃", alt: "⌥", shift: "⇧", meta: "⌘"};
+    if (!key || Object.hasOwn(modifiers, key) || !parts.some((part) => part !== "shift")) {
+        return "";
+    }
+    const specialKeys = {
+        arrowleft: "←", arrowup: "↑", arrowright: "→", arrowdown: "↓",
+        tab: "⇥", backspace: "⌫", delete: "⌦", enter: "↩", space: "Space",
+        escape: "Escape", home: "Home", end: "End", pageup: "PageUp", pagedown: "PageDown",
+    };
+    const nativeKey = Object.hasOwn(specialKeys, key) ? specialKeys[key] : (/^(?:.|f\d{1,2})$/iu.test(key) ? key.toUpperCase() : "");
+    return nativeKey ? parts.map((part) => modifiers[part]).join("") + nativeKey : "";
 }
 
 
 module.exports = {
     normalizeHotkey,
-    eventHotkey,
+    toSiYuanHotkey,
 };

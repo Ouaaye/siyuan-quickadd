@@ -1,4 +1,5 @@
 
+const {t} = require("./i18n");
 const {hostRequire} = require("./host");
 const {fetchSyncPost} = hostRequire();
 const {delay, trimSlashes, joinHPath, formatDate} = require("./utils");
@@ -10,7 +11,7 @@ async function post(path, payload) {
 async function postOk(path, payload) {
     const response = await post(path, payload);
     if (!response || response.code !== 0) {
-        throw new Error((response && response.msg) || ("请求失败：" + path));
+        throw new Error((response && response.msg) || t("requestFailed", {path}));
     }
     return response.data;
 }
@@ -82,7 +83,7 @@ function resolveFolderChoicePath(basePath, input, notebookName) {
     }
     const parts = text.split("/").filter(Boolean);
     if (parts.some((part) => part === "." || part === "..")) {
-        throw new Error("路径不能包含 . 或 ..");
+        throw new Error(t("invalidPathSegments"));
     }
     return joinHPath(base, parts.join("/"));
 }
@@ -161,7 +162,7 @@ function newNodeId() {
 async function createDocStructured(notebook, hpath, markdown) {
     const parts = trimSlashes(hpath).split("/").filter(Boolean);
     if (!parts.length) {
-        throw new Error("文档路径为空");
+        throw new Error(t("emptyDocumentPath"));
     }
     const resolution = await postOk("/api/filetree/resolveDocPath", {
         notebook: notebook,
@@ -172,7 +173,7 @@ async function createDocStructured(notebook, hpath, markdown) {
         return resolution.resolved.id;
     }
     if (!resolution || !["missing", "resolved"].includes(resolution.status)) {
-        throw new Error("无法唯一解析文档路径：" + hpath);
+        throw new Error(t("ambiguousPath", {path: hpath}));
     }
 
     let parentId = resolution.resolved && resolution.resolved.id ? resolution.resolved.id : null;
@@ -196,7 +197,7 @@ async function createDocStructured(notebook, hpath, markdown) {
         parentId = createdId;
     }
     if (!createdId) {
-        throw new Error("创建文档失败：" + hpath);
+        throw new Error(t("createPathFailed", {path: hpath}));
     }
     return createdId;
 }
@@ -208,7 +209,7 @@ async function createDocRaw(notebook, hpath, markdown) {
             throw new Error("document metadata is not ready: 笔记本索引尚未就绪");
         }
         if (Array.isArray(capabilities.titleFormats) && !capabilities.titleFormats.includes("plain")) {
-            throw new Error("当前笔记本不支持纯文本文档标题");
+            throw new Error(t("unsupportedPlainTitle"));
         }
         return await createDocStructured(notebook, hpath, markdown);
     }
@@ -236,7 +237,7 @@ async function createDocStep(notebook, hpath, markdown) {
             await delay(100 * (attempt + 1));
         }
     }
-    throw lastError || new Error("创建文档失败");
+    throw lastError || new Error(t("documentCreationFailed"));
 }
 
 async function ensureParentDocs(notebook, hpath) {

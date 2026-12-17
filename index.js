@@ -16,6 +16,7 @@ const {configureHost} = pluginRequire("./src/host");
 configureHost(siyuan);
 const {Plugin, Setting} = siyuan;
 const DATA_FILE = "settings.json";
+const {configureI18n, t} = pluginRequire("./src/i18n");
 
 const {
     escapeHtml,
@@ -67,7 +68,7 @@ const {
 } = pluginRequire("./src/api");
 const {
     normalizeHotkey,
-    eventHotkey,
+    toSiYuanHotkey,
 } = pluginRequire("./src/hotkeys");
 
 let App = null;
@@ -87,36 +88,30 @@ class QuickAddPlugin extends Plugin {
     constructor(options) {
         super(options);
         this.settings = defaultSettings();
-        this._hotkeyHandler = null;
         this._commands = new Map();
     }
 
     async onload() {
         App = this;
+        configureI18n(this.i18n, globalThis.window?.siyuan?.config?.lang);
         const saved = await this.loadData(DATA_FILE);
         this.settings = normalizeSettings(saved);
         if (!saved) {
             await this.saveData(DATA_FILE, this.settings);
         }
         this.setupTopBar();
-        this.addCommand({
+        this.registerShortcut({
             langKey: "quickadd-open",
-            langText: "打开 QuickAdd 面板",
-            hotkey: "ctrl+alt+q",
+            langText: t("openPanel"),
             callback: () => QuickAddUI.openPanel(),
-        });
+        }, "ctrl+alt+q");
         this.refreshCommands();
         this.refreshSlash();
-        this.setupHotkeys();
         this.setupSetting();
         console.log("[quickadd] loaded", this.settings.actions.length, "actions");
     }
 
     onunload() {
-        if (this._hotkeyHandler) {
-            document.removeEventListener("keydown", this._hotkeyHandler, true);
-            this._hotkeyHandler = null;
-        }
         try {
             this.removeTopBar("quickadd");
         } catch (e) { /* ignore */ }
@@ -152,8 +147,8 @@ class QuickAddPlugin extends Plugin {
             icon: `<svg viewBox="0 0 32 32" width="16" height="16"><path fill="currentColor" d="M18.9 2 5.4 19.1h7.2L11 30l13.6-17.6h-7.3L18.9 2z"/></svg>`,
             callback: () => QuickAddUI.openPanel(),
             contextMenu: (menu) => {
-                menu.addItem({icon: "iconSettings", label: "动作管理", click: () => QuickAddUI.openManager()});
-                menu.addItem({icon: "iconAdd", label: "新建动作", click: () => QuickAddUI.openEditor(null)});
+                menu.addItem({icon: "iconSettings", label: t("manage"), click: () => QuickAddUI.openManager()});
+                menu.addItem({icon: "iconAdd", label: t("newAction"), click: () => QuickAddUI.openEditor(null)});
             },
         });
     }
@@ -167,15 +162,14 @@ class QuickAddPlugin extends Plugin {
                 const id = action.id;
                 command = {
                     langKey: "qa-" + id,
-                    langText: "",
-                    hotkey: "",
+                    langText: t("runAction", {name: action.name}),
                     callback: () => runActionById(id),
                 };
-                this.addCommand(command);
+                this.registerShortcut(command, action.hotkey);
                 this._commands.set(action.id, command);
             }
             const id = action.id;
-            command.langText = "执行：" + action.name;
+            command.langText = t("runAction", {name: action.name});
             command.enabled = () => {
                 const current = App && App.settings.actions.find((item) => item.id === id);
                 return !!current && current.enabled !== false;
@@ -196,7 +190,7 @@ class QuickAddPlugin extends Plugin {
         const panelEntry = {
             id: "qa-open-panel",
             filter: ["qa", "quickadd", "快速添加", "面板"],
-            html: `<div class="b3-list-item__first"><span class="qa-emoji">⚡</span><span class="b3-list-item__text">QuickAdd 面板</span><span class="b3-list-item__meta">QuickAdd</span></div>`,
+            html: `<div class="b3-list-item__first"><span class="qa-emoji">⚡</span><span class="b3-list-item__text">${escapeHtml(t("panel"))}</span><span class="b3-list-item__meta">QuickAdd</span></div>`,
             callback: () => {
                 void QuickAddUI.openPanel();
             },
@@ -211,27 +205,18 @@ class QuickAddPlugin extends Plugin {
         })));
     }
 
-    setupHotkeys() {
-        this._hotkeyHandler = (event) => {
-            if (!(event.ctrlKey || event.altKey || event.metaKey)) {
-                return;
-            }
-            const combo = eventHotkey(event);
-            if (combo === "ctrl+alt+q") {
-                event.preventDefault();
-                event.stopPropagation();
-                void QuickAddUI.openPanel();
-                return;
-            }
-            const action = this.settings.actions.find((item) => item.enabled !== false && normalizeHotkey(item.hotkey) === combo);
-            if (!action) {
-                return;
-            }
-            event.preventDefault();
-            event.stopPropagation();
-            void runActionById(action.id);
-        };
-        document.addEventListener("keydown", this._hotkeyHandler, true);
+    registerShortcut(command, previousHotkey) {
+        command.hotkey = toSiYuanHotkey(previousHotkey);
+        const keymap = globalThis.window?.siyuan?.config?.keymap?.plugin?.[this.name]?.[command.langKey];
+        if (command.hotkey && keymap && !keymap.bindings && keymap.default === keymap.custom &&
+            (!keymap.default || keymap.default === previousHotkey)) {
+            keymap.custom = command.hotkey;
+        }
+        this.addCommand(command);
+    }
+
+    actionShortcut(actionId) {
+        return this._commands.get(actionId)?.customHotkey || "";
     }
 
     setupSetting() {
@@ -252,30 +237,30 @@ class QuickAddPlugin extends Plugin {
             return input;
         };
         this.setting.addItem({
-            title: "显示顶栏按钮",
-            description: "在顶栏显示 QuickAdd 闪电按钮",
+            title: t("showTopBar"),
+            description: t("showTopBarHint"),
             createActionElement: makeSwitch("showTopBar"),
             direction: "column",
         });
         this.setting.addItem({
-            title: "显示斜杠菜单",
-            description: "在编辑器输入 / 时列出所有动作",
+            title: t("showSlash"),
+            description: t("showSlashHint"),
             createActionElement: makeSwitch("showSlash"),
             direction: "column",
         });
         this.setting.addItem({
-            title: "执行后提示",
-            description: "动作执行完成后显示结果提示",
+            title: t("notifyOnRun"),
+            description: t("notifyOnRunHint"),
             createActionElement: makeSwitch("notifyOnRun"),
             direction: "column",
         });
         this.setting.addItem({
-            title: "动作管理",
-            description: "新增、编辑、排序、导入导出动作",
+            title: t("manage"),
+            description: t("manageHint"),
             createActionElement: () => {
                 const button = document.createElement("button");
                 button.className = "b3-button b3-button--outline";
-                button.textContent = "打开动作管理";
+                button.textContent = t("openManager");
                 button.addEventListener("click", () => QuickAddUI.openManager());
                 return button;
             },

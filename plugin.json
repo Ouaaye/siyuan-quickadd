@@ -2,17 +2,16 @@
   "name": "siyuan-quickadd",
   "author": "chen",
   "url": "https://github.com/Ouaaye/siyuan-quickadd",
-  "version": "1.0.4",
+  "version": "1.1.0",
   "minAppVersion": "3.8.0",
   "backends": [
-    "all"
+    "windows",
+    "darwin",
+    "linux"
   ],
   "frontends": [
     "desktop",
-    "desktop-window",
-    "browser-desktop",
-    "mobile",
-    "browser-mobile"
+    "desktop-window"
   ],
   "displayName": {
     "default": "QuickAdd",
@@ -25,7 +24,9 @@
     "zh_CN": "类 Obsidian QuickAdd：快速记录、模板新建、宏与动作选择菜单"
   },
   "readme": {
-    "default": "README.md"
+    "default": "README.md",
+    "zh-CN": "README.zh-CN.md",
+    "zh_CN": "README.zh-CN.md"
   },
   "keywords": [
     "quickadd",

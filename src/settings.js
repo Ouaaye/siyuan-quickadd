@@ -1,4 +1,5 @@
 
+const {t} = require("./i18n");
 const {uid} = require("./utils");
 
 function defaultActionCapture() {
@@ -52,7 +53,7 @@ function defaultSettings() {
         actions: [
             {
                 id: "act-capture-demo",
-                name: "快速记录",
+                name: t("quickCaptureDemo"),
                 type: "capture",
                 icon: "⚡",
                 hotkey: "",
@@ -61,7 +62,7 @@ function defaultSettings() {
             },
             {
                 id: "act-template-demo",
-                name: "新建笔记",
+                name: t("newNoteDemo"),
                 type: "template",
                 icon: "📝",
                 hotkey: "",
@@ -78,7 +79,7 @@ function defaultSettings() {
 function normalizeAction(raw) {
     const action = Object.assign({
         id: uid(),
-        name: "未命名动作",
+        name: t("untitledAction"),
         type: "capture",
         icon: "⚡",
         hotkey: "",
@@ -90,7 +91,7 @@ function normalizeAction(raw) {
     if (!action.id) {
         action.id = uid();
     }
-    action.name = String(action.name || "未命名动作");
+    action.name = String(action.name || t("untitledAction"));
     action.enabled = action.enabled !== false;
     action.icon = String(action.icon || "⚡");
     action.hotkey = String(action.hotkey || "");
