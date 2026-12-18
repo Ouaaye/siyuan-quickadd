@@ -13,8 +13,54 @@ $folders = @("src", "i18n", "assets")
 $paths = @($files + $folders | ForEach-Object { Get-Item -LiteralPath (Join-Path $root $_) })
 
 if ($Mode -eq "Package") {
+    Add-Type -AssemblyName System.IO.Compression
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+
     $packagePath = Join-Path $root "package.zip"
-    Compress-Archive -LiteralPath $paths.FullName -DestinationPath $packagePath -CompressionLevel Optimal -Force
+    $rootPrefix = $root.TrimEnd("\", "/") + [System.IO.Path]::DirectorySeparatorChar
+    if (Test-Path -LiteralPath $packagePath) {
+        Remove-Item -LiteralPath $packagePath -Force
+    }
+
+    $stream = [System.IO.File]::Open($packagePath, [System.IO.FileMode]::CreateNew)
+    try {
+        $archive = [System.IO.Compression.ZipArchive]::new($stream, [System.IO.Compression.ZipArchiveMode]::Create)
+        try {
+            foreach ($path in $paths) {
+                $packageFiles = if ($path.PSIsContainer) {
+                    Get-ChildItem -LiteralPath $path.FullName -File -Recurse | Sort-Object FullName
+                } else {
+                    $path
+                }
+
+                foreach ($file in $packageFiles) {
+                    $entryName = $file.FullName.Substring($rootPrefix.Length).Replace("\", "/")
+                    [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
+                        $archive,
+                        $file.FullName,
+                        $entryName,
+                        [System.IO.Compression.CompressionLevel]::Optimal
+                    ) | Out-Null
+                }
+            }
+        } finally {
+            $archive.Dispose()
+        }
+    } finally {
+        $stream.Dispose()
+    }
+
+    $checkArchive = [System.IO.Compression.ZipFile]::OpenRead($packagePath)
+    try {
+        $invalidEntries = @($checkArchive.Entries | Where-Object { $_.FullName.Contains("\") })
+        if ($invalidEntries.Count -gt 0) {
+            Remove-Item -LiteralPath $packagePath -Force
+            throw "package.zip contains invalid backslash paths: $($invalidEntries.FullName -join ', ')"
+        }
+    } finally {
+        $checkArchive.Dispose()
+    }
+
     Write-Host "Created $packagePath"
     return
 }

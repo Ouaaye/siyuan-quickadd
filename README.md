@@ -4,7 +4,7 @@ English · [简体中文](README.zh-CN.md)
 
 Inspired by [Obsidian QuickAdd](https://github.com/chhoumann/quickadd), this SiYuan plugin lets you capture an idea, create a note, or run a sequence of actions with one click or shortcut.
 
-> QuickAdd `1.1.0` targets SiYuan's Electron desktop app on Windows, macOS, and Linux. Windows has been tested. macOS and Linux still need testing.
+> QuickAdd `1.2.0` targets SiYuan's desktop app on Windows, macOS, Linux, and HarmonyOS. Windows has been tested. HarmonyOS still needs a native-device retest; macOS and Linux still need testing.
 
 ## Actions
 
@@ -19,6 +19,8 @@ Click the lightning icon in the toolbar or press `Ctrl+Alt+Q` to open the QuickA
 
 Customize the panel shortcut and individual action shortcuts in SiYuan under **Settings → Shortcuts → Plugins**.
 
+QuickAdd restores missing shortcut entries after SiYuan 3.8.x configuration synchronization and preserves custom bindings. If the default shortcut still does not fire, confirm or reassign it under **Settings → Shortcuts → Plugins → QuickAdd**.
+
 ## Installation
 
 Install **QuickAdd** from the SiYuan Bazaar. For a manual installation, extract `package.zip` into `<workspace>/data/plugins/siyuan-quickadd` so `plugin.json` sits directly inside that directory. The [manual installation section](README.zh-CN.md#安装) shows the `petals.json` entry and reload steps.
@@ -31,6 +33,8 @@ Open QuickAdd from the toolbar. A fresh installation includes two example action
 - **New note** creates a document at the notebook root using the date and your title.
 
 Use **Manage actions** to add, edit, reorder, enable, disable, import, or export actions. Saved action names, group names, and templates keep their original wording when you switch the interface language.
+
+Open QuickAdd settings from the command palette by searching **Open QuickAdd settings**, by right-clicking the ⚡ toolbar button, or from the gear beside QuickAdd under **Settings → Bazaar → Downloaded → Plugins**.
 
 ## Variables
 
@@ -76,23 +80,31 @@ By default, execution stops on the first failure. Turn off **Stop when an action
 
 ## Development
 
-Run these commands from the repository root on Windows. The npm scripts require no dependency installation or build step.
+Install the development dependencies once, then build, test, package, or deploy from the repository root:
 
 ```powershell
-node --check index.js
-node --test tests/macro-inputs.test.cjs
+npm install
+npm test
 npm run package
 npm run deploy -- -Target "C:\path\to\workspace\data\plugins\siyuan-quickadd"
 ```
 
-`npm run package` creates `package.zip` in the repository root. `npm run deploy` copies the runtime files to the specified installed plugin directory. Restart SiYuan to load the new files.
+`npm run build` bundles `src/index.js` and its local modules into the single runtime file `index.js`, leaving only `require("siyuan")` for the host. `npm test` rebuilds and runs the regression tests. `npm run package` rebuilds before creating `package.zip`; `npm run deploy` rebuilds before copying the runtime files to the specified plugin directory. Restart SiYuan to load the new files. The root `index.js` is generated; edit files under `src/` instead.
 
 ## Known limitations
 
-- The native HarmonyOS version has a known startup issue. [Issue #3](https://github.com/Ouaaye/siyuan-quickadd/issues/3)
-- Mobile clients have not been tested. This release targets SiYuan's Electron desktop app.
+- Mobile clients have not been tested. HarmonyOS native-device verification is still required.
 
 ## Version history
+
+### v1.2.0
+
+- Fixed startup on native HarmonyOS SiYuan by shipping a single bundle with no Node.js runtime dependencies. [Issue #3](https://github.com/Ouaaye/siyuan-quickadd/issues/3)
+- Fixed the default-shortcut regression introduced in v1.1.0: that release removed the direct `keydown` handler and relied on SiYuan's plugin keymap, which SiYuan 3.8.x overwrites during startup configuration synchronization. QuickAdd now restores missing shortcut entries while preserving custom bindings from **Settings → Shortcuts → Plugins**.
+- Fixed SiYuan 3.8.x loading the older plugin when `workspaceDir` is unavailable, which hid the toolbar button and settings entry; added **Open QuickAdd settings** to the command palette and toolbar context menu.
+- Fixed repeated shortcut presses opening multiple QuickAdd panels; an existing panel is now focused instead.
+- Added HarmonyOS native clipboard support and declared the `harmony` backend in the plugin manifest.
+- Windows desktop remains tested. HarmonyOS native verification is pending.
 
 ### v1.1.0
 

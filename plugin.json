@@ -2,12 +2,13 @@
   "name": "siyuan-quickadd",
   "author": "chen",
   "url": "https://github.com/Ouaaye/siyuan-quickadd",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "minAppVersion": "3.8.0",
   "backends": [
     "windows",
     "darwin",
-    "linux"
+    "linux",
+    "harmony"
   ],
   "frontends": [
     "desktop",

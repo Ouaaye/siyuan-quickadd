@@ -1,9 +1,14 @@
 {
   "name": "siyuan-quickadd",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "scripts": {
-    "package": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/distribute.ps1 -Mode Package",
-    "deploy": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/distribute.ps1 -Mode Deploy"
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && node --test tests/macro-inputs.test.cjs tests/harmony-loader.test.cjs",
+    "package": "npm run build && powershell -NoProfile -ExecutionPolicy Bypass -File scripts/distribute.ps1 -Mode Package",
+    "deploy": "npm run build && powershell -NoProfile -ExecutionPolicy Bypass -File scripts/distribute.ps1 -Mode Deploy"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
   }
 }

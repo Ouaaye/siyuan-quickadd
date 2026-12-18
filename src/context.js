@@ -46,6 +46,11 @@ function getSelectionBlockId() {
 
 async function readClipboard() {
     try {
+        if (window.JSHarmony && window.JSHarmony.readClipboard) {
+            return String(window.JSHarmony.readClipboard() || "");
+        }
+    } catch (e) { /* ignore */ }
+    try {
         if (navigator.clipboard && navigator.clipboard.readText) {
             return await navigator.clipboard.readText();
         }

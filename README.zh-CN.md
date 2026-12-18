@@ -2,11 +2,11 @@
 
 [English](README.md) · 简体中文
 
-类似 [Obsidian QuickAdd](https://github.com/chhoumann/quickadd) 的思源笔记插件,：把「记录想法」「新建笔记」「一串组合操作」变成一次点击 / 一个快捷键。
+类似 [Obsidian QuickAdd](https://github.com/chhoumann/quickadd) 的思源笔记插件：把「记录想法」「新建笔记」「一串组合操作」变成一次点击 / 一个快捷键。
 
-> 当前版本为 `1.1.0`。QuickAdd 面向 Windows、macOS 和 Linux 上的思源桌面版（Electron）。Windows 已实测，macOS 和 Linux 待验证。
+> 当前版本为 `1.2.0`。QuickAdd 面向 Windows、macOS、Linux 和鸿蒙上的思源桌面版。Windows 已实测，鸿蒙原生版还需实机复测，macOS 和 Linux 待验证。
 >
-> 插件无需构建，直接运行 `index.js`。
+> 源码按模块维护，发布用的单文件 `index.js` 由 `npm run build` 生成。
 
 ## 功能
 
@@ -25,6 +25,8 @@
 - 默认触发插件面板快捷键 `Ctrl+Alt+Q`
 - 在思源的「设置 → 快捷键 → 插件」中自定义 QuickAdd 面板和各动作的快捷键
 
+> 如果默认快捷键不生效，可在「设置 → 快捷键 → 插件 → QuickAdd 快速添加」中确认或重新设置；插件会在思源 3.8.x 配置同步后自动恢复被覆盖的快捷键，且不会覆盖你手动设置的自定义绑定。
+
 ## 安装
 
 插件目录：`<工作空间>/data/plugins/siyuan-quickadd`。
@@ -36,7 +38,7 @@
 {
   "name": "siyuan-quickadd",
   "displayName": "QuickAdd 快速添加",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "enabled": true,
   "incompatible": false,
   "disabledInPublish": false,
@@ -56,11 +58,19 @@
 安装后顶栏会出现 ⚡，点击后有两个示例动作：
 
 - **快速记录**：把 `- HH:mm 内容` 追加到当前文档末尾；
-- **新建笔记**：在 `/ `下按「日期 + 标题」新建文档。
+- **新建笔记**：在 `/` 下按「日期 + 标题」新建文档。
 
 在「管理动作」里可以新增、编辑、排序、启停、导入导出动作。
 
+## 设置
 
+插件设置可以通过以下任一方式打开：
+
+- 在命令面板搜索「打开 QuickAdd 设置」；
+- 右键顶栏 ⚡ 按钮，选择「打开 QuickAdd 设置」；
+- 在「设置 → 集市 → 已下载 → 插件」中点击 QuickAdd 右侧的齿轮。
+
+设置项包括「显示顶栏按钮」「显示斜杠菜单」「执行后提示」和「动作管理」入口。
 
 ## 变量
 
@@ -137,25 +147,21 @@
 
 ## 开发
 
-在 Windows 上，从仓库根目录运行以下命令即可打包或同步。插件源码可以直接打包，npm 脚本无需安装依赖。
+首次运行先安装开发依赖，之后即可构建、测试、打包或同步：
 
 ```powershell
+npm install
+npm test
 npm run package
 npm run deploy -- -Target "C:\MyDocument\SiYuan\data\plugins\siyuan-quickadd"
 ```
 
-`package` 在仓库根目录生成 `package.zip`。`deploy` 将运行文件覆盖到指定的思源插件目录，供本机联调。同步后重启思源即可载入新文件。
-
-```powershell
-node --check index.js
-node --test tests/macro-inputs.test.cjs
-```
-
-`index.js` 只负责插件生命周期和模块装配，其余代码按职责拆分在 `src/`：
+`npm run build` 将 `src/index.js` 与本地的 `src/` 模块打成一个根目录 `index.js`，产物只保留 `require("siyuan")`。`npm test` 会先构建再运行回归测试。`package` 会先重新构建再生成 `package.zip`；`deploy` 也会先构建，再把运行文件覆盖到指定的思源插件目录。同步后重启思源即可载入新文件。根目录 `index.js` 是生成文件，不要直接编辑。
 
 ```text
-index.js          插件入口、命令、设置、生命周期
+index.js          构建生成的单文件插件入口
 src/
+  index.js        插件入口源码、命令、设置、生命周期
   host.js         思源宿主 API 注入
   utils.js        通用工具、日期格式化
   vars.js         QuickAdd 模板变量与 Go 模板兼容
@@ -171,10 +177,18 @@ src/
 
 - 宏和多选执行内部不能嵌套「选择动作」；
 - 模板文件模式依赖思源自身的模板渲染，`{{input}}` 等变量会先被本插件替换；
-- 鸿蒙原生版存在已知启动问题，详见 [Issue #3](https://github.com/Ouaaye/siyuan-quickadd/issues/3)。
-- 移动端尚未实测，当前版本仅面向思源桌面版（Electron）。
+- 移动端尚未实测；鸿蒙原生版仍需实机复测。
 
 ## 版本改动
+
+### v1.2.0
+
+- 修复鸿蒙原生思源启动失败：发布产物改为单文件打包，运行时不再依赖 Node.js 的 `module`、`path` 和多文件相对 `require`。感谢 [Issue #3](https://github.com/Ouaaye/siyuan-quickadd/issues/3) 的反馈。
+- 修复 v1.1.0 引入的默认快捷键回归：该版本移除了直接监听 `keydown` 的触发方式，改用思源插件快捷键表，但思源 3.8.x 启动同步配置时会覆盖该表，导致默认快捷键失效。现在会自动恢复缺失的快捷键条目，并保留用户在「设置 → 快捷键 → 插件」中自定义的绑定。
+- 修复思源 3.8.x 未向前端提供 `workspaceDir` 时旧版插件加载失败、顶栏和设置入口不出现的问题；新增命令面板和顶栏右键的「打开 QuickAdd 设置」入口。
+- 修复重复触发快捷键时会叠加打开多个 QuickAdd 面板的问题；面板已打开时再次触发只会聚焦现有面板。
+- 鸿蒙剪贴板变量优先使用思源原生剪贴板接口，并在集市声明 `harmony` 后端。
+- Windows 桌面版已实测；鸿蒙原生版待实机复测。
 
 ### v1.1.0
 

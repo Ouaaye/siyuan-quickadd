@@ -564,11 +564,25 @@ QuickAddUI.pickDoc = function(options) {
     });
 };
 
+let activePanel = null;
+
 QuickAddUI.openPanel = function(options) {
-    return new Promise((resolve) => {
-        const opts = options || {};
-        const multiple = opts.multiple === true;
-        const source = opts.actions || (getApp() && getApp().settings.actions) || [];
+    if (activePanel) {
+        const searchInput = activePanel.dialog?.element?.querySelector?.(".qa-search-input");
+        if (searchInput && typeof searchInput.focus === "function") {
+            searchInput.focus({preventScroll: true});
+        }
+        return activePanel.promise;
+    }
+    let resolvePanel;
+    const promise = new Promise((resolve) => {
+        resolvePanel = resolve;
+    });
+    const state = {dialog: null, multiple: false, promise};
+    activePanel = state;
+    const opts = options || {};
+    const multiple = opts.multiple === true;
+    const source = opts.actions || (getApp() && getApp().settings.actions) || [];
         const actions = source.filter((item) => item.enabled !== false);
         const recent = (getApp() && getApp().settings.recent) || {};
         const ordered = actions.slice().sort((a, b) => {
@@ -584,13 +598,19 @@ QuickAddUI.openPanel = function(options) {
         let filtered = ordered;
         let settled = false;
         let dialog = null;
+        const release = () => {
+            if (activePanel === state) {
+                activePanel = null;
+            }
+        };
 
         const finish = (value) => {
             if (settled) {
                 return;
             }
             settled = true;
-            resolve(value);
+            release();
+            resolvePanel(value);
             if (dialog) {
                 dialog.destroy();
             }
@@ -619,12 +639,15 @@ QuickAddUI.openPanel = function(options) {
   </div>
 </div>`,
             destroyCallback: () => {
+                release();
                 if (!settled) {
                     settled = true;
-                    resolve(multiple ? [] : null);
+                    resolvePanel(multiple ? [] : null);
                 }
             },
         });
+        state.dialog = dialog;
+        state.multiple = multiple;
         const listElement = dialog.element.querySelector(".qa-list");
         const input = dialog.element.querySelector(".qa-search-input");
         const confirmButton = dialog.element.querySelector(".qa-picker-confirm");
@@ -779,7 +802,7 @@ QuickAddUI.openPanel = function(options) {
         confirmButton?.addEventListener("click", confirmSelection);
         render();
         setTimeout(() => input.focus(), 30);
-    });
+        return promise;
 };
 QuickAddUI.confirm = function(title, message, okText) {
     return new Promise((resolve) => {
