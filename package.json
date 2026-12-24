@@ -1,10 +1,10 @@
 {
   "name": "siyuan-quickadd",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "npm run build && node --test tests/macro-inputs.test.cjs tests/harmony-loader.test.cjs",
+    "test": "npm run build && node --test tests/macro-inputs.test.cjs tests/harmony-loader.test.cjs tests/global-panel.test.cjs tests/location-picker.test.cjs",
     "package": "npm run build && powershell -NoProfile -ExecutionPolicy Bypass -File scripts/distribute.ps1 -Mode Package",
     "deploy": "npm run build && powershell -NoProfile -ExecutionPolicy Bypass -File scripts/distribute.ps1 -Mode Deploy"
   },

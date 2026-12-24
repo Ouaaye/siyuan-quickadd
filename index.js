@@ -28,6 +28,10 @@ var require_zh_CN = __commonJS({
   "i18n/zh_CN.json"(exports2, module2) {
     module2.exports = {
       openPanel: "\u6253\u5F00 QuickAdd \u9762\u677F",
+      openGlobalPanel: "\u6253\u5F00 QuickAdd \u5168\u5C40\u9762\u677F",
+      globalPanelNotReady: "QuickAdd \u5C1A\u672A\u51C6\u5907\u597D",
+      globalPanelRunning: "\u6267\u884C\u4E2D\u2026",
+      globalPanelFailed: "\u6267\u884C\u5931\u8D25",
       openSettings: "\u6253\u5F00 QuickAdd \u8BBE\u7F6E",
       manage: "\u52A8\u4F5C\u7BA1\u7406",
       newAction: "\u65B0\u5EFA\u52A8\u4F5C",
@@ -66,7 +70,17 @@ var require_zh_CN = __commonJS({
       folderPlaceholder: "\u9009\u62E9\u5DF2\u6709\u8DEF\u5F84\uFF0C\u6216\u8F93\u5165\u65B0\u7684\u5B50\u8DEF\u5F84\u2026",
       folderHint: "\u8F93\u5165\u5DF2\u6709\u540D\u79F0\u4F1A\u590D\u7528\u8DEF\u5F84\uFF1B\u8F93\u5165\u65B0\u540D\u79F0\u4F1A\u521B\u5EFA\u65B0\u5C42\u7EA7\u3002\u2191\u2193 \u9009\u62E9\uFF0CEnter \u786E\u8BA4\uFF0CEsc \u53D6\u6D88\u3002",
       locationPlaceholder: "\u9009\u62E9\u5DF2\u6709\u8DEF\u5F84\uFF0C\u6216\u8F93\u5165\u65B0\u7684\u8DEF\u5F84\u2026",
-      locationHint: "\u6309\u7B14\u8BB0\u672C\u641C\u7D22\u6216\u65B0\u5EFA\u8DEF\u5F84\uFF1B\u8F93\u5165\u65B0\u8DEF\u5F84\u4F1A\u5728\u4FDD\u5B58\u5230\u8BE5\u8DEF\u5F84\u65F6\u81EA\u52A8\u521B\u5EFA\u5C42\u7EA7\u3002\u2191\u2193 \u9009\u62E9\uFF0CEnter \u786E\u8BA4\uFF0CEsc \u53D6\u6D88\u3002",
+      saveLocation: "\u4FDD\u5B58\u4F4D\u7F6E",
+      locationHint: "\u70B9 \u25B8 \u5C55\u5F00\u5B50\u8DEF\u5F84\uFF0C\u70B9\u540D\u79F0\u9009\u4E2D\uFF08\u4E0D\u76F4\u63A5\u8FDB\u5165\u4E0B\u4E00\u6B65\uFF09\uFF1B\u300C\u4E0A\u4E00\u7EA7\u300D\u8FD4\u56DE\u7236\u76EE\u5F55\uFF1BEnter \u6216\u300C\u786E\u5B9A\u300D\u786E\u8BA4\u3002",
+      upOneLevel: "\u4E0A\u4E00\u7EA7",
+      expandAll: "\u5C55\u5F00\u5168\u90E8",
+      collapseAll: "\u6536\u8D77\u5168\u90E8",
+      expandFolder: "\u5C55\u5F00\u5B50\u8DEF\u5F84",
+      collapseFolder: "\u6298\u53E0\u5B50\u8DEF\u5F84",
+      selectedLabel: "\u5DF2\u9009",
+      back: "\u4E0A\u4E00\u6B65",
+      next: "\u4E0B\u4E00\u6B65",
+      selectedLocation: "\u5DF2\u9009\u4F4D\u7F6E",
       loadingPaths: "\u6B63\u5728\u8BFB\u53D6\u8DEF\u5F84\u2026",
       chooseDocument: "\u9009\u62E9\u6587\u6863",
       searchDocuments: "\u8F93\u5165\u6807\u9898\u5173\u952E\u5B57\u641C\u7D22\u6587\u6863\u2026",
@@ -266,6 +280,10 @@ var require_en_US = __commonJS({
   "i18n/en_US.json"(exports2, module2) {
     module2.exports = {
       openPanel: "Open QuickAdd panel",
+      openGlobalPanel: "Open QuickAdd global panel",
+      globalPanelNotReady: "QuickAdd is not ready",
+      globalPanelRunning: "Running\u2026",
+      globalPanelFailed: "Action failed",
       openSettings: "Open QuickAdd settings",
       manage: "Manage actions",
       newAction: "New action",
@@ -304,7 +322,17 @@ var require_en_US = __commonJS({
       folderPlaceholder: "Choose an existing path or enter a new child path\u2026",
       folderHint: "An existing name reuses the path. A new name creates a child path. Use \u2191\u2193 to select, Enter to confirm, or Esc to cancel.",
       locationPlaceholder: "Choose an existing path or enter a new path\u2026",
-      locationHint: "Search or enter a path in the selected notebook. A new path is created on save. Use \u2191\u2193 to select, Enter to confirm, or Esc to cancel.",
+      saveLocation: "Location",
+      locationHint: "Click \u25B8 to expand subpaths, click a name to select it (without moving on). Use Up one level to go back; Enter or Confirm to proceed.",
+      upOneLevel: "Up one level",
+      expandAll: "Expand all",
+      collapseAll: "Collapse all",
+      expandFolder: "Expand subpaths",
+      collapseFolder: "Collapse subpaths",
+      selectedLabel: "Selected",
+      back: "Back",
+      next: "Next",
+      selectedLocation: "Selected location",
       loadingPaths: "Loading paths\u2026",
       chooseDocument: "Choose a document",
       searchDocuments: "Search by document title\u2026",
@@ -798,7 +826,7 @@ var require_api = __commonJS({
       }
       return capabilities;
     }
-    async function listNotebooks() {
+    async function listNotebooks2() {
       const data = await postOk("/api/notebook/lsNotebooks", {});
       const notebooks = data && data.notebooks || [];
       return notebooks.filter((item) => !item.closed);
@@ -1038,7 +1066,7 @@ var require_api = __commonJS({
       post,
       postOk,
       getDocumentCapabilities,
-      listNotebooks,
+      listNotebooks: listNotebooks2,
       listTemplateFiles,
       displayNotebookPath: displayNotebookPath2,
       resolveFolderChoicePath: resolveFolderChoicePath2,
@@ -1069,7 +1097,7 @@ var require_context = __commonJS({
     var { renderVars: renderVars2 } = require_vars();
     var {
       postOk,
-      listNotebooks,
+      listNotebooks: listNotebooks2,
       getIDsByHPath,
       createDoc: createDoc2,
       createDailyNote
@@ -1158,7 +1186,7 @@ var require_context = __commonJS({
       let notebookName = "";
       if (notebookId) {
         try {
-          const notebooks = await listNotebooks();
+          const notebooks = await listNotebooks2();
           const found = notebooks.find((item) => item.id === notebookId);
           notebookName = found ? found.name : "";
         } catch (e) {
@@ -1196,7 +1224,7 @@ var require_context = __commonJS({
       if (ctx && ctx.notebookId) {
         return ctx.notebookId;
       }
-      const notebooks = await listNotebooks();
+      const notebooks = await listNotebooks2();
       if (!notebooks.length) {
         throw new Error(t2("noNotebooks"));
       }
@@ -1537,7 +1565,7 @@ var require_actions = __commonJS({
         position = "append";
       }
       await insertMarkdown(target, position, markdown, ctx);
-      if (capture.openAfter) {
+      if (capture.openAfter && !ctx.suppressOpen) {
         openDocument(target.id, ctx);
       }
       return { docId: target.id, message: t2("capturedAt", { name: target.title || target.id }) };
@@ -1564,6 +1592,9 @@ var require_actions = __commonJS({
       return value.slice(0, index);
     }
     async function prepareTemplateFolderChoice2(action, ctx) {
+      if (ctx && ctx.templateFolderChoices && ctx.templateFolderChoices[action.id]) {
+        return true;
+      }
       const tpl = action.template || defaultActionTemplate();
       const location = tpl.location || "notebook";
       if (location !== "notebook" && location !== "runtime") {
@@ -1688,7 +1719,9 @@ var require_actions = __commonJS({
           path: hpath,
           notebook
         }, tpl.openAfter !== false);
-        openDocument(existing[0], ctx);
+        if (!ctx.suppressOpen) {
+          openDocument(existing[0], ctx);
+        }
         return { docId: existing[0], message: t2("openedExisting") };
       }
       const childCtx = Object.assign({}, ctx, { title, notebookId: notebook });
@@ -1748,7 +1781,7 @@ var require_actions = __commonJS({
         path: hpath,
         notebook
       }, tpl.openAfter !== false);
-      if (tpl.openAfter !== false) {
+      if (tpl.openAfter !== false && !ctx.suppressOpen) {
         openDocument(createdId, ctx);
       }
       return { docId: createdId, message: t2("createdDocument", { name: title }) };
@@ -1950,6 +1983,39 @@ var require_actions = __commonJS({
       }
       return runAction(action);
     }
+    async function runActionByIdForGlobal2(id, presetVars, locationChoice) {
+      const app = getApp2();
+      if (!app || !app.settings) {
+        return { ok: false, msg: t2("globalPanelNotReady") };
+      }
+      const action = app.settings.actions.find((item) => item.id === id && item.enabled !== false);
+      if (!action) {
+        return { ok: false, msg: t2("missingAction") };
+      }
+      try {
+        const ctx = await buildContext2(action);
+        ctx.suppressOpen = true;
+        if (presetVars && typeof presetVars === "object") {
+          ctx.vars = Object.assign({}, presetVars);
+        }
+        if (locationChoice && locationChoice.notebook) {
+          ctx.templateFolderChoices = Object.assign({}, ctx.templateFolderChoices);
+          ctx.templateFolderChoices[action.id] = {
+            notebook: locationChoice.notebook,
+            folder: locationChoice.folder || "/"
+          };
+        }
+        const result = await runActionWithContext2(action, ctx, []);
+        app.markRecent(action.id);
+        return { ok: true, msg: result && result.message || "", docId: ctx.firstCreatedId || result && result.docId || "" };
+      } catch (e) {
+        if (e && e.cancelled) {
+          return { ok: false, cancelled: true, msg: t2("canceled") };
+        }
+        console.error("[quickadd] global action failed", e);
+        return { ok: false, msg: e && e.message || String(e) };
+      }
+    }
     module2.exports = {
       configureActions: configureActions2,
       normalizeTags: normalizeTags2,
@@ -1969,8 +2035,655 @@ var require_actions = __commonJS({
       resolveStepAction,
       runActionInternal: runActionInternal2,
       runAction,
-      runActionById: runActionById2
+      runActionById: runActionById2,
+      runActionByIdForGlobal: runActionByIdForGlobal2
     };
+  }
+});
+
+// src/location-picker.js
+var require_location_picker = __commonJS({
+  "src/location-picker.js"(exports2, module2) {
+    var LOCATION_PICKER_CSS = [
+      ".qa-lp,.qa-lp *{box-sizing:border-box}",
+      ".qa-lp-host{display:flex;flex-direction:column;flex:1;min-height:0}",
+      ".qa-lp{display:flex;flex-direction:column;gap:8px;flex:1;min-height:0}",
+      ".qa-lp-row{display:flex;align-items:center;gap:8px;flex:0 0 auto}",
+      ".qa-lp-label{flex:0 0 auto;font-size:12px;font-weight:600;opacity:.8}",
+      ".qa-lp-select{flex:1;min-width:0;height:34px;padding:0 8px;border:1px solid var(--b3-border-color,#ddd);border-radius:6px;background:var(--b3-theme-background,transparent);color:inherit;font:inherit;outline:none}",
+      ".qa-lp-base{flex:0 0 auto;font-size:12px;line-height:20px;opacity:.7;margin:0}",
+      ".qa-lp-base code{padding:1px 4px;border-radius:3px;background:rgba(127,127,127,.14);font-family:var(--b3-font-family-code,monospace)}",
+      ".qa-lp-input{width:100%;height:36px;flex:0 0 auto;padding:0 10px;border:1px solid var(--b3-border-color,#ddd);border-radius:6px;background:var(--b3-theme-background,transparent);color:inherit;font:inherit;outline:none}",
+      ".qa-lp-select:focus,.qa-lp-input:focus{border-color:var(--b3-theme-primary,#2674b8)}",
+      ".qa-lp-toolbar{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;width:100%;height:28px;min-height:28px;margin:0;padding:0;gap:8px;flex:0 0 auto}",
+      ".qa-lp-tool-btn{display:inline-flex;align-items:center;justify-content:center;height:26px;min-height:26px;max-height:26px;padding:0 10px;margin:0;border:1px solid var(--b3-border-color,#ddd);border-radius:5px;background:transparent;color:inherit;font-family:inherit;font-size:12px;font-weight:400;line-height:24px;text-align:center;box-shadow:none;appearance:none;cursor:pointer;flex:0 0 auto;width:auto}",
+      ".qa-lp-tool-btn.qa-lp-tool-right{margin-left:auto}",
+      ".qa-lp-tool-btn:hover:not(:disabled){border-color:var(--b3-theme-primary,#2674b8);color:var(--b3-theme-primary,#2674b8)}",
+      ".qa-lp-tool-btn:disabled{opacity:.45;cursor:default}",
+      ".qa-lp-hint{flex:0 0 auto;font-size:12px;line-height:18px;opacity:.6;margin:0}",
+      ".qa-lp-list{flex:1;min-height:120px;overflow-y:auto;overflow-x:hidden;border:1px solid var(--b3-border-color,#ddd);border-radius:6px;padding:4px;display:flex;flex-direction:column;gap:2px;margin:0;width:100%}",
+      ".qa-lp-item{display:flex;flex-direction:row;align-items:center;width:100%;gap:6px;padding:6px 8px;margin:0;border-radius:6px;cursor:pointer;font-size:13px;line-height:20px}",
+      ".qa-lp-item:hover{background:var(--b3-list-hover,rgba(127,127,127,.12))}",
+      ".qa-lp-item.is-active{background:var(--b3-list-hover,rgba(127,127,127,.2))}",
+      ".qa-lp-item.is-selected .qa-lp-name{font-weight:600;color:var(--b3-theme-primary,#2674b8)}",
+      ".qa-lp-toggle{flex:0 0 auto;width:20px;height:22px;display:inline-flex;align-items:center;justify-content:center;border-radius:4px;font-size:11px;opacity:.65;user-select:none;cursor:pointer}",
+      ".qa-lp-toggle:hover{background:rgba(127,127,127,.16);opacity:1}",
+      ".qa-lp-toggle.is-leaf{opacity:.25;cursor:default}",
+      ".qa-lp-mark{flex:0 0 auto;width:18px;text-align:center;opacity:.55}",
+      ".qa-lp-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+      ".qa-lp-meta{flex:0 0 auto;font-size:11px;opacity:.5;font-family:var(--b3-font-family-code,monospace)}",
+      ".qa-lp-item.is-new .qa-lp-name{color:var(--b3-theme-primary,#2674b8)}",
+      ".qa-lp-item.is-new .qa-lp-mark{color:var(--b3-theme-primary,#2674b8);font-weight:700;opacity:1}",
+      ".qa-lp-empty{padding:24px 12px;font-size:12px;text-align:center;opacity:.6}"
+    ].join("");
+    function createLocationPicker(root, options) {
+      var opts = options || {};
+      var labels = opts.labels || {};
+      var doc = root.ownerDocument;
+      var joinPath = function(value) {
+        var parts = String(value == null ? "" : value).split("/").filter(function(item) {
+          return item.trim().length > 0;
+        });
+        return "/" + parts.join("/");
+      };
+      var parentPathOf = function(value) {
+        var normalized = joinPath(value);
+        if (normalized === "/") {
+          return "/";
+        }
+        var index = normalized.lastIndexOf("/");
+        return index <= 0 ? "/" : normalized.slice(0, index);
+      };
+      var make = function(tag, className, text) {
+        var node = doc.createElement(tag);
+        if (className) {
+          node.className = className;
+        }
+        if (text != null) {
+          node.textContent = String(text);
+        }
+        return node;
+      };
+      var notebooks = (opts.notebooks || []).filter(function(item) {
+        return item && item.id;
+      });
+      var notebook = String(opts.notebook || notebooks[0] && notebooks[0].id || "");
+      var basePath = joinPath(opts.basePath || "/");
+      var paths = [basePath].concat((Array.isArray(opts.paths) ? opts.paths : []).filter(function(item) {
+        return item && item !== basePath;
+      }));
+      var selectedFolder = basePath;
+      var expanded = {};
+      var activeIndex = 0;
+      var navigated = false;
+      var loading = false;
+      var disabled = false;
+      var destroyed = false;
+      var visibleRows = [];
+      root.textContent = "";
+      root.classList.add("qa-lp");
+      var select = null;
+      if (opts.showNotebook !== false) {
+        var row = make("div", "qa-lp-row");
+        row.appendChild(make("span", "qa-lp-label", labels.notebook || ""));
+        select = make("select", "qa-lp-select");
+        select.addEventListener("mousedown", function() {
+          try {
+            window.__qaNativeMenu = Date.now();
+          } catch (e) {
+          }
+        });
+        select.addEventListener("focus", function() {
+          try {
+            window.__qaNativeMenu = Date.now();
+          } catch (e) {
+          }
+        });
+        select.addEventListener("change", function() {
+          try {
+            window.__qaNativeMenu = Date.now();
+          } catch (e) {
+          }
+          notebook = select.value;
+          reload("", false);
+        });
+        row.appendChild(select);
+        root.appendChild(row);
+      }
+      var baseLine = make("div", "qa-lp-base");
+      baseLine.appendChild(doc.createTextNode((labels.defaultLocation || "") + ": "));
+      var baseCode = make("code");
+      baseLine.appendChild(baseCode);
+      root.appendChild(baseLine);
+      var input = make("input", "qa-lp-input");
+      input.type = "text";
+      input.setAttribute("autocomplete", "off");
+      input.setAttribute("spellcheck", "false");
+      input.placeholder = labels.locationPlaceholder || "";
+      root.appendChild(input);
+      var toolbar = make("div", "qa-lp-toolbar");
+      var upBtn = make("button", "qa-lp-tool-btn", "\u2190 " + (labels.upOneLevel || "\u4E0A\u4E00\u7EA7"));
+      upBtn.type = "button";
+      var expandAllBtn = make("button", "qa-lp-tool-btn", labels.expandAll || "\u5C55\u5F00\u5168\u90E8");
+      expandAllBtn.type = "button";
+      toolbar.appendChild(upBtn);
+      toolbar.appendChild(expandAllBtn);
+      root.appendChild(toolbar);
+      root.appendChild(make("div", "qa-lp-hint", labels.locationHint || ""));
+      var list = make("div", "qa-lp-list");
+      root.appendChild(list);
+      function notebookName(id) {
+        var target = id || notebook;
+        for (var i = 0; i < notebooks.length; i += 1) {
+          if (notebooks[i].id === target) {
+            return notebooks[i].name || "";
+          }
+        }
+        return "";
+      }
+      function labelOf(path) {
+        var name = notebookName();
+        if (!name) {
+          return path;
+        }
+        return path === "/" ? name : name + path;
+      }
+      function segmentName(path) {
+        var normalized = joinPath(path);
+        if (normalized === "/") {
+          return notebookName() || "/";
+        }
+        return normalized.slice(normalized.lastIndexOf("/") + 1);
+      }
+      function resolveText(text) {
+        if (typeof opts.resolvePath === "function") {
+          return opts.resolvePath(text, basePath);
+        }
+        var raw = String(text || "").trim().replace(/\\/g, "/");
+        var name = notebookName();
+        if (name && (raw === name || raw.indexOf(name + "/") === 0)) {
+          raw = raw.slice(name.length);
+        }
+        return joinPath(raw || basePath);
+      }
+      function currentFolder() {
+        var raw = input.value.trim();
+        if (!raw) {
+          return joinPath(selectedFolder || basePath);
+        }
+        if (selectedFolder && raw === selectedFolder) {
+          return joinPath(selectedFolder);
+        }
+        try {
+          return resolveText(raw);
+        } catch (e) {
+          return joinPath(selectedFolder || basePath);
+        }
+      }
+      function depthOf(path) {
+        return path.split("/").filter(Boolean).length;
+      }
+      function allKnownPaths() {
+        var map = {};
+        var listToAdd = [basePath].concat(paths);
+        listToAdd.forEach(function(item) {
+          var full = joinPath(item);
+          var parts = full.split("/").filter(Boolean);
+          var cur = "";
+          map["/"] = true;
+          for (var i = 0; i < parts.length; i += 1) {
+            cur += "/" + parts[i];
+            map[cur] = true;
+          }
+        });
+        map[basePath] = true;
+        return Object.keys(map);
+      }
+      function buildChildrenMap(all) {
+        var childrenMap = {};
+        all.forEach(function(path) {
+          if (path === "/") {
+            return;
+          }
+          var parent = parentPathOf(path);
+          if (!childrenMap[parent]) {
+            childrenMap[parent] = [];
+          }
+          childrenMap[parent].push(path);
+        });
+        Object.keys(childrenMap).forEach(function(key) {
+          childrenMap[key].sort(function(a, b) {
+            return a.localeCompare(b, "zh", { numeric: true, sensitivity: "base" });
+          });
+        });
+        return childrenMap;
+      }
+      function isExpanded(path) {
+        if (Object.prototype.hasOwnProperty.call(expanded, path)) {
+          return !!expanded[path];
+        }
+        return path === "/" || depthOf(path) <= depthOf(basePath) + 1 || basePath.indexOf(path + "/") === 0;
+      }
+      function revealPath(target) {
+        var cur = parentPathOf(target);
+        expanded["/"] = true;
+        while (cur && cur !== "/") {
+          expanded[cur] = true;
+          cur = parentPathOf(cur);
+        }
+        expanded[parentPathOf(target)] = true;
+      }
+      function resetExpandedForBase() {
+        expanded = { "/": true };
+        revealPath(basePath);
+      }
+      function isSearching() {
+        var raw = input.value.trim();
+        return !!raw && raw !== selectedFolder;
+      }
+      function computeRows() {
+        var all = allKnownPaths();
+        var knownMap = {};
+        all.forEach(function(item) {
+          knownMap[item] = true;
+        });
+        var childrenMap = buildChildrenMap(all);
+        var rows = [];
+        if (isSearching()) {
+          var keyword = input.value.trim().toLocaleLowerCase();
+          var errorText = "";
+          var customPath = "";
+          try {
+            customPath = resolveText(input.value.trim());
+          } catch (e) {
+            errorText = e && e.message || labels.invalidPath || "";
+          }
+          var matches = all.filter(function(path) {
+            return path.toLocaleLowerCase().indexOf(keyword) >= 0 || labelOf(path).toLocaleLowerCase().indexOf(keyword) >= 0;
+          });
+          matches.sort(function(a, b) {
+            return depthOf(a) - depthOf(b) || a.localeCompare(b, "zh", { numeric: true, sensitivity: "base" });
+          });
+          matches.forEach(function(path) {
+            rows.push({ path, isNew: false, hasChildren: !!(childrenMap[path] && childrenMap[path].length), depth: depthOf(path), errorText: "" });
+          });
+          if (customPath && !knownMap[customPath]) {
+            rows.unshift({ path: customPath, isNew: true, hasChildren: false, depth: depthOf(customPath), errorText: "" });
+          } else if (errorText && !rows.length) {
+            rows.errorText = errorText;
+          }
+          rows.errorText = rows.errorText || errorText;
+          return rows;
+        }
+        function walk(path, depth) {
+          var hasChildren = !!(childrenMap[path] && childrenMap[path].length);
+          rows.push({ path, isNew: false, hasChildren, depth, expanded: isExpanded(path) });
+          if (isExpanded(path) && childrenMap[path]) {
+            childrenMap[path].forEach(function(child) {
+              walk(child, depth + 1);
+            });
+          }
+        }
+        walk(basePath, 0);
+        return rows;
+      }
+      function render() {
+        if (destroyed) {
+          return;
+        }
+        if (select) {
+          if (select.options.length !== notebooks.length) {
+            select.textContent = "";
+            notebooks.forEach(function(item) {
+              var option = make("option", "", item.name);
+              option.value = item.id;
+              select.appendChild(option);
+            });
+          }
+          select.value = notebook;
+        }
+        var name = notebookName();
+        baseCode.textContent = name ? basePath === "/" ? name : name + basePath : basePath;
+        var rows = computeRows();
+        visibleRows = rows;
+        if (activeIndex > visibleRows.length - 1) {
+          activeIndex = Math.max(0, visibleRows.length - 1);
+        }
+        if (activeIndex < 0) {
+          activeIndex = 0;
+        }
+        var curFolder = currentFolder();
+        var parentOfCur = parentPathOf(curFolder);
+        upBtn.disabled = disabled || loading || curFolder === "/" || parentOfCur === curFolder;
+        upBtn.title = parentOfCur === "/" ? "" : parentOfCur;
+        var anyCollapsed = rows.some(function(item) {
+          return item.hasChildren && !item.expanded;
+        });
+        expandAllBtn.disabled = disabled || loading || isSearching();
+        expandAllBtn.textContent = anyCollapsed ? labels.expandAll || "\u5C55\u5F00\u5168\u90E8" : labels.collapseAll || "\u6536\u8D77\u5168\u90E8";
+        list.textContent = "";
+        if (loading) {
+          list.appendChild(make("div", "qa-lp-empty", labels.loadingPaths || ""));
+        } else if (!rows.length) {
+          list.appendChild(make("div", "qa-lp-empty", rows.errorText || labels.noMatchingPaths || ""));
+        } else {
+          rows.forEach(function(rowInfo, index) {
+            var path = rowInfo.path;
+            var isSelected = path === selectedFolder || path === curFolder;
+            var classes = "qa-lp-item";
+            if (index === activeIndex && navigated) {
+              classes += " is-active";
+            } else if (isSelected) {
+              classes += " is-active";
+            }
+            if (isSelected) {
+              classes += " is-selected";
+            }
+            if (rowInfo.isNew) {
+              classes += " is-new";
+            }
+            var item = make("div", classes);
+            item.title = labelOf(path);
+            if (!rowInfo.isNew) {
+              var indent = isSearching() ? 0 : Math.max(0, rowInfo.depth - depthOf(basePath) - 1);
+              if (indent > 0) {
+                var spacer = make("span", "");
+                spacer.style.flex = "0 0 auto";
+                spacer.style.width = Math.min(indent, 12) * 14 + "px";
+                item.appendChild(spacer);
+              }
+              var toggle = make(
+                "span",
+                "qa-lp-toggle" + (rowInfo.hasChildren ? "" : " is-leaf"),
+                rowInfo.hasChildren ? rowInfo.expanded ? "\u25BE" : "\u25B8" : "\xB7"
+              );
+              if (rowInfo.hasChildren) {
+                toggle.title = rowInfo.expanded ? labels.collapseFolder || "\u6298\u53E0\u5B50\u8DEF\u5F84" : labels.expandFolder || "\u5C55\u5F00\u5B50\u8DEF\u5F84";
+                toggle.addEventListener("mousedown", function(event) {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  expanded[path] = !isExpanded(path);
+                  render();
+                });
+              }
+              item.appendChild(toggle);
+            } else {
+              item.appendChild(make("span", "qa-lp-mark", "\uFF0B"));
+            }
+            var displayName = rowInfo.isNew ? String(labels.createPath || "{path}").replace("{path}", labelOf(path)) : isSearching() || rowInfo.isNew ? labelOf(path) : segmentName(path);
+            item.appendChild(make("span", "qa-lp-name", displayName));
+            var metaText = "";
+            if (rowInfo.isNew) {
+              metaText = labels.createWithEnter || "";
+            } else if (path === selectedFolder) {
+              metaText = labels.selectedLabel || "\u5DF2\u9009";
+            } else if (path === basePath) {
+              metaText = labels.defaultLocation || "";
+            } else if (isSearching()) {
+              metaText = labels.existingPath || "";
+            }
+            item.appendChild(make("span", "qa-lp-meta", metaText));
+            item.addEventListener("mousedown", function(event) {
+              event.preventDefault();
+              selectPath(path, true);
+            });
+            list.appendChild(item);
+          });
+          var active = list.querySelector(".is-active");
+          if (active && typeof active.scrollIntoView === "function") {
+            active.scrollIntoView({ block: "nearest" });
+          }
+        }
+        if (typeof opts.onChange === "function") {
+          opts.onChange({ notebook, folder: currentFolder() });
+        }
+      }
+      function selectPath(path, expandChildren) {
+        if (loading || !path) {
+          return;
+        }
+        selectedFolder = joinPath(path);
+        input.value = selectedFolder;
+        navigated = false;
+        activeIndex = 0;
+        if (expandChildren) {
+          expanded[selectedFolder] = true;
+          revealPath(selectedFolder);
+        }
+        render();
+      }
+      function confirmSelection(folder) {
+        if (loading || disabled) {
+          return;
+        }
+        var target = folder || currentFolder();
+        if (typeof opts.onEnter === "function") {
+          opts.onEnter({ notebook, folder: joinPath(target) });
+        }
+      }
+      function applyLoaded(result) {
+        if (Array.isArray(result)) {
+          paths = [basePath].concat(result.filter(function(item) {
+            return item && item !== basePath;
+          }));
+          return;
+        }
+        if (!result || typeof result !== "object") {
+          return;
+        }
+        if (Array.isArray(result.notebooks) && result.notebooks.length) {
+          notebooks = result.notebooks.filter(function(item) {
+            return item && item.id;
+          });
+        }
+        if (result.notebook) {
+          notebook = String(result.notebook);
+        }
+        if (typeof result.basePath === "string" && result.basePath) {
+          basePath = joinPath(result.basePath);
+          selectedFolder = basePath;
+          input.value = basePath;
+        }
+        var source = Array.isArray(result.paths) ? result.paths : [basePath];
+        paths = [basePath].concat(source.filter(function(item) {
+          return item && item !== basePath;
+        }));
+      }
+      function reload(nextNotebook, keepInput) {
+        if (!opts.loadPaths) {
+          if (nextNotebook) {
+            notebook = String(nextNotebook);
+          }
+          render();
+          return Promise.resolve();
+        }
+        if (nextNotebook) {
+          notebook = String(nextNotebook);
+        }
+        if (!keepInput) {
+          basePath = "/";
+          selectedFolder = "/";
+          input.value = "";
+        }
+        resetExpandedForBase();
+        activeIndex = 0;
+        navigated = false;
+        loading = true;
+        render();
+        return Promise.resolve(opts.loadPaths(notebook)).then(function(result) {
+          if (destroyed) {
+            return;
+          }
+          loading = false;
+          applyLoaded(result);
+          resetExpandedForBase();
+          render();
+          if (typeof opts.onLoaded === "function") {
+            opts.onLoaded({ notebook, basePath });
+          }
+        }).catch(function(error) {
+          loading = false;
+          render();
+          if (typeof opts.onError === "function") {
+            opts.onError(error);
+          }
+        });
+      }
+      upBtn.addEventListener("click", function() {
+        if (loading) {
+          return;
+        }
+        var cur = currentFolder();
+        var parent = parentPathOf(cur);
+        if (parent !== cur) {
+          selectedFolder = parent;
+          input.value = parent;
+          revealPath(parent);
+          activeIndex = 0;
+          navigated = false;
+          render();
+        }
+        input.focus();
+      });
+      expandAllBtn.addEventListener("click", function() {
+        if (loading) {
+          return;
+        }
+        var anyCollapsed = visibleRows.some(function(item) {
+          return item.hasChildren && !item.expanded;
+        });
+        var all = allKnownPaths();
+        all.forEach(function(path) {
+          expanded[path] = anyCollapsed;
+        });
+        render();
+      });
+      input.addEventListener("input", function() {
+        activeIndex = 0;
+        navigated = false;
+        render();
+      });
+      input.addEventListener("keydown", function(event) {
+        if (event.isComposing || event.keyCode === 229) {
+          return;
+        }
+        if (event.key === "ArrowDown") {
+          event.preventDefault();
+          if (visibleRows.length) {
+            navigated = true;
+            activeIndex = Math.min(activeIndex + 1, visibleRows.length - 1);
+            render();
+          }
+        } else if (event.key === "ArrowUp") {
+          event.preventDefault();
+          if (visibleRows.length) {
+            navigated = true;
+            activeIndex = Math.max(activeIndex - 1, 0);
+            render();
+          }
+        } else if (event.key === "Enter") {
+          event.preventDefault();
+          if (event.stopPropagation) {
+            event.stopPropagation();
+          }
+          if (loading) {
+            return;
+          }
+          if (navigated && visibleRows[activeIndex]) {
+            confirmSelection(visibleRows[activeIndex].path);
+            return;
+          }
+          confirmSelection(currentFolder());
+        }
+      });
+      resetExpandedForBase();
+      render();
+      if (opts.loadPaths) {
+        void reload(notebook, true);
+      }
+      return {
+        element: root,
+        focus: function() {
+          if (!input.disabled) {
+            input.focus();
+          }
+        },
+        confirm: function() {
+          confirmSelection(currentFolder());
+        },
+        goUp: function() {
+          if (upBtn.click) {
+            upBtn.click();
+          }
+        },
+        setDisabled: function(value) {
+          disabled = !!value;
+          if (select) {
+            select.disabled = disabled;
+          }
+          input.disabled = disabled;
+          list.style.pointerEvents = disabled ? "none" : "";
+          list.style.opacity = disabled ? ".6" : "";
+          render();
+        },
+        setNotebooks: function(list2, current) {
+          notebooks = (list2 || []).filter(function(item) {
+            return item && item.id;
+          });
+          if (current) {
+            notebook = String(current);
+          }
+          if (!notebooks.some(function(item) {
+            return item.id === notebook;
+          })) {
+            notebook = notebooks[0] ? notebooks[0].id : "";
+          }
+          render();
+        },
+        setBasePath: function(path) {
+          basePath = joinPath(path || "/");
+          selectedFolder = basePath;
+          render();
+        },
+        setBasePathAndValue: function(path) {
+          basePath = joinPath(path || "/");
+          selectedFolder = basePath;
+          input.value = basePath;
+          activeIndex = 0;
+          resetExpandedForBase();
+          render();
+        },
+        setPaths: function(list2) {
+          paths = [basePath].concat((Array.isArray(list2) ? list2 : []).filter(function(item) {
+            return item && item !== basePath;
+          }));
+          activeIndex = 0;
+          render();
+        },
+        getValue: function() {
+          return { notebook, folder: currentFolder() };
+        },
+        getNotebookName: function() {
+          return notebookName();
+        },
+        setValue: function(path) {
+          selectPath(path || basePath, false);
+        },
+        reload: function(nextNotebook, keepInput) {
+          return reload(nextNotebook, keepInput);
+        },
+        isReady: function() {
+          return !loading && !disabled && !!notebook;
+        },
+        destroy: function() {
+          destroyed = true;
+        }
+      };
+    }
+    function locationPickerSource() {
+      return "(" + createLocationPicker.toString() + ")";
+    }
+    module2.exports = { createLocationPicker, locationPickerSource, LOCATION_PICKER_CSS };
   }
 });
 
@@ -1991,7 +2704,7 @@ var require_ui = __commonJS({
     } = require_utils();
     var {
       postOk,
-      listNotebooks,
+      listNotebooks: listNotebooks2,
       listTemplateFiles,
       displayNotebookPath: displayNotebookPath2,
       resolveFolderChoicePath: resolveFolderChoicePath2,
@@ -2007,6 +2720,37 @@ var require_ui = __commonJS({
       resolveStepAction,
       runAction
     } = require_actions();
+    var { createLocationPicker, LOCATION_PICKER_CSS } = require_location_picker();
+    function ensureLocationPickerStyles(doc) {
+      const target = doc || (typeof document !== "undefined" ? document : null);
+      if (!target || target.getElementById("qa-location-picker-style")) {
+        return;
+      }
+      const style = target.createElement("style");
+      style.id = "qa-location-picker-style";
+      style.textContent = LOCATION_PICKER_CSS;
+      (target.head || target.documentElement).appendChild(style);
+    }
+    function locationPickerLabels() {
+      return {
+        notebook: t2("notebook"),
+        defaultLocation: t2("defaultLocation"),
+        locationPlaceholder: t2("locationPlaceholder"),
+        locationHint: t2("locationHint"),
+        loadingPaths: t2("loadingPaths"),
+        noMatchingPaths: t2("noMatchingPaths"),
+        existingPath: t2("existingPath"),
+        createPath: t2("createPath"),
+        createWithEnter: t2("createWithEnter"),
+        invalidPath: t2("invalidPath"),
+        upOneLevel: t2("upOneLevel"),
+        expandAll: t2("expandAll"),
+        collapseAll: t2("collapseAll"),
+        expandFolder: t2("expandFolder"),
+        collapseFolder: t2("collapseFolder"),
+        selectedLabel: t2("selectedLabel")
+      };
+    }
     var getApp2 = () => null;
     function configureUI2(options) {
       getApp2 = options && typeof options.getApp === "function" ? options.getApp : () => null;
@@ -2153,297 +2897,116 @@ var require_ui = __commonJS({
         });
       });
     };
-    QuickAddUI2.pickFolder = async function(options) {
+    function openLocationPickerDialog(options) {
       const opts = options || {};
       const notebookId = String(opts.notebook || "");
       const basePath = joinHPath2(opts.basePath || "/");
-      const notebooks = await listNotebooks().catch(() => []);
-      const notebook = notebooks.find((item) => item.id === notebookId);
-      const notebookName = notebook ? notebook.name : "";
-      let paths = await listDocPathsUnder2(notebookId, basePath).catch(() => [basePath]);
-      paths = [basePath].concat(paths.filter((item) => item && item !== basePath));
-      return new Promise((resolve) => {
-        let settled = false;
-        let activeIndex = 0;
-        let visibleOptions = [];
-        let pathError = "";
-        const dialog = new Dialog({
-          title: opts.title || t2("chooseFolder"),
-          width: "720px",
-          height: "560px",
-          content: `<div class="b3-dialog__content qa-dialog qa-folder-picker">
-  <div class="qa-folder-base">${escapeHtml2(t2("parentPath"))}: <code>${escapeHtml2(displayNotebookPath2(notebookName, basePath))}</code></div>
-  <input class="b3-text-field fn__block qa-folder-input" placeholder="${escapeAttr(t2("folderPlaceholder"))}" autocomplete="off" spellcheck="false">
-  <div class="qa-hint qa-folder-hint">${escapeHtml2(t2("folderHint"))}</div>
-  <div class="qa-pick-list qa-folder-list"></div>
+      const showNotebook = opts.showNotebook !== false;
+      const notebooksPromise = opts.notebooks ? Promise.resolve(opts.notebooks) : listNotebooks2().catch(() => []);
+      const loadAllPaths = async (targetNotebook) => {
+        const rootFolder = showNotebook ? "/" : basePath;
+        const list = await listDocPathsUnder2(targetNotebook, rootFolder).catch(() => [basePath]);
+        return [basePath].concat((list || []).filter((item) => item && item !== basePath));
+      };
+      return notebooksPromise.then((notebooks) => {
+        const notebook = notebooks.find((item) => item.id === notebookId) || notebooks[0] || null;
+        const preferred = notebook ? notebook.id : notebookId;
+        const loadPaths = opts.loadPaths || (async (targetNotebook) => {
+          return {
+            notebook: targetNotebook,
+            basePath,
+            paths: await loadAllPaths(targetNotebook)
+          };
+        });
+        return Promise.resolve().then(() => new Promise((resolve) => {
+          let settled = false;
+          let picker = null;
+          const dialog = new Dialog({
+            title: opts.title || (showNotebook ? t2("chooseLocation") : t2("chooseFolder")),
+            width: "640px",
+            height: showNotebook ? "600px" : "560px",
+            content: `<div class="b3-dialog__content qa-dialog" style="padding:0 4px 4px;gap:8px"><div class="qa-lp-host" style="display:flex;flex-direction:column;flex:1;min-height:0;width:100%"></div></div>
+<div class="b3-dialog__action">
+  <button class="b3-button b3-button--cancel qa-lp-cancel">${escapeHtml2(t2("cancel"))}</button>
+  <div class="fn__space"></div>
+  <button class="b3-button b3-button--text qa-lp-confirm">${escapeHtml2(t2("confirm"))}</button>
 </div>`,
-          destroyCallback: () => {
-            if (!settled) {
-              settled = true;
-              resolve(null);
+            destroyCallback: () => {
+              if (picker && picker.destroy) {
+                picker.destroy();
+              }
+              if (!settled) {
+                settled = true;
+                resolve(null);
+              }
             }
-          }
-        });
-        const input = dialog.element.querySelector(".qa-folder-input");
-        const list = dialog.element.querySelector(".qa-folder-list");
-        const choose = (path) => {
-          if (settled) {
-            return;
-          }
-          settled = true;
-          resolve(path);
-          dialog.destroy();
-        };
-        const buildOptions = () => {
-          const raw = input.value.trim();
-          const lowered = raw.toLocaleLowerCase();
-          pathError = "";
-          let customPath = "";
-          if (raw) {
-            try {
-              customPath = resolveFolderChoicePath2(basePath, raw, notebookName);
-            } catch (e) {
-              pathError = e.message || t2("invalidPath");
-            }
-          }
-          const existing = paths.filter((path) => {
-            if (!lowered) {
-              return true;
-            }
-            const label = displayNotebookPath2(notebookName, path).toLocaleLowerCase();
-            return path.toLocaleLowerCase().includes(lowered) || label.includes(lowered);
           });
-          const result = [];
-          if (customPath && customPath !== basePath && !paths.includes(customPath)) {
-            result.push({ kind: "new", path: customPath });
-          }
-          existing.forEach((path) => result.push({ kind: "existing", path }));
-          return result;
-        };
-        const render = () => {
-          visibleOptions = buildOptions();
-          activeIndex = Math.max(0, Math.min(activeIndex, visibleOptions.length - 1));
-          if (!visibleOptions.length) {
-            list.innerHTML = `<div class="qa-empty">${escapeHtml2(pathError || t2("noMatchingPaths"))}</div>`;
-            return;
-          }
-          list.innerHTML = visibleOptions.map((option, index) => {
-            const isNew = option.kind === "new";
-            const label = displayNotebookPath2(notebookName, option.path);
-            const meta = isNew ? t2("createWithEnter") : option.path === basePath ? t2("currentParentPath") : t2("existingPath");
-            return `<div class="qa-pick-item qa-folder-item${index === activeIndex ? " qa-pick-item--active" : ""}${isNew ? " qa-folder-item--new" : ""}" data-index="${index}">
-    <span class="qa-folder-item__mark">${isNew ? "\uFF0B" : "\u25B8"}</span>
-    <span class="qa-pick-item__name">${escapeHtml2(isNew ? t2("createPath", { path: label }) : label)}</span>
-    <span class="qa-pick-item__meta">${meta}</span>
-</div>`;
-          }).join("");
-          list.querySelectorAll(".qa-folder-item").forEach((row) => {
-            row.addEventListener("click", () => choose(visibleOptions[Number(row.getAttribute("data-index"))].path));
+          ensureLocationPickerStyles(dialog.element.ownerDocument);
+          const finish = (value) => {
+            if (settled) {
+              return;
+            }
+            settled = true;
+            resolve(value);
+            dialog.destroy();
+          };
+          const currentNotebookName = () => {
+            const currentId = picker ? picker.getValue().notebook : preferred;
+            const found = notebooks.find((item) => item.id === currentId) || notebook;
+            return found ? found.name : "";
+          };
+          picker = createLocationPicker(dialog.element.querySelector(".qa-lp-host"), {
+            labels: locationPickerLabels(),
+            notebooks,
+            notebook: preferred,
+            basePath,
+            paths: [basePath],
+            showNotebook,
+            loadPaths,
+            resolvePath: (text, base) => {
+              const raw = String(text || "").trim().replace(/\\/g, "/");
+              if (raw.startsWith("/")) {
+                return joinHPath2(raw);
+              }
+              return resolveFolderChoicePath2(base || "/", text, currentNotebookName());
+            },
+            onEnter: (value) => finish(value)
           });
-          const active = list.querySelector(".qa-pick-item--active");
-          if (active) {
-            active.scrollIntoView({ block: "nearest" });
-          }
-        };
-        input.addEventListener("input", () => {
-          activeIndex = 0;
-          render();
-        });
-        input.addEventListener("keydown", (event) => {
-          if (event.isComposing || event.keyCode === 229) {
-            return;
-          }
-          if (event.key === "ArrowDown") {
-            event.preventDefault();
-            if (visibleOptions.length) {
-              activeIndex = (activeIndex + 1) % visibleOptions.length;
-              render();
+          dialog.element.querySelector(".qa-lp-confirm").addEventListener("click", () => {
+            if (!picker.isReady()) {
+              return;
             }
-          } else if (event.key === "ArrowUp") {
-            event.preventDefault();
-            if (visibleOptions.length) {
-              activeIndex = (activeIndex - 1 + visibleOptions.length) % visibleOptions.length;
-              render();
-            }
-          } else if (event.key === "Enter") {
-            event.preventDefault();
-            const option = visibleOptions[activeIndex];
-            if (option) {
-              choose(option.path);
-            }
-          }
-        });
-        render();
-        setTimeout(() => input.focus(), 30);
+            finish(picker.getValue());
+          });
+          dialog.element.querySelector(".qa-lp-cancel").addEventListener("click", () => dialog.destroy());
+          setTimeout(() => picker.focus(), 30);
+        }));
       });
+    }
+    QuickAddUI2.pickFolder = async function(options) {
+      const opts = options || {};
+      const picked = await openLocationPickerDialog({
+        title: opts.title || t2("chooseFolder"),
+        notebook: opts.notebook || "",
+        basePath: opts.basePath || "/",
+        showNotebook: false
+      });
+      return picked ? picked.folder : null;
     };
     QuickAddUI2.pickLocation = async function(options) {
       const opts = options || {};
-      const notebooks = await listNotebooks().catch(() => []);
+      const notebooks = await listNotebooks2().catch(() => []);
       if (!notebooks.length) {
         toast2(t2("noNotebooks"), "error");
         return null;
       }
-      const preferredNotebook = String(opts.notebook || "");
-      let notebookId = notebooks.some((item) => item.id === preferredNotebook) ? preferredNotebook : notebooks[0].id;
-      let notebook = notebooks.find((item) => item.id === notebookId);
-      let notebookName = notebook ? notebook.name : "";
-      const defaultPath = joinHPath2(opts.basePath || "/");
-      let paths = await listDocPathsUnder2(notebookId, "/").catch(() => ["/"]);
-      let loadVersion = 0;
-      const notebookOptions = notebooks.map((item) => `<option value="${escapeAttr(item.id)}"${item.id === notebookId ? " selected" : ""}>${escapeHtml2(item.name)}</option>`).join("");
-      return new Promise((resolve) => {
-        let settled = false;
-        let activeIndex = 0;
-        let visibleOptions = [];
-        let pathError = "";
-        let loading = false;
-        const dialog = new Dialog({
-          title: opts.title || t2("chooseLocation"),
-          width: "760px",
-          height: "600px",
-          content: `<div class="b3-dialog__content qa-dialog qa-location-picker">
-  <div class="qa-location-notebook-row">
-    <span class="qa-location-label">${escapeHtml2(t2("notebook"))}</span>
-    <select class="b3-select fn__flex-1 qa-location-notebook">${notebookOptions}</select>
-  </div>
-  <div class="qa-location-base">${escapeHtml2(t2("defaultLocation"))}: <code class="qa-location-base-path"></code></div>
-  <input class="b3-text-field fn__block qa-location-input" placeholder="${escapeAttr(t2("locationPlaceholder"))}" autocomplete="off" spellcheck="false">
-  <div class="qa-hint qa-location-hint">${escapeHtml2(t2("locationHint"))}</div>
-  <div class="qa-pick-list qa-location-list"></div>
-</div>`,
-          destroyCallback: () => {
-            if (!settled) {
-              settled = true;
-              resolve(null);
-            }
-          }
-        });
-        const notebookSelect = dialog.element.querySelector(".qa-location-notebook");
-        const basePathElement = dialog.element.querySelector(".qa-location-base-path");
-        const input = dialog.element.querySelector(".qa-location-input");
-        const list = dialog.element.querySelector(".qa-location-list");
-        const allPaths = () => {
-          return paths.includes(defaultPath) ? paths : [defaultPath].concat(paths);
-        };
-        const choose = (path) => {
-          if (settled || loading) {
-            return;
-          }
-          settled = true;
-          resolve({ notebook: notebookId, folder: joinHPath2(path) });
-          dialog.destroy();
-        };
-        const buildOptions = () => {
-          const raw = input.value.trim();
-          const lowered = raw.toLocaleLowerCase();
-          pathError = "";
-          let customPath = "";
-          if (raw) {
-            try {
-              customPath = resolveFolderChoicePath2("/", raw, notebookName);
-            } catch (e) {
-              pathError = e.message || t2("invalidPath");
-            }
-          }
-          const existing = allPaths().filter((path) => {
-            if (!lowered) {
-              return true;
-            }
-            const label = displayNotebookPath2(notebookName, path).toLocaleLowerCase();
-            return path.toLocaleLowerCase().includes(lowered) || label.includes(lowered);
-          });
-          const result = [];
-          if (customPath && !existing.includes(customPath)) {
-            result.push({ kind: "new", path: customPath });
-          }
-          existing.forEach((path) => result.push({ kind: "existing", path }));
-          return result;
-        };
-        const render = () => {
-          basePathElement.textContent = displayNotebookPath2(notebookName, defaultPath);
-          visibleOptions = buildOptions();
-          activeIndex = Math.max(0, Math.min(activeIndex, visibleOptions.length - 1));
-          if (loading) {
-            list.innerHTML = `<div class="qa-empty">${escapeHtml2(t2("loadingPaths"))}</div>`;
-            return;
-          }
-          if (!visibleOptions.length) {
-            list.innerHTML = `<div class="qa-empty">${escapeHtml2(pathError || t2("noMatchingPaths"))}</div>`;
-            return;
-          }
-          list.innerHTML = visibleOptions.map((option, index) => {
-            const isNew = option.kind === "new";
-            const label = displayNotebookPath2(notebookName, option.path);
-            const meta = isNew ? t2("createWithEnter") : option.path === defaultPath ? t2("defaultLocation") : t2("existingPath");
-            return `<div class="qa-pick-item qa-folder-item qa-location-item${index === activeIndex ? " qa-pick-item--active" : ""}${isNew ? " qa-folder-item--new" : ""}" data-index="${index}">
-    <span class="qa-folder-item__mark">${isNew ? "\uFF0B" : "\u25B8"}</span>
-    <span class="qa-pick-item__name">${escapeHtml2(isNew ? t2("createPath", { path: label }) : label)}</span>
-    <span class="qa-pick-item__meta">${meta}</span>
-</div>`;
-          }).join("");
-          list.querySelectorAll(".qa-location-item").forEach((row) => {
-            row.addEventListener("click", () => choose(visibleOptions[Number(row.getAttribute("data-index"))].path));
-          });
-          const active = list.querySelector(".qa-pick-item--active");
-          if (active) {
-            active.scrollIntoView({ block: "nearest" });
-          }
-        };
-        const refreshPaths = async () => {
-          const version = ++loadVersion;
-          loading = true;
-          render();
-          const nextPaths = await listDocPathsUnder2(notebookId, "/").catch(() => ["/"]);
-          if (settled || version !== loadVersion) {
-            return;
-          }
-          paths = nextPaths;
-          loading = false;
-          activeIndex = 0;
-          render();
-          input.focus();
-        };
-        notebookSelect.addEventListener("change", () => {
-          notebookId = notebookSelect.value;
-          notebook = notebooks.find((item) => item.id === notebookId);
-          notebookName = notebook ? notebook.name : "";
-          input.value = "";
-          void refreshPaths();
-        });
-        input.addEventListener("input", () => {
-          activeIndex = 0;
-          render();
-        });
-        input.addEventListener("keydown", (event) => {
-          if (event.isComposing || event.keyCode === 229) {
-            return;
-          }
-          if (event.key === "ArrowDown") {
-            event.preventDefault();
-            if (visibleOptions.length) {
-              activeIndex = (activeIndex + 1) % visibleOptions.length;
-              render();
-            }
-          } else if (event.key === "ArrowUp") {
-            event.preventDefault();
-            if (visibleOptions.length) {
-              activeIndex = (activeIndex - 1 + visibleOptions.length) % visibleOptions.length;
-              render();
-            }
-          } else if (event.key === "Enter") {
-            event.preventDefault();
-            if (loading) {
-              return;
-            }
-            const option = visibleOptions[activeIndex];
-            if (option) {
-              choose(option.path);
-            }
-          }
-        });
-        render();
-        setTimeout(() => input.focus(), 30);
+      const preferred = notebooks.some((item) => item.id === String(opts.notebook || "")) ? String(opts.notebook) : notebooks[0].id;
+      return openLocationPickerDialog({
+        title: opts.title || t2("chooseLocation"),
+        notebooks,
+        notebook: preferred,
+        basePath: opts.basePath || "/",
+        showNotebook: true
       });
     };
     QuickAddUI2.pickDoc = function(options) {
@@ -2534,6 +3097,10 @@ var require_ui = __commonJS({
         resolvePanel = resolve;
       });
       const state = { dialog: null, multiple: false, promise };
+      let keyboardNav = true;
+      let pointerX = -1;
+      let pointerY = -1;
+      const pointerReadyAt = Date.now() + 250;
       activePanel = state;
       const opts = options || {};
       const multiple = opts.multiple === true;
@@ -2641,7 +3208,18 @@ var require_ui = __commonJS({
           listElement.innerHTML = filtered.map((action, index) => actionRowHtml(action, index)).join("");
         }
         listElement.querySelectorAll(".qa-item").forEach((item) => {
-          item.addEventListener("mouseenter", () => {
+          item.addEventListener("mouseenter", (event) => {
+            const clientX = event && typeof event.clientX === "number" ? event.clientX : -1;
+            const clientY = event && typeof event.clientY === "number" ? event.clientY : -1;
+            const moved = pointerX >= 0 && clientX >= 0 && (Math.abs(clientX - pointerX) > 3 || Math.abs(clientY - pointerY) > 3);
+            if (!moved && (keyboardNav || Date.now() < pointerReadyAt)) {
+              return;
+            }
+            if (clientX >= 0) {
+              pointerX = clientX;
+              pointerY = clientY;
+            }
+            keyboardNav = false;
             activeIndex = Number(item.getAttribute("data-index"));
             listElement.querySelectorAll(".qa-item").forEach((row) => row.classList.remove("qa-item--active"));
             item.classList.add("qa-item--active");
@@ -2701,10 +3279,21 @@ var require_ui = __commonJS({
         activeIndex = 0;
         render();
       };
+      dialog.element.addEventListener("mousemove", (event) => {
+        if (!event || typeof event.clientX !== "number" || !event.buttons && event.movementX === void 0) {
+          return;
+        }
+        if (pointerX >= 0 && (Math.abs(event.clientX - pointerX) > 3 || Math.abs(event.clientY - pointerY) > 3)) {
+          keyboardNav = false;
+        }
+        pointerX = event.clientX;
+        pointerY = event.clientY;
+      }, true);
       input.addEventListener("input", update);
       dialog.element.addEventListener("keydown", (event) => {
         if (event.key === "ArrowDown") {
           event.preventDefault();
+          keyboardNav = true;
           if (filtered.length) {
             activeIndex = Math.min(filtered.length - 1, activeIndex + 1);
             render();
@@ -2712,6 +3301,7 @@ var require_ui = __commonJS({
           }
         } else if (event.key === "ArrowUp") {
           event.preventDefault();
+          keyboardNav = true;
           if (filtered.length) {
             activeIndex = Math.max(0, activeIndex - 1);
             render();
@@ -2954,7 +3544,7 @@ var require_ui = __commonJS({
     };
     QuickAddUI2.openEditor = async function(action, options) {
       const opts = options || {};
-      const notebooks = await listNotebooks().catch(() => []);
+      const notebooks = await listNotebooks2().catch(() => []);
       let templateFiles = await listTemplateFiles().catch(() => []);
       const isNew = !action;
       let draft = normalizeAction2(clone(action || { name: t2("newActionName"), type: "capture", capture: defaultActionCapture() }));
@@ -3341,6 +3931,364 @@ var require_hotkeys = __commonJS({
   }
 });
 
+// src/global-panel.js
+var require_global_panel = __commonJS({
+  "src/global-panel.js"(exports2, module2) {
+    var { t: t2 } = require_i18n();
+    var { collectInputs: collectInputs2, collectInputsFromAction: collectInputsFromAction2 } = require_vars();
+    var { locationPickerSource, LOCATION_PICKER_CSS } = require_location_picker();
+    var PANEL_BOUNDS_KEY = "qa.global.panel.bounds";
+    var PANEL_WIDTH = 560;
+    var PANEL_HEIGHT = 675;
+    function desktopRemote() {
+      try {
+        const desktopRequire = globalThis.window && globalThis.window.require;
+        return desktopRequire ? desktopRequire("@electron/remote") : null;
+      } catch (e) {
+        return null;
+      }
+    }
+    function isAppWindowFocused2() {
+      try {
+        if (globalThis.document && typeof globalThis.document.hasFocus === "function") {
+          return globalThis.document.hasFocus();
+        }
+      } catch (e) {
+      }
+      try {
+        const remote = desktopRemote();
+        const win = remote && remote.getCurrentWindow && remote.getCurrentWindow();
+        if (win && typeof win.isFocused === "function") {
+          return !!win.isFocused();
+        }
+      } catch (e) {
+      }
+      return false;
+    }
+    function collectThemeVars() {
+      const vars = {};
+      try {
+        const styles = globalThis.getComputedStyle(globalThis.document.documentElement);
+        for (let i = 0; i < styles.length; i++) {
+          const name = styles[i];
+          if (name && name.indexOf("--b3-") === 0) {
+            vars[name] = styles.getPropertyValue(name).trim();
+          }
+        }
+      } catch (e) {
+      }
+      return vars;
+    }
+    function readPanelBounds() {
+      try {
+        if (!globalThis.localStorage) return null;
+        const raw = globalThis.localStorage.getItem(PANEL_BOUNDS_KEY);
+        if (!raw) return null;
+        const value = JSON.parse(raw);
+        if (!value || !["x", "y", "width", "height"].every((key) => Number.isFinite(value[key]))) {
+          return null;
+        }
+        if (value.width < 320 || value.height < 260) return null;
+        return value;
+      } catch (e) {
+        return null;
+      }
+    }
+    function savePanelBounds(bounds) {
+      try {
+        if (!globalThis.localStorage || !bounds) return;
+        if (!["x", "y", "width", "height"].every((key) => Number.isFinite(bounds[key]))) return;
+        globalThis.localStorage.setItem(PANEL_BOUNDS_KEY, JSON.stringify({
+          x: bounds.x,
+          y: bounds.y,
+          width: bounds.width,
+          height: bounds.height
+        }));
+      } catch (e) {
+      }
+    }
+    function panelHtml(actions, mainWindowId, theme) {
+      const data = JSON.stringify(actions).replace(/</g, "\\u003c");
+      const themeData = JSON.stringify(theme || {}).replace(/</g, "\\u003c");
+      const labels = JSON.stringify({
+        run: t2("run"),
+        cancel: t2("cancel"),
+        back: t2("back"),
+        next: t2("next"),
+        selectedLocation: t2("selectedLocation"),
+        running: t2("globalPanelRunning"),
+        failed: t2("globalPanelFailed"),
+        loadingPaths: t2("loadingPaths"),
+        notebook: t2("notebook"),
+        defaultLocation: t2("defaultLocation"),
+        locationPlaceholder: t2("locationPlaceholder"),
+        locationHint: t2("locationHint"),
+        noMatchingPaths: t2("noMatchingPaths"),
+        existingPath: t2("existingPath"),
+        createPath: t2("createPath"),
+        createWithEnter: t2("createWithEnter"),
+        invalidPath: t2("invalidPath"),
+        upOneLevel: t2("upOneLevel"),
+        expandAll: t2("expandAll"),
+        collapseAll: t2("collapseAll"),
+        expandFolder: t2("expandFolder"),
+        collapseFolder: t2("collapseFolder"),
+        selectedLabel: t2("selectedLabel"),
+        inputPlaceholder: t2("inputPlaceholder", { label: "__QA_LABEL__" })
+      }).replace(/</g, "\\u003c");
+      return `<!doctype html><meta charset="utf-8"><style>
+    *{box-sizing:border-box}[hidden]{display:none!important}
+    html,body{height:100%}
+    body{margin:0;padding:10px 12px;display:flex;flex-direction:column;gap:6px;overflow:hidden;background:var(--b3-theme-background,#fff);color:var(--b3-theme-on-background,#333);font:14px sans-serif}
+    .qa-search{flex:0 0 auto;width:100%;height:38px;padding:0 11px;border:1px solid var(--b3-border-color,#ddd);border-radius:6px;background:transparent;color:inherit;font:inherit;outline:none}
+    .qa-search:focus{border-color:var(--b3-theme-primary,#2674b8)}
+    .qa-list{list-style:none;margin:0;padding:0;flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+    .qa-list li{padding:9px 11px;border-radius:6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .qa-list li.active{background:var(--b3-list-hover,rgba(127,127,127,.14))}
+    .qa-form{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+    .qa-form-title{flex:0 0 auto;margin:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .qa-loc-summary{flex:0 0 auto;font-size:12px;opacity:.78;padding:4px 8px;border-radius:5px;background:rgba(127,127,127,.1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .qa-field{flex:0 0 auto;display:flex;flex-direction:column;gap:4px;min-height:0}
+    .qa-field.is-grow{flex:1;min-height:0}
+    .qa-field-label{font-size:12px;font-weight:600;opacity:.72}
+    .qa-field input{width:100%;height:36px;padding:0 10px;border:1px solid var(--b3-border-color,#ddd);border-radius:6px;background:transparent;color:inherit;font:inherit;outline:none}
+    .qa-field input:focus{border-color:var(--b3-theme-primary,#2674b8)}
+    .qa-actions{flex:0 0 auto;display:flex;gap:8px;justify-content:flex-end;margin-top:2px}
+    .qa-actions button{height:34px;padding:0 14px;border:1px solid var(--b3-border-color,#ddd);border-radius:6px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+    .qa-actions button[data-qa-next],.qa-actions button[data-qa-run]{background:var(--b3-theme-primary,#2674b8);border-color:var(--b3-theme-primary,#2674b8);color:#fff}
+    .qa-actions button:disabled{opacity:.5;cursor:default}
+    .qa-status{flex:0 0 auto;min-height:18px;font-size:12px;color:#d04a4a}
+    ${LOCATION_PICKER_CSS}
+    </style><input class="qa-search" autofocus placeholder="${t2("searchActions").replace(/"/g, "&quot;")}"><div class="qa-form" hidden></div><ul class="qa-list"></ul><div class="qa-status"></div><script>
+    const createLocationPicker=${locationPickerSource()};
+    (()=>{
+    const actions=${data}, labels=${labels}, theme=${themeData}, mainId=${mainWindowId};
+    for(const key of Object.keys(theme))document.documentElement.style.setProperty(key,theme[key]);
+    const input=document.querySelector('.qa-search'), list=document.querySelector('.qa-list'), form=document.querySelector('.qa-form'), status=document.querySelector('.qa-status');
+    const req=window.require; const electron=req&&req('electron'); const ipc=electron&&electron.ipcRenderer; const remote=req&&req('@electron'+'/remote');
+    let shown=actions, index=0, busy=false, active=null, picker=null, step='list', draft=null;
+    let keyboardNav=true, pointerX=-1, pointerY=-1;
+    const pointerReadyAt=Date.now()+250;
+    let locationSeq=0, pendingLocation=null;
+    const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const currentWin=()=>remote.getCurrentWindow();
+    const mainWindow=()=>{try{return remote.BrowserWindow.getAllWindows().find(item=>item.id===mainId)||null}catch(e){return null}};
+    const sendRun=(actionId,vars,location)=>{try{const win=mainWindow(); if(!win)return false; win.webContents.send('qa-global-run',{actionId:String(actionId),winId:currentWin().id,vars:vars||{},location:location||null}); return true;}catch(e){return false;}};
+    const requestLocation=(actionId,notebook,vars)=>{try{const win=mainWindow(); if(!win)return 0; const requestId=++locationSeq; win.webContents.send('qa-global-location',{actionId:String(actionId),winId:currentWin().id,notebook:String(notebook||''),vars:vars||{},requestId:requestId}); return requestId;}catch(e){return 0;}};
+    const close=()=>{try{window.close()}catch(e){}try{const win=remote&&currentWin();if(win&&!win.isDestroyed())win.destroy()}catch(e){}};
+    const showStatus=text=>{status.textContent=text||''};
+    const render=()=>{list.innerHTML=shown.map((action,i)=>'<li class="'+(i===index?'active':'')+'" data-index="'+i+'" data-id="'+esc(action.id)+'">'+esc(action.name)+'</li>').join('');};
+    const highlightRow=nextIndex=>{index=nextIndex; Array.prototype.forEach.call(list.children,el=>{el.className=Number(el.dataset.index)===index?'active':'';});};
+    list.addEventListener('mouseover',event=>{const item=event.target&&event.target.closest?event.target.closest('li'):null; if(!item)return; const clientX=event.clientX||0, clientY=event.clientY||0; const moved=pointerX>=0&&(Math.abs(clientX-pointerX)>3||Math.abs(clientY-pointerY)>3); if(!moved&&(keyboardNav||Date.now()<pointerReadyAt))return; pointerX=clientX; pointerY=clientY; keyboardNav=false; const i=Number(item.dataset.index); if(i>=0&&i<shown.length){highlightRow(i);}});
+    window.addEventListener('mousemove',event=>{const x=event.clientX||0, y=event.clientY||0; if(pointerX>=0&&(Math.abs(x-pointerX)>3||Math.abs(y-pointerY)>3)){keyboardNav=false;} pointerX=x; pointerY=y;},true);
+    const setBusy=value=>{busy=value; input.disabled=value; list.style.pointerEvents=value?'none':''; form.querySelectorAll('input,button').forEach(el=>{el.disabled=value}); if(picker)picker.setDisabled(value);};
+    const releaseForm=()=>{if(picker&&picker.destroy)picker.destroy(); picker=null; if(pendingLocation){const p=pendingLocation; pendingLocation=null; try{p.reject(new Error(''));}catch(e){}}};
+    const backToList=()=>{step='list'; releaseForm(); busy=false; input.disabled=false; list.style.pointerEvents=''; active=null; draft=null; form.hidden=true; form.innerHTML=''; input.hidden=false; list.hidden=false; showStatus(''); input.focus(); render();};
+    const placeholderFor=label=>labels.inputPlaceholder.split('__QA_LABEL__').join(label);
+    const fieldsHtml=fields=>fields.map((item,i)=>'<div class="qa-field"><label class="qa-field-label" for="qa-input-'+i+'">'+esc(item.label)+'</label><input id="qa-input-'+i+'" data-key="'+esc(item.key)+'" autocomplete="off" spellcheck="false" placeholder="'+esc(placeholderFor(item.label))+'"></div>').join('');
+    const readVars=()=>{const vars={}; form.querySelectorAll('input[data-key]').forEach(el=>{vars[el.dataset.key]=el.value;}); return vars;};
+    const fillVars=vars=>{if(!vars)return; form.querySelectorAll('input[data-key]').forEach(el=>{if(Object.prototype.hasOwnProperty.call(vars,el.dataset.key))el.value=vars[el.dataset.key];});};
+    const focusFirstField=()=>{const first=form.querySelector('input[data-key]'); if(first){first.focus();}else if(picker){picker.focus();}else{input.focus();}};
+    const notebookLabel=id=>{const n=picker&&picker.getNotebookName?picker.getNotebookName():''; return n||id||'';};
+    const backToLocationStep=()=>{draft.inputVars=Object.assign({},draft.inputVars,readVars()); showLocationStep(true);};
+
+    // \u7B2C 1 \u6B65\uFF1A\u9009\u62E9\u4FDD\u5B58\u4F4D\u7F6E\uFF08\u4E0E\u4E3B\u9762\u677F\u4E00\u81F4\uFF1A\u5148\u9009\u4F4D\u7F6E\uFF0C\u518D\u586B\u6807\u9898\u7B49\u53D8\u91CF\uFF09
+    const showLocationStep=restore=>{step='transition'; releaseForm(); step='location'; input.hidden=true; list.hidden=true; form.hidden=false; showStatus('');
+      const folderInputs=active.locationInputs||[];
+      form.innerHTML='<div class="qa-field is-grow" style="display:flex;flex-direction:column"><div class="qa-lp-host" style="display:flex;flex-direction:column;flex:1;min-height:0;width:100%"></div></div>'+fieldsHtml(folderInputs)+'<div class="qa-actions"><button type="button" data-qa-cancel>'+esc(labels.cancel)+'</button><button type="button" data-qa-next>'+esc(labels.next)+'</button></div>';
+      form.querySelector('[data-qa-cancel]').onclick=backToList;
+      form.querySelector('[data-qa-next]').onclick=confirmLocationStep;
+      if(restore)fillVars(draft.folderVars);
+      let savedFolder=restore&&draft.location?draft.location.folder:null;
+      const nextBtn=form.querySelector('[data-qa-next]');
+      nextBtn.disabled=true;
+      const loadPaths=nb=>new Promise((resolve,reject)=>{
+        const reqId=requestLocation(active.id,nb,{});
+        if(!reqId){reject(new Error(labels.failed)); return;}
+        if(pendingLocation){const old=pendingLocation; pendingLocation=null; try{old.reject(new Error(''));}catch(e){}}
+        pendingLocation={requestId:reqId,resolve:resolve,reject:reject};
+      });
+      picker=createLocationPicker(form.querySelector('.qa-lp-host'),{labels:labels,notebooks:[],notebook:(restore&&draft.location&&draft.location.notebook)||active.location.notebook||'',basePath:'/',paths:[],showNotebook:true,
+        loadPaths:loadPaths,
+        onLoaded:()=>{if(step!=='location'||!picker)return; nextBtn.disabled=false; if(savedFolder!==null){picker.setValue(savedFolder); savedFolder=null;} picker.focus();},
+        onError:err=>{if(step!=='location')return; nextBtn.disabled=false; if(err&&err.message)showStatus(err.message);},
+        onEnter:()=>confirmLocationStep()});
+      busy=false;
+    };
+    const confirmLocationStep=()=>{if(busy||!active||step!=='location')return; if(picker&&!picker.isReady())return;
+      draft.location=picker?picker.getValue():null;
+      draft.folderVars=Object.assign({},draft.folderVars,readVars());
+      const loc=draft.location; if(loc)loc.notebookName=notebookLabel(loc.notebook);
+      const rest=actionRestInputs();
+      if(!rest.length){submitRun(mergedVars()); return;}
+      showInputsStep();
+    };
+    const actionRestInputs=()=>{const folderSet={}; (active.locationInputs||[]).forEach(item=>{folderSet[item.key]=true;}); return (active.inputs||[]).filter(item=>!folderSet[item.key]);};
+    const mergedVars=()=>Object.assign({},draft?draft.folderVars:{},draft?draft.inputVars:{});
+
+    // \u7B2C 2 \u6B65\uFF1A\u586B\u5199\u6807\u9898\u7B49\u5185\u5BB9\uFF08\u53EF\u300C\u4E0A\u4E00\u6B65\u300D\u8FD4\u56DE\u7B2C 1 \u6B65\u6539\u8DEF\u5F84\uFF0C\u5DF2\u586B\u5185\u5BB9\u4FDD\u7559\uFF09
+    const showInputsStep=()=>{step='inputs'; releaseForm(); input.hidden=true; list.hidden=true; form.hidden=false; showStatus('');
+      const rest=actionRestInputs();
+      const loc=draft&&draft.location;
+      const locText=loc?(labels.selectedLocation+': '+(loc.notebookName?loc.notebookName+' ':'')+loc.folder):'';
+      form.innerHTML=(loc?'<div class="qa-loc-summary" title="'+esc(locText)+'">'+esc(locText)+'</div>':'')+fieldsHtml(rest)+'<div class="qa-actions">'+(active.location?'<button type="button" data-qa-back>'+esc(labels.back)+'</button>':'')+'<button type="button" data-qa-cancel>'+esc(labels.cancel)+'</button><button type="button" data-qa-run>'+esc(labels.run)+'</button></div>';
+      form.querySelector('[data-qa-cancel]').onclick=backToList;
+      const backBtn=form.querySelector('[data-qa-back]'); if(backBtn)backBtn.onclick=backToLocationStep;
+      form.querySelector('[data-qa-run]').onclick=()=>{if(busy||!active)return; draft.inputVars=Object.assign({},draft.inputVars,readVars()); submitRun(mergedVars());};
+      setBusy(false); fillVars(draft.inputVars); focusFirstField();
+    };
+    const submitForm=()=>{if(step==='location')confirmLocationStep(); else if(step==='inputs'){const btn=form.querySelector('[data-qa-run]'); if(btn)btn.click();}};
+    const submitRun=vars=>{if(busy||!active)return; setBusy(true); showStatus(labels.running); if(!sendRun(active.id,vars,draft?draft.location:null)){setBusy(false); showStatus(labels.failed);}};
+    const showForm=action=>{active=action; draft={location:null,folderVars:{},inputVars:{}}; releaseForm();
+      if(action.location){showLocationStep(false); return;}
+      step='inputs'; input.hidden=true; list.hidden=true; form.hidden=false; showStatus('');
+      form.innerHTML='<div class="qa-form-title">'+esc(action.name)+'</div>'+fieldsHtml(action.inputs||[])+'<div class="qa-actions"><button type="button" data-qa-cancel>'+esc(labels.cancel)+'</button><button type="button" data-qa-run>'+esc(labels.run)+'</button></div>';
+      form.querySelector('[data-qa-cancel]').onclick=backToList;
+      form.querySelector('[data-qa-run]').onclick=()=>submitRun(readVars());
+      setBusy(false); focusFirstField();
+    };
+    const run=()=>{if(busy||!shown[index])return; const action=shown[index]; if((action.inputs&&action.inputs.length)||action.location){showForm(action);return;} setBusy(true); showStatus(labels.running); if(!sendRun(action.id,{},null)){setBusy(false); showStatus(labels.failed);}};
+    input.oninput=()=>{const q=input.value.toLowerCase(); shown=actions.filter(action=>action.name.toLowerCase().includes(q)); index=0; render();};
+    const keydown=event=>{if(event.isComposing||event.keyCode===229)return;
+      if(!form.hidden){
+        if(event.key==='Escape'){event.preventDefault();event.stopPropagation(); if(step==='inputs'&&active&&active.location){backToLocationStep();} else{backToList();} return;}
+        if(event.key==='Enter'&&!event.repeat&&event.target&&event.target.tagName==='INPUT'&&!event.target.classList.contains('qa-lp-input')){event.preventDefault();event.stopPropagation(); submitForm();}
+        return;}
+      let handled=true;if(event.key==='ArrowDown'){keyboardNav=true;if(shown.length)highlightRow(Math.min(index+1,shown.length-1));}else if(event.key==='ArrowUp'){keyboardNav=true;if(shown.length)highlightRow(Math.max(index-1,0));}else if(event.key==='Enter'){if(!event.repeat)run();}else if(event.key==='Escape'){close();}else handled=false;if(handled){event.preventDefault();event.stopPropagation();}};
+    window.addEventListener('keydown',keydown,true);
+    list.onclick=event=>{const item=event.target.closest('li');if(!item||busy)return; const i=Number(item.dataset.index); if(i>=0&&i<shown.length){index=i;} run();};
+    if(ipc){ipc.on('qa-global-location-result',(_event,data)=>{if(!data||Number(data.winId)!==currentWin().id)return; if(!pendingLocation||data.requestId!==pendingLocation.requestId)return; const pending=pendingLocation; pendingLocation=null; if(data.ok){pending.resolve({notebook:data.notebook,basePath:data.basePath,paths:data.paths,notebooks:data.notebooks});}else{pending.reject(new Error(data.msg||labels.failed));}});}
+    if(ipc){ipc.on('qa-global-result',(_event,result)=>{if(!result||Number(result.winId)!==currentWin().id)return;if(result.ok){close();return;}setBusy(false);showStatus(result.msg||labels.failed);focusFirstField();});}
+    render();})();
+    <\/script>`;
+    }
+    function openGlobalPanel2(getActions, onUnavailable) {
+      const remote = desktopRemote();
+      if (!remote || !remote.BrowserWindow) {
+        if (onUnavailable) onUnavailable();
+        return null;
+      }
+      const current = remote.getCurrentWindow();
+      const enabled = (getActions() || []).filter((action) => action.enabled !== false);
+      const actions = enabled.map((action) => {
+        const template = action.type === "template" ? action.template || {} : null;
+        let location = null;
+        let locationInputs = [];
+        if (template) {
+          const where = template.location || "notebook";
+          if (where === "runtime" || where === "notebook" && template.chooseFolder) {
+            location = { notebook: template.notebook || "", folder: template.folder || "/" };
+            locationInputs = collectInputs2(template.folder || "", []);
+          }
+        }
+        return {
+          id: action.id,
+          name: action.name,
+          inputs: collectInputsFromAction2(action, [], [], enabled),
+          location,
+          locationInputs
+        };
+      });
+      const theme = collectThemeVars();
+      const options = {
+        width: PANEL_WIDTH,
+        height: PANEL_HEIGHT,
+        frame: false,
+        resizable: true,
+        minWidth: 360,
+        minHeight: 380,
+        fullscreenable: false,
+        maximizable: false,
+        alwaysOnTop: true,
+        skipTaskbar: true,
+        show: false,
+        backgroundColor: theme["--b3-theme-surface"] || "#ffffff",
+        webPreferences: { nodeIntegration: true, contextIsolation: false }
+      };
+      const savedBounds = readPanelBounds();
+      if (savedBounds) {
+        options.x = savedBounds.x;
+        options.y = savedBounds.y;
+        options.width = Math.max(options.minWidth, savedBounds.width);
+        options.height = Math.max(options.minHeight, savedBounds.height);
+        try {
+          if (remote.screen && typeof remote.screen.getDisplayMatching === "function") {
+            const area = remote.screen.getDisplayMatching(savedBounds).workArea;
+            options.width = Math.min(options.width, area.width);
+            options.height = Math.min(options.height, area.height);
+            options.x = Math.min(Math.max(savedBounds.x, area.x), area.x + area.width - options.width);
+            options.y = Math.min(Math.max(savedBounds.y, area.y), area.y + area.height - options.height);
+          }
+        } catch (e) {
+        }
+      }
+      const win = new remote.BrowserWindow(options);
+      try {
+        const remoteModule = "@electron/remote/main";
+        const remoteMain = remote.require && remote.require(remoteModule);
+        if (remoteMain && typeof remoteMain.enable === "function") {
+          remoteMain.enable(win.webContents);
+        }
+      } catch (e) {
+        console.warn("[quickadd] global panel remote unavailable", e);
+      }
+      let revealed = false;
+      const reveal = () => {
+        try {
+          if (revealed || win.isDestroyed()) return;
+          revealed = true;
+          win.show();
+          win.focus();
+        } catch (e) {
+        }
+      };
+      win.once("ready-to-show", reveal);
+      setTimeout(reveal, 250);
+      const openedAt = Date.now();
+      let blurTimer = null;
+      win.on("blur", () => {
+        if (blurTimer) clearTimeout(blurTimer);
+        blurTimer = setTimeout(() => {
+          blurTimer = null;
+          try {
+            if (win.isDestroyed() || Date.now() - openedAt < 400) return;
+            const active = win.webContents && win.webContents.executeJavaScript ? win.webContents.executeJavaScript("(()=>{const el=document.activeElement;const tag=el&&el.tagName?el.tagName:'';const menu=Number(window.__qaNativeMenu||0);return {tag:tag,menu:menu};})()") : Promise.resolve({ tag: "", menu: 0 });
+            Promise.resolve(active).then((tag) => {
+              const value = tag || {};
+              if (String(value.tag || "").toUpperCase() === "SELECT") return;
+              if (Date.now() - Number(value.menu || 0) < 900) return;
+              if (!win.isDestroyed()) win.close();
+            }).catch(() => {
+              if (!win.isDestroyed()) win.close();
+            });
+          } catch (e) {
+          }
+        }, 120);
+      });
+      let saveTimer = null;
+      const remember = () => {
+        if (win.isDestroyed()) return;
+        savePanelBounds(win.getBounds());
+      };
+      win.on("move", () => {
+        if (saveTimer) clearTimeout(saveTimer);
+        saveTimer = setTimeout(remember, 800);
+      });
+      win.on("resize", () => {
+        if (saveTimer) clearTimeout(saveTimer);
+        saveTimer = setTimeout(remember, 800);
+      });
+      win.on("close", () => {
+        if (saveTimer) clearTimeout(saveTimer);
+        remember();
+      });
+      win.loadURL("data:text/html;charset=utf-8," + encodeURIComponent(panelHtml(actions, current.id, theme)));
+      return win;
+    }
+    module2.exports = { openGlobalPanel: openGlobalPanel2, isAppWindowFocused: isAppWindowFocused2, panelHtml };
+  }
+});
+
 // src/index.js
 var siyuan = require("siyuan");
 var { configureHost } = require_host();
@@ -3379,7 +4327,8 @@ var {
   rememberActionDocument,
   normalizeTags,
   prepareTemplateFolderChoice,
-  resolveTemplateLocation
+  resolveTemplateLocation,
+  runActionByIdForGlobal
 } = require_actions();
 var {
   configureUI,
@@ -3394,7 +4343,8 @@ var {
   createDoc,
   displayNotebookPath,
   resolveFolderChoicePath,
-  listDocPathsUnder
+  listDocPathsUnder,
+  listNotebooks
 } = require_api();
 var {
   normalizeHotkey,
@@ -3411,6 +4361,7 @@ configureActions({ getApp, ui: QuickAddUI });
 configureUI({ getApp });
 var runActionById = require_actions().runActionById;
 var typeBodyHtml = QuickAddUI.typeBodyHtml;
+var { openGlobalPanel, isAppWindowFocused } = require_global_panel();
 var QuickAddPlugin = class extends Plugin {
   constructor(options) {
     super(options);
@@ -3438,12 +4389,14 @@ var QuickAddPlugin = class extends Plugin {
       langText: t("openSettings"),
       callback: () => this.openSetting()
     }, "");
+    this.setupGlobalPanel();
     this.refreshCommands();
     this.refreshSlash();
     this.startShortcutRestore();
     console.log("[quickadd] loaded", this.settings.actions.length, "actions");
   }
   onunload() {
+    this.teardownGlobalPanel();
     this.detachShortcutRestore();
     if (this._shortcutTimer && globalThis.window?.clearInterval) {
       globalThis.window.clearInterval(this._shortcutTimer);
@@ -3459,6 +4412,159 @@ var QuickAddPlugin = class extends Plugin {
     }
     this.protyleSlash = [];
     App = null;
+  }
+  setupGlobalPanel() {
+    this._globalPanel = null;
+    const desktopRequire = globalThis.window && globalThis.window.require;
+    try {
+      const electron = desktopRequire && desktopRequire("electron");
+      const ipcRenderer = electron && electron.ipcRenderer;
+      if (ipcRenderer) {
+        this._globalPanelRunIpc = (_event, message) => {
+          if (!message || !message.actionId) return;
+          void this.runGlobalAction(
+            String(message.actionId),
+            Number(message.winId) || 0,
+            message.vars && typeof message.vars === "object" ? message.vars : {},
+            message.location && typeof message.location === "object" ? message.location : null
+          );
+        };
+        ipcRenderer.on("qa-global-run", this._globalPanelRunIpc);
+        this._globalPanelLocationIpc = (_event, message) => {
+          if (!message || !message.actionId) return;
+          void this.replyGlobalLocation(message);
+        };
+        ipcRenderer.on("qa-global-location", this._globalPanelLocationIpc);
+        this._globalPanelIpcRenderer = ipcRenderer;
+      }
+    } catch (e) {
+      console.warn("[quickadd] global panel unavailable", e);
+    }
+    this.registerShortcut({
+      langKey: "quickadd-global-panel",
+      langText: t("openGlobalPanel"),
+      hotkey: "",
+      globalCallback: () => {
+        if (isAppWindowFocused()) {
+          void QuickAddUI.openPanel();
+          return;
+        }
+        if (this._globalPanel && !this._globalPanel.isDestroyed()) {
+          if (this._globalPanel.isMinimized()) {
+            this._globalPanel.restore();
+          }
+          this._globalPanel.show();
+          this._globalPanel.focus();
+          return;
+        }
+        const panel = openGlobalPanel(
+          () => this.settings.actions,
+          () => QuickAddUI.openPanel()
+        );
+        this._globalPanel = panel;
+        if (panel) {
+          const panelId = panel.id;
+          panel.once("closed", () => {
+            try {
+              if (this._globalPanel && this._globalPanel.id === panelId) {
+                this._globalPanel = null;
+              }
+            } catch (e) {
+              this._globalPanel = null;
+            }
+          });
+        }
+      }
+    }, "");
+  }
+  teardownGlobalPanel() {
+    if (this._globalPanelIpcRenderer && this._globalPanelRunIpc) {
+      this._globalPanelIpcRenderer.removeListener("qa-global-run", this._globalPanelRunIpc);
+    }
+    if (this._globalPanelIpcRenderer && this._globalPanelLocationIpc) {
+      this._globalPanelIpcRenderer.removeListener("qa-global-location", this._globalPanelLocationIpc);
+    }
+    this._globalPanelIpcRenderer = null;
+    this._globalPanelRunIpc = null;
+    this._globalPanelLocationIpc = null;
+    try {
+      if (this._globalPanel && !this._globalPanel.isDestroyed()) this._globalPanel.close();
+    } catch (e) {
+    }
+    this._globalPanel = null;
+  }
+  sendToPanel(panelId, channel, payload) {
+    if (!panelId) return;
+    try {
+      const desktopRequire = globalThis.window && globalThis.window.require;
+      const remote = desktopRequire && desktopRequire("@electron/remote");
+      if (!remote || !remote.BrowserWindow) return;
+      const panel = remote.BrowserWindow.getAllWindows().find((item) => item.id === panelId);
+      if (panel && !panel.isDestroyed()) {
+        panel.webContents.send(channel, Object.assign({}, payload || {}, { winId: panelId }));
+      }
+    } catch (e) {
+      console.warn("[quickadd] global panel message unavailable", e);
+    }
+  }
+  replyGlobalResult(panelId, result) {
+    this.sendToPanel(panelId, "qa-global-result", result);
+  }
+  async replyGlobalLocation(message) {
+    const panelId = Number(message.winId) || 0;
+    const requestId = message.requestId;
+    try {
+      const action = this.settings.actions.find((item) => item.id === String(message.actionId));
+      if (!action) throw new Error(t("missingAction"));
+      const notebooks = await listNotebooks();
+      if (!notebooks.length) throw new Error(t("noNotebooks"));
+      const wanted = String(message.notebook || action.template && action.template.notebook || "");
+      const notebook = notebooks.find((item) => item.id === wanted) || notebooks[0];
+      const template = action.template || {};
+      const basePath = template.folder ? renderVars(template.folder, { vars: message.vars || {} }) || "/" : "/";
+      const paths = await listDocPathsUnder(notebook.id, "/").catch(() => ["/"]);
+      this.sendToPanel(panelId, "qa-global-location-result", {
+        requestId,
+        ok: true,
+        notebooks: notebooks.map((item) => ({ id: item.id, name: item.name })),
+        notebook: notebook.id,
+        basePath,
+        paths
+      });
+    } catch (e) {
+      this.sendToPanel(panelId, "qa-global-location-result", {
+        requestId,
+        ok: false,
+        msg: e && e.message || String(e)
+      });
+    }
+  }
+  async resolveGlobalLocation(location) {
+    if (!location || !location.notebook) return null;
+    const notebooks = await listNotebooks();
+    const notebook = notebooks.find((item) => item.id === location.notebook);
+    if (!notebook) throw new Error(t("noNotebooks"));
+    const folder = resolveFolderChoicePath("/", String(location.folder || "/"), notebook.name);
+    return { notebook: notebook.id, folder };
+  }
+  async runGlobalAction(actionId, panelId, vars, location) {
+    let result;
+    try {
+      const choice = await this.resolveGlobalLocation(location);
+      result = await runActionByIdForGlobal(actionId, vars, choice);
+    } catch (e) {
+      result = { ok: false, msg: e && e.message || String(e) };
+    }
+    if (result.ok && result.docId) {
+      try {
+        if (typeof siyuan.openWindow === "function") {
+          siyuan.openWindow({ doc: { id: result.docId } });
+        }
+      } catch (e) {
+        console.error("[quickadd] global document window failed", e);
+      }
+    }
+    this.replyGlobalResult(panelId, result);
   }
   attachShortcutRestore() {
     this._shortcutWsHandler = (event) => {

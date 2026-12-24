@@ -94,7 +94,7 @@ async function executeCapture(action, ctx) {
         position = "append";
     }
     await insertMarkdown(target, position, markdown, ctx);
-    if (capture.openAfter) {
+    if (capture.openAfter && !ctx.suppressOpen) {
         openDocument(target.id, ctx);
     }
     return {docId: target.id, message: t("capturedAt", {name: target.title || target.id})};
@@ -124,6 +124,9 @@ function parentFolderOf(hpath) {
 }
 
 async function prepareTemplateFolderChoice(action, ctx) {
+    if (ctx && ctx.templateFolderChoices && ctx.templateFolderChoices[action.id]) {
+        return true;
+    }
     const tpl = action.template || defaultActionTemplate();
     const location = tpl.location || "notebook";
     if (location !== "notebook" && location !== "runtime") {
@@ -250,7 +253,9 @@ async function executeTemplate(action, ctx) {
             path: hpath,
             notebook: notebook,
         }, tpl.openAfter !== false);
-        openDocument(existing[0], ctx);
+        if (!ctx.suppressOpen) {
+            openDocument(existing[0], ctx);
+        }
         return {docId: existing[0], message: t("openedExisting")};
     }
     const childCtx = Object.assign({}, ctx, {title: title, notebookId: notebook});
@@ -308,7 +313,7 @@ async function executeTemplate(action, ctx) {
         path: hpath,
         notebook: notebook,
     }, tpl.openAfter !== false);
-    if (tpl.openAfter !== false) {
+    if (tpl.openAfter !== false && !ctx.suppressOpen) {
         openDocument(createdId, ctx);
     }
     return {docId: createdId, message: t("createdDocument", {name: title})};
@@ -535,6 +540,40 @@ function runActionById(id) {
     return runAction(action);
 }
 
+async function runActionByIdForGlobal(id, presetVars, locationChoice) {
+    const app = getApp();
+    if (!app || !app.settings) {
+        return {ok: false, msg: t("globalPanelNotReady")};
+    }
+    const action = app.settings.actions.find((item) => item.id === id && item.enabled !== false);
+    if (!action) {
+        return {ok: false, msg: t("missingAction")};
+    }
+    try {
+        const ctx = await buildContext(action);
+        ctx.suppressOpen = true;
+        if (presetVars && typeof presetVars === "object") {
+            ctx.vars = Object.assign({}, presetVars);
+        }
+        if (locationChoice && locationChoice.notebook) {
+            ctx.templateFolderChoices = Object.assign({}, ctx.templateFolderChoices);
+            ctx.templateFolderChoices[action.id] = {
+                notebook: locationChoice.notebook,
+                folder: locationChoice.folder || "/",
+            };
+        }
+        const result = await runActionWithContext(action, ctx, []);
+        app.markRecent(action.id);
+        return {ok: true, msg: result && result.message || "", docId: ctx.firstCreatedId || result && result.docId || ""};
+    } catch (e) {
+        if (e && e.cancelled) {
+            return {ok: false, cancelled: true, msg: t("canceled")};
+        }
+        console.error("[quickadd] global action failed", e);
+        return {ok: false, msg: (e && e.message) || String(e)};
+    }
+}
+
 /* ------------------------------------------------------------------ */
 
 module.exports = {
@@ -557,4 +596,5 @@ module.exports = {
     runActionInternal,
     runAction,
     runActionById,
+    runActionByIdForGlobal,
 };

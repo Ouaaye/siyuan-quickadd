@@ -29,6 +29,39 @@ const {
     resolveStepAction,
     runAction,
 } = require("./actions");
+const {createLocationPicker, LOCATION_PICKER_CSS} = require("./location-picker");
+
+function ensureLocationPickerStyles(doc) {
+    const target = doc || (typeof document !== "undefined" ? document : null);
+    if (!target || target.getElementById("qa-location-picker-style")) {
+        return;
+    }
+    const style = target.createElement("style");
+    style.id = "qa-location-picker-style";
+    style.textContent = LOCATION_PICKER_CSS;
+    (target.head || target.documentElement).appendChild(style);
+}
+
+function locationPickerLabels() {
+    return {
+        notebook: t("notebook"),
+        defaultLocation: t("defaultLocation"),
+        locationPlaceholder: t("locationPlaceholder"),
+        locationHint: t("locationHint"),
+        loadingPaths: t("loadingPaths"),
+        noMatchingPaths: t("noMatchingPaths"),
+        existingPath: t("existingPath"),
+        createPath: t("createPath"),
+        createWithEnter: t("createWithEnter"),
+        invalidPath: t("invalidPath"),
+        upOneLevel: t("upOneLevel"),
+        expandAll: t("expandAll"),
+        collapseAll: t("collapseAll"),
+        expandFolder: t("expandFolder"),
+        collapseFolder: t("collapseFolder"),
+        selectedLabel: t("selectedLabel"),
+    };
+}
 
 let getApp = () => null;
 
@@ -190,129 +223,104 @@ QuickAddUI.pickNotebook = function(notebooks) {
     });
 };
 
-QuickAddUI.pickFolder = async function(options) {
+function openLocationPickerDialog(options) {
     const opts = options || {};
     const notebookId = String(opts.notebook || "");
     const basePath = joinHPath(opts.basePath || "/");
-    const notebooks = await listNotebooks().catch(() => []);
-    const notebook = notebooks.find((item) => item.id === notebookId);
-    const notebookName = notebook ? notebook.name : "";
-    let paths = await listDocPathsUnder(notebookId, basePath).catch(() => [basePath]);
-    paths = [basePath].concat(paths.filter((item) => item && item !== basePath));
-    return new Promise((resolve) => {
-        let settled = false;
-        let activeIndex = 0;
-        let visibleOptions = [];
-        let pathError = "";
-        const dialog = new Dialog({
-            title: opts.title || t("chooseFolder"),
-            width: "720px",
-            height: "560px",
-            content: `<div class="b3-dialog__content qa-dialog qa-folder-picker">
-  <div class="qa-folder-base">${escapeHtml(t("parentPath"))}: <code>${escapeHtml(displayNotebookPath(notebookName, basePath))}</code></div>
-  <input class="b3-text-field fn__block qa-folder-input" placeholder="${escapeAttr(t("folderPlaceholder"))}" autocomplete="off" spellcheck="false">
-  <div class="qa-hint qa-folder-hint">${escapeHtml(t("folderHint"))}</div>
-  <div class="qa-pick-list qa-folder-list"></div>
+    const showNotebook = opts.showNotebook !== false;
+    const notebooksPromise = opts.notebooks
+        ? Promise.resolve(opts.notebooks)
+        : listNotebooks().catch(() => []);
+    const loadAllPaths = async (targetNotebook) => {
+        const rootFolder = showNotebook ? "/" : basePath;
+        const list = await listDocPathsUnder(targetNotebook, rootFolder).catch(() => [basePath]);
+        return [basePath].concat((list || []).filter((item) => item && item !== basePath));
+    };
+    return notebooksPromise.then((notebooks) => {
+        const notebook = notebooks.find((item) => item.id === notebookId) || notebooks[0] || null;
+        const preferred = notebook ? notebook.id : notebookId;
+        const loadPaths = opts.loadPaths || (async (targetNotebook) => {
+            return {
+                notebook: targetNotebook,
+                basePath: basePath,
+                paths: await loadAllPaths(targetNotebook),
+            };
+        });
+        return Promise.resolve().then(() => new Promise((resolve) => {
+            let settled = false;
+            let picker = null;
+            const dialog = new Dialog({
+                title: opts.title || (showNotebook ? t("chooseLocation") : t("chooseFolder")),
+                width: "640px",
+                height: showNotebook ? "600px" : "560px",
+                content: `<div class="b3-dialog__content qa-dialog" style="padding:0 4px 4px;gap:8px"><div class="qa-lp-host" style="display:flex;flex-direction:column;flex:1;min-height:0;width:100%"></div></div>
+<div class="b3-dialog__action">
+  <button class="b3-button b3-button--cancel qa-lp-cancel">${escapeHtml(t("cancel"))}</button>
+  <div class="fn__space"></div>
+  <button class="b3-button b3-button--text qa-lp-confirm">${escapeHtml(t("confirm"))}</button>
 </div>`,
-            destroyCallback: () => {
-                if (!settled) {
-                    settled = true;
-                    resolve(null);
-                }
-            },
-        });
-        const input = dialog.element.querySelector(".qa-folder-input");
-        const list = dialog.element.querySelector(".qa-folder-list");
-        const choose = (path) => {
-            if (settled) {
-                return;
-            }
-            settled = true;
-            resolve(path);
-            dialog.destroy();
-        };
-        const buildOptions = () => {
-            const raw = input.value.trim();
-            const lowered = raw.toLocaleLowerCase();
-            pathError = "";
-            let customPath = "";
-            if (raw) {
-                try {
-                    customPath = resolveFolderChoicePath(basePath, raw, notebookName);
-                } catch (e) {
-                    pathError = e.message || t("invalidPath");
-                }
-            }
-            const existing = paths.filter((path) => {
-                if (!lowered) {
-                    return true;
-                }
-                const label = displayNotebookPath(notebookName, path).toLocaleLowerCase();
-                return path.toLocaleLowerCase().includes(lowered) || label.includes(lowered);
+                destroyCallback: () => {
+                    if (picker && picker.destroy) {
+                        picker.destroy();
+                    }
+                    if (!settled) {
+                        settled = true;
+                        resolve(null);
+                    }
+                },
             });
-            const result = [];
-            if (customPath && customPath !== basePath && !paths.includes(customPath)) {
-                result.push({kind: "new", path: customPath});
-            }
-            existing.forEach((path) => result.push({kind: "existing", path: path}));
-            return result;
-        };
-        const render = () => {
-            visibleOptions = buildOptions();
-            activeIndex = Math.max(0, Math.min(activeIndex, visibleOptions.length - 1));
-            if (!visibleOptions.length) {
-                list.innerHTML = `<div class="qa-empty">${escapeHtml(pathError || t("noMatchingPaths"))}</div>`;
-                return;
-            }
-            list.innerHTML = visibleOptions.map((option, index) => {
-                const isNew = option.kind === "new";
-                const label = displayNotebookPath(notebookName, option.path);
-                const meta = isNew ? t("createWithEnter") : (option.path === basePath ? t("currentParentPath") : t("existingPath"));
-                return `<div class="qa-pick-item qa-folder-item${index === activeIndex ? " qa-pick-item--active" : ""}${isNew ? " qa-folder-item--new" : ""}" data-index="${index}">
-    <span class="qa-folder-item__mark">${isNew ? "＋" : "▸"}</span>
-    <span class="qa-pick-item__name">${escapeHtml(isNew ? t("createPath", {path: label}) : label)}</span>
-    <span class="qa-pick-item__meta">${meta}</span>
-</div>`;
-            }).join("");
-            list.querySelectorAll(".qa-folder-item").forEach((row) => {
-                row.addEventListener("click", () => choose(visibleOptions[Number(row.getAttribute("data-index"))].path));
+            ensureLocationPickerStyles(dialog.element.ownerDocument);
+            const finish = (value) => {
+                if (settled) {
+                    return;
+                }
+                settled = true;
+                resolve(value);
+                dialog.destroy();
+            };
+            const currentNotebookName = () => {
+                const currentId = picker ? picker.getValue().notebook : preferred;
+                const found = notebooks.find((item) => item.id === currentId) || notebook;
+                return found ? found.name : "";
+            };
+            picker = createLocationPicker(dialog.element.querySelector(".qa-lp-host"), {
+                labels: locationPickerLabels(),
+                notebooks: notebooks,
+                notebook: preferred,
+                basePath: basePath,
+                paths: [basePath],
+                showNotebook: showNotebook,
+                loadPaths: loadPaths,
+                resolvePath: (text, base) => {
+                    const raw = String(text || "").trim().replace(/\\/g, "/");
+                    if (raw.startsWith("/")) {
+                        return joinHPath(raw);
+                    }
+                    return resolveFolderChoicePath(base || "/", text, currentNotebookName());
+                },
+                onEnter: (value) => finish(value),
             });
-            const active = list.querySelector(".qa-pick-item--active");
-            if (active) {
-                active.scrollIntoView({block: "nearest"});
-            }
-        };
-        input.addEventListener("input", () => {
-            activeIndex = 0;
-            render();
-        });
-        input.addEventListener("keydown", (event) => {
-            if (event.isComposing || event.keyCode === 229) {
-                return;
-            }
-            if (event.key === "ArrowDown") {
-                event.preventDefault();
-                if (visibleOptions.length) {
-                    activeIndex = (activeIndex + 1) % visibleOptions.length;
-                    render();
+            dialog.element.querySelector(".qa-lp-confirm").addEventListener("click", () => {
+                if (!picker.isReady()) {
+                    return;
                 }
-            } else if (event.key === "ArrowUp") {
-                event.preventDefault();
-                if (visibleOptions.length) {
-                    activeIndex = (activeIndex - 1 + visibleOptions.length) % visibleOptions.length;
-                    render();
-                }
-            } else if (event.key === "Enter") {
-                event.preventDefault();
-                const option = visibleOptions[activeIndex];
-                if (option) {
-                    choose(option.path);
-                }
-            }
-        });
-        render();
-        setTimeout(() => input.focus(), 30);
+                finish(picker.getValue());
+            });
+            dialog.element.querySelector(".qa-lp-cancel").addEventListener("click", () => dialog.destroy());
+            setTimeout(() => picker.focus(), 30);
+        }));
     });
+}
+
+QuickAddUI.pickFolder = async function(options) {
+    const opts = options || {};
+    const picked = await openLocationPickerDialog({
+        title: opts.title || t("chooseFolder"),
+        notebook: opts.notebook || "",
+        basePath: opts.basePath || "/",
+        showNotebook: false,
+    });
+    return picked ? picked.folder : null;
 };
 
 QuickAddUI.pickLocation = async function(options) {
@@ -322,170 +330,15 @@ QuickAddUI.pickLocation = async function(options) {
         toast(t("noNotebooks"), "error");
         return null;
     }
-    const preferredNotebook = String(opts.notebook || "");
-    let notebookId = notebooks.some((item) => item.id === preferredNotebook)
-        ? preferredNotebook
+    const preferred = notebooks.some((item) => item.id === String(opts.notebook || ""))
+        ? String(opts.notebook)
         : notebooks[0].id;
-    let notebook = notebooks.find((item) => item.id === notebookId);
-    let notebookName = notebook ? notebook.name : "";
-    const defaultPath = joinHPath(opts.basePath || "/");
-    let paths = await listDocPathsUnder(notebookId, "/").catch(() => ["/"]);
-    let loadVersion = 0;
-    const notebookOptions = notebooks.map((item) => `<option value="${escapeAttr(item.id)}"${item.id === notebookId ? " selected" : ""}>${escapeHtml(item.name)}</option>`).join("");
-    return new Promise((resolve) => {
-        let settled = false;
-        let activeIndex = 0;
-        let visibleOptions = [];
-        let pathError = "";
-        let loading = false;
-        const dialog = new Dialog({
-            title: opts.title || t("chooseLocation"),
-            width: "760px",
-            height: "600px",
-            content: `<div class="b3-dialog__content qa-dialog qa-location-picker">
-  <div class="qa-location-notebook-row">
-    <span class="qa-location-label">${escapeHtml(t("notebook"))}</span>
-    <select class="b3-select fn__flex-1 qa-location-notebook">${notebookOptions}</select>
-  </div>
-  <div class="qa-location-base">${escapeHtml(t("defaultLocation"))}: <code class="qa-location-base-path"></code></div>
-  <input class="b3-text-field fn__block qa-location-input" placeholder="${escapeAttr(t("locationPlaceholder"))}" autocomplete="off" spellcheck="false">
-  <div class="qa-hint qa-location-hint">${escapeHtml(t("locationHint"))}</div>
-  <div class="qa-pick-list qa-location-list"></div>
-</div>`,
-            destroyCallback: () => {
-                if (!settled) {
-                    settled = true;
-                    resolve(null);
-                }
-            },
-        });
-        const notebookSelect = dialog.element.querySelector(".qa-location-notebook");
-        const basePathElement = dialog.element.querySelector(".qa-location-base-path");
-        const input = dialog.element.querySelector(".qa-location-input");
-        const list = dialog.element.querySelector(".qa-location-list");
-        const allPaths = () => {
-            return paths.includes(defaultPath) ? paths : [defaultPath].concat(paths);
-        };
-        const choose = (path) => {
-            if (settled || loading) {
-                return;
-            }
-            settled = true;
-            resolve({notebook: notebookId, folder: joinHPath(path)});
-            dialog.destroy();
-        };
-        const buildOptions = () => {
-            const raw = input.value.trim();
-            const lowered = raw.toLocaleLowerCase();
-            pathError = "";
-            let customPath = "";
-            if (raw) {
-                try {
-                    customPath = resolveFolderChoicePath("/", raw, notebookName);
-                } catch (e) {
-                    pathError = e.message || t("invalidPath");
-                }
-            }
-            const existing = allPaths().filter((path) => {
-                if (!lowered) {
-                    return true;
-                }
-                const label = displayNotebookPath(notebookName, path).toLocaleLowerCase();
-                return path.toLocaleLowerCase().includes(lowered) || label.includes(lowered);
-            });
-            const result = [];
-            if (customPath && !existing.includes(customPath)) {
-                result.push({kind: "new", path: customPath});
-            }
-            existing.forEach((path) => result.push({kind: "existing", path: path}));
-            return result;
-        };
-        const render = () => {
-            basePathElement.textContent = displayNotebookPath(notebookName, defaultPath);
-            visibleOptions = buildOptions();
-            activeIndex = Math.max(0, Math.min(activeIndex, visibleOptions.length - 1));
-            if (loading) {
-                list.innerHTML = `<div class="qa-empty">${escapeHtml(t("loadingPaths"))}</div>`;
-                return;
-            }
-            if (!visibleOptions.length) {
-                list.innerHTML = `<div class="qa-empty">${escapeHtml(pathError || t("noMatchingPaths"))}</div>`;
-                return;
-            }
-            list.innerHTML = visibleOptions.map((option, index) => {
-                const isNew = option.kind === "new";
-                const label = displayNotebookPath(notebookName, option.path);
-                const meta = isNew
-                    ? t("createWithEnter")
-                    : (option.path === defaultPath ? t("defaultLocation") : t("existingPath"));
-                return `<div class="qa-pick-item qa-folder-item qa-location-item${index === activeIndex ? " qa-pick-item--active" : ""}${isNew ? " qa-folder-item--new" : ""}" data-index="${index}">
-    <span class="qa-folder-item__mark">${isNew ? "＋" : "▸"}</span>
-    <span class="qa-pick-item__name">${escapeHtml(isNew ? t("createPath", {path: label}) : label)}</span>
-    <span class="qa-pick-item__meta">${meta}</span>
-</div>`;
-            }).join("");
-            list.querySelectorAll(".qa-location-item").forEach((row) => {
-                row.addEventListener("click", () => choose(visibleOptions[Number(row.getAttribute("data-index"))].path));
-            });
-            const active = list.querySelector(".qa-pick-item--active");
-            if (active) {
-                active.scrollIntoView({block: "nearest"});
-            }
-        };
-        const refreshPaths = async () => {
-            const version = ++loadVersion;
-            loading = true;
-            render();
-            const nextPaths = await listDocPathsUnder(notebookId, "/").catch(() => ["/"]);
-            if (settled || version !== loadVersion) {
-                return;
-            }
-            paths = nextPaths;
-            loading = false;
-            activeIndex = 0;
-            render();
-            input.focus();
-        };
-        notebookSelect.addEventListener("change", () => {
-            notebookId = notebookSelect.value;
-            notebook = notebooks.find((item) => item.id === notebookId);
-            notebookName = notebook ? notebook.name : "";
-            input.value = "";
-            void refreshPaths();
-        });
-        input.addEventListener("input", () => {
-            activeIndex = 0;
-            render();
-        });
-        input.addEventListener("keydown", (event) => {
-            if (event.isComposing || event.keyCode === 229) {
-                return;
-            }
-            if (event.key === "ArrowDown") {
-                event.preventDefault();
-                if (visibleOptions.length) {
-                    activeIndex = (activeIndex + 1) % visibleOptions.length;
-                    render();
-                }
-            } else if (event.key === "ArrowUp") {
-                event.preventDefault();
-                if (visibleOptions.length) {
-                    activeIndex = (activeIndex - 1 + visibleOptions.length) % visibleOptions.length;
-                    render();
-                }
-            } else if (event.key === "Enter") {
-                event.preventDefault();
-                if (loading) {
-                    return;
-                }
-                const option = visibleOptions[activeIndex];
-                if (option) {
-                    choose(option.path);
-                }
-            }
-        });
-        render();
-        setTimeout(() => input.focus(), 30);
+    return openLocationPickerDialog({
+        title: opts.title || t("chooseLocation"),
+        notebooks: notebooks,
+        notebook: preferred,
+        basePath: opts.basePath || "/",
+        showNotebook: true,
     });
 };
 
@@ -579,6 +432,10 @@ QuickAddUI.openPanel = function(options) {
         resolvePanel = resolve;
     });
     const state = {dialog: null, multiple: false, promise};
+    let keyboardNav = true;
+    let pointerX = -1;
+    let pointerY = -1;
+    const pointerReadyAt = Date.now() + 250;
     activePanel = state;
     const opts = options || {};
     const multiple = opts.multiple === true;
@@ -695,7 +552,20 @@ QuickAddUI.openPanel = function(options) {
                 listElement.innerHTML = filtered.map((action, index) => actionRowHtml(action, index)).join("");
             }
             listElement.querySelectorAll(".qa-item").forEach((item) => {
-                item.addEventListener("mouseenter", () => {
+                item.addEventListener("mouseenter", (event) => {
+                    const clientX = event && typeof event.clientX === "number" ? event.clientX : -1;
+                    const clientY = event && typeof event.clientY === "number" ? event.clientY : -1;
+                    const moved = pointerX >= 0 && clientX >= 0
+                        && (Math.abs(clientX - pointerX) > 3 || Math.abs(clientY - pointerY) > 3);
+                    // 忽略面板刚打开或方向键重绘列表时，静止鼠标触发的“幽灵悬停”
+                    if (!moved && (keyboardNav || Date.now() < pointerReadyAt)) {
+                        return;
+                    }
+                    if (clientX >= 0) {
+                        pointerX = clientX;
+                        pointerY = clientY;
+                    }
+                    keyboardNav = false;
                     activeIndex = Number(item.getAttribute("data-index"));
                     listElement.querySelectorAll(".qa-item").forEach((row) => row.classList.remove("qa-item--active"));
                     item.classList.add("qa-item--active");
@@ -759,10 +629,21 @@ QuickAddUI.openPanel = function(options) {
             render();
         };
 
+        dialog.element.addEventListener("mousemove", (event) => {
+            if (!event || typeof event.clientX !== "number" || !event.buttons && event.movementX === undefined) {
+                return;
+            }
+            if (pointerX >= 0 && (Math.abs(event.clientX - pointerX) > 3 || Math.abs(event.clientY - pointerY) > 3)) {
+                keyboardNav = false;
+            }
+            pointerX = event.clientX;
+            pointerY = event.clientY;
+        }, true);
         input.addEventListener("input", update);
         dialog.element.addEventListener("keydown", (event) => {
             if (event.key === "ArrowDown") {
                 event.preventDefault();
+                keyboardNav = true;
                 if (filtered.length) {
                     activeIndex = Math.min(filtered.length - 1, activeIndex + 1);
                     render();
@@ -770,6 +651,7 @@ QuickAddUI.openPanel = function(options) {
                 }
             } else if (event.key === "ArrowUp") {
                 event.preventDefault();
+                keyboardNav = true;
                 if (filtered.length) {
                     activeIndex = Math.max(0, activeIndex - 1);
                     render();

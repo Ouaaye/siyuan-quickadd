@@ -42,6 +42,7 @@ const {
     normalizeTags,
     prepareTemplateFolderChoice,
     resolveTemplateLocation,
+    runActionByIdForGlobal,
 } = require("./actions");
 const {
     configureUI,
@@ -57,6 +58,7 @@ const {
     displayNotebookPath,
     resolveFolderChoicePath,
     listDocPathsUnder,
+    listNotebooks,
 } = require("./api");
 const {
     normalizeHotkey,
@@ -75,6 +77,7 @@ configureUI({getApp});
 
 const runActionById = require("./actions").runActionById;
 const typeBodyHtml = QuickAddUI.typeBodyHtml;
+const {openGlobalPanel, isAppWindowFocused} = require("./global-panel");
 
 class QuickAddPlugin extends Plugin {
     constructor(options) {
@@ -104,6 +107,7 @@ class QuickAddPlugin extends Plugin {
             langText: t("openSettings"),
             callback: () => this.openSetting(),
         }, "");
+        this.setupGlobalPanel();
         this.refreshCommands();
         this.refreshSlash();
         this.startShortcutRestore();
@@ -111,6 +115,7 @@ class QuickAddPlugin extends Plugin {
     }
 
     onunload() {
+        this.teardownGlobalPanel();
         this.detachShortcutRestore();
         if (this._shortcutTimer && globalThis.window?.clearInterval) {
             globalThis.window.clearInterval(this._shortcutTimer);
@@ -124,6 +129,165 @@ class QuickAddPlugin extends Plugin {
         } catch (e) { /* ignore */ }
         this.protyleSlash = [];
         App = null;
+    }
+
+    setupGlobalPanel() {
+        this._globalPanel = null;
+        const desktopRequire = globalThis.window && globalThis.window.require;
+        try {
+            const electron = desktopRequire && desktopRequire("electron");
+            const ipcRenderer = electron && electron.ipcRenderer;
+            if (ipcRenderer) {
+                this._globalPanelRunIpc = (_event, message) => {
+                    if (!message || !message.actionId) return;
+                    void this.runGlobalAction(
+                        String(message.actionId),
+                        Number(message.winId) || 0,
+                        message.vars && typeof message.vars === "object" ? message.vars : {},
+                        message.location && typeof message.location === "object" ? message.location : null,
+                    );
+                };
+                ipcRenderer.on("qa-global-run", this._globalPanelRunIpc);
+                this._globalPanelLocationIpc = (_event, message) => {
+                    if (!message || !message.actionId) return;
+                    void this.replyGlobalLocation(message);
+                };
+                ipcRenderer.on("qa-global-location", this._globalPanelLocationIpc);
+                this._globalPanelIpcRenderer = ipcRenderer;
+            }
+        } catch (e) {
+            console.warn("[quickadd] global panel unavailable", e);
+        }
+        this.registerShortcut({
+            langKey: "quickadd-global-panel",
+            langText: t("openGlobalPanel"),
+            hotkey: "",
+            globalCallback: () => {
+                if (isAppWindowFocused()) {
+                    void QuickAddUI.openPanel();
+                    return;
+                }
+                if (this._globalPanel && !this._globalPanel.isDestroyed()) {
+                    if (this._globalPanel.isMinimized()) {
+                        this._globalPanel.restore();
+                    }
+                    this._globalPanel.show();
+                    this._globalPanel.focus();
+                    return;
+                }
+                const panel = openGlobalPanel(
+                    () => this.settings.actions,
+                    () => QuickAddUI.openPanel(),
+                );
+                this._globalPanel = panel;
+                if (panel) {
+                    const panelId = panel.id;
+                    panel.once("closed", () => {
+                        try {
+                            if (this._globalPanel && this._globalPanel.id === panelId) {
+                                this._globalPanel = null;
+                            }
+                        } catch (e) {
+                            this._globalPanel = null;
+                        }
+                    });
+                }
+            },
+        }, "");
+    }
+
+    teardownGlobalPanel() {
+        if (this._globalPanelIpcRenderer && this._globalPanelRunIpc) {
+            this._globalPanelIpcRenderer.removeListener("qa-global-run", this._globalPanelRunIpc);
+        }
+        if (this._globalPanelIpcRenderer && this._globalPanelLocationIpc) {
+            this._globalPanelIpcRenderer.removeListener("qa-global-location", this._globalPanelLocationIpc);
+        }
+        this._globalPanelIpcRenderer = null;
+        this._globalPanelRunIpc = null;
+        this._globalPanelLocationIpc = null;
+        try {
+            if (this._globalPanel && !this._globalPanel.isDestroyed()) this._globalPanel.close();
+        } catch (e) { /* ignore */ }
+        this._globalPanel = null;
+    }
+
+    sendToPanel(panelId, channel, payload) {
+        if (!panelId) return;
+        try {
+            const desktopRequire = globalThis.window && globalThis.window.require;
+            const remote = desktopRequire && desktopRequire("@electron/remote");
+            if (!remote || !remote.BrowserWindow) return;
+            const panel = remote.BrowserWindow.getAllWindows().find((item) => item.id === panelId);
+            if (panel && !panel.isDestroyed()) {
+                panel.webContents.send(channel, Object.assign({}, payload || {}, {winId: panelId}));
+            }
+        } catch (e) {
+            console.warn("[quickadd] global panel message unavailable", e);
+        }
+    }
+
+    replyGlobalResult(panelId, result) {
+        this.sendToPanel(panelId, "qa-global-result", result);
+    }
+
+    async replyGlobalLocation(message) {
+        const panelId = Number(message.winId) || 0;
+        const requestId = message.requestId;
+        try {
+            const action = this.settings.actions.find((item) => item.id === String(message.actionId));
+            if (!action) throw new Error(t("missingAction"));
+            const notebooks = await listNotebooks();
+            if (!notebooks.length) throw new Error(t("noNotebooks"));
+            const wanted = String(message.notebook || (action.template && action.template.notebook) || "");
+            const notebook = notebooks.find((item) => item.id === wanted) || notebooks[0];
+            const template = action.template || {};
+            const basePath = template.folder ? (renderVars(template.folder, {vars: message.vars || {}}) || "/") : "/";
+            const paths = await listDocPathsUnder(notebook.id, "/").catch(() => ["/"]);
+            this.sendToPanel(panelId, "qa-global-location-result", {
+                requestId: requestId,
+                ok: true,
+                notebooks: notebooks.map((item) => ({id: item.id, name: item.name})),
+                notebook: notebook.id,
+                basePath: basePath,
+                paths: paths,
+            });
+        } catch (e) {
+            this.sendToPanel(panelId, "qa-global-location-result", {
+                requestId: requestId,
+                ok: false,
+                msg: (e && e.message) || String(e),
+            });
+        }
+    }
+
+    async resolveGlobalLocation(location) {
+        if (!location || !location.notebook) return null;
+        const notebooks = await listNotebooks();
+        const notebook = notebooks.find((item) => item.id === location.notebook);
+        if (!notebook) throw new Error(t("noNotebooks"));
+        const folder = resolveFolderChoicePath("/", String(location.folder || "/"), notebook.name);
+        return {notebook: notebook.id, folder: folder};
+    }
+
+    async runGlobalAction(actionId, panelId, vars, location) {
+        let result;
+        try {
+            const choice = await this.resolveGlobalLocation(location);
+            result = await runActionByIdForGlobal(actionId, vars, choice);
+        } catch (e) {
+            result = {ok: false, msg: (e && e.message) || String(e)};
+        }
+        if (result.ok && result.docId) {
+            try {
+                if (typeof siyuan.openWindow === "function") {
+                    siyuan.openWindow({doc: {id: result.docId}});
+                }
+            } catch (e) {
+                console.error("[quickadd] global document window failed", e);
+            }
+        }
+        this.replyGlobalResult(panelId, result);
     }
 
     attachShortcutRestore() {

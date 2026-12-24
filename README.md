@@ -4,7 +4,9 @@ English · [简体中文](README.zh-CN.md)
 
 Inspired by [Obsidian QuickAdd](https://github.com/chhoumann/quickadd), this SiYuan plugin lets you capture an idea, create a note, or run a sequence of actions with one click or shortcut.
 
-> QuickAdd `1.2.0` targets SiYuan's desktop app on Windows, macOS, Linux, and HarmonyOS. Windows has been tested. HarmonyOS still needs a native-device retest; macOS and Linux still need testing.
+> QuickAdd `1.3.0` targets SiYuan on Windows, macOS, Linux, and HarmonyOS. Windows desktop is tested; macOS and Linux still need testing.
+>
+> **HarmonyOS is only partially supported**: SiYuan on HarmonyOS uses a mobile architecture (not Electron) and does not support separate app windows. Core features (the toolbar ⚡ panel, Capture, Create document, Macro, action management, and variables) work on HarmonyOS, but the **global shortcut floating panel relies on an Electron `BrowserWindow` and cannot be supported on HarmonyOS by design**.
 
 ## Actions
 
@@ -18,6 +20,8 @@ Inspired by [Obsidian QuickAdd](https://github.com/chhoumann/quickadd), this SiY
 Click the lightning icon in the toolbar or press `Ctrl+Alt+Q` to open the QuickAdd panel. Use the arrow keys to select an action, `Enter` to run it, and `Esc` to close the panel. You can also search for QuickAdd in the command palette (`Alt+Shift+P` by default) or type `/` in the editor.
 
 Customize the panel shortcut and individual action shortcuts in SiYuan under **Settings → Shortcuts → Plugins**.
+
+You can also bind a **global shortcut** for **Open QuickAdd global panel** there (unbound by default; desktop only, not supported on HarmonyOS). When SiYuan is not focused, pressing that global shortcut opens a small always-on-top floating window to run actions. Actions that choose a location at runtime ask for the save location first (**Next**), then for the title and other inputs (with **Back** to change the location while keeping your typed title). When SiYuan is already focused, the same shortcut opens the normal QuickAdd panel instead. The floating window defaults to `560×675` (minimum `360×380`) and remembers the size and position you resize or move it to, both larger and smaller.
 
 QuickAdd restores missing shortcut entries after SiYuan 3.8.x configuration synchronization and preserves custom bindings. If the default shortcut still does not fire, confirm or reassign it under **Settings → Shortcuts → Plugins → QuickAdd**.
 
@@ -68,7 +72,7 @@ Use variables in content, titles, and paths.
 
 Write inline Markdown or choose a file from `data/templates`. QuickAdd expands its variables before SiYuan renders its own template syntax. If a document with the same title already exists, QuickAdd opens it by default. You can also configure the action to create another document.
 
-Choose a fixed notebook and parent path, create beside or under the current document, use the current notebook root, or choose a location every time. In the location picker, search for an existing path or enter a new one. Use the arrow keys to navigate, `Enter` to confirm, and `Esc` to cancel. Missing parent documents are created on save.
+Choose a fixed notebook and parent path, create beside or under the current document, use the current notebook root, or choose a location every time. In the location picker, paths are shown as a tree: click `▸` to expand or collapse subpaths, click a name to select it and reveal its next level, use **Up one level** to go back, or type to search. Confirm with `Enter` or the confirm button to continue to title input; press `Esc` to cancel without creating anything. Missing parent documents are created on save.
 
 Inside a macro, later capture actions can target the document created or opened by an earlier step. If the earlier step opens the document, subsequent steps can also refer to it as the current document.
 
@@ -93,9 +97,18 @@ npm run deploy -- -Target "C:\path\to\workspace\data\plugins\siyuan-quickadd"
 
 ## Known limitations
 
-- Mobile clients have not been tested. HarmonyOS native-device verification is still required.
+- **HarmonyOS is only partially supported**: SiYuan on HarmonyOS runs on a mobile architecture (non-Electron) without multi-window support or `window.require` / Electron modules. Basic actions work, but the **global shortcut floating panel is not supported on HarmonyOS by design**. Mobile phones/tablets have not been tested.
 
 ## Version history
+
+### v1.3.0
+
+- Added a **global shortcut floating panel (desktop only; not supported on HarmonyOS)**. Bind it under **Settings → Shortcuts → Plugins → QuickAdd → Open QuickAdd global panel** (unbound by default). When SiYuan is not in the foreground, pressing the shortcut opens a standalone floating window: pick a configured command to quickly create a note in its preset folder and open it in a new window, or customize the note's save location right in the panel. Actions that choose a location at runtime run in two steps: pick the save location and click **Next** (or press `Enter`) to fill in the title and other variables; click **Back** (or press `Esc`) to return and adjust the path without losing what you typed. When SiYuan is already focused, the shortcut opens the regular QuickAdd panel instead. The floating window defaults to `560×675` (minimum `360×380`) and remembers its width, height (whether enlarged or shrunk), and screen position the next time it opens.
+- Unified the location picker in the main panel and the global shortcut floating panel with the same tree interaction:
+  - Clicking the triangle `▸` / `▾` only expands or collapses subpaths without changing the selected path; clicking a path name selects it and reveals its next level instead of jumping straight to title input.
+  - **← Up one level** steps back to the parent folder, with **Expand all / Collapse all** right beside it. Keyword search is supported and still finds deeply nested paths while they are collapsed.
+  - Confirm a location with `Enter` (or `Enter` on an arrow-key-highlighted row) or the footer confirm button to continue to title and other variable inputs.
+- Improved keyboard and mouse interaction in the panel: a stationary mouse resting over the list when the panel opens no longer causes "ghost hover" that steals the selection or breaks `↑` / `↓` navigation. Hover selection only takes over when the mouse actually moves.
 
 ### v1.2.0
 

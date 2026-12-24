@@ -207,6 +207,34 @@ test("runtime template stores the location chosen at execution time", async () =
     }
 });
 
+test("preset template folder choice skips the location dialog", async () => {
+    const originalPickLocation = QuickAddUI.pickLocation;
+    QuickAddUI.pickLocation = async () => {
+        throw new Error("pickLocation should not be called");
+    };
+    try {
+        const ctx = {templateFolderChoices: {"preset-template": {notebook: "nb", folder: "/阅读"}}};
+        const ready = await prepareTemplateFolderChoice({
+            id: "preset-template",
+            name: "预设位置",
+            type: "template",
+            template: {
+                location: "runtime",
+                notebook: "",
+                folder: "/",
+            },
+        }, ctx);
+
+        assert.equal(ready, true);
+        assert.deepEqual(ctx.templateFolderChoices["preset-template"], {
+            notebook: "nb",
+            folder: "/阅读",
+        });
+    } finally {
+        QuickAddUI.pickLocation = originalPickLocation;
+    }
+});
+
 test("runtime template cancellation stops the action", async () => {
     const originalPickLocation = QuickAddUI.pickLocation;
     QuickAddUI.pickLocation = async () => null;
