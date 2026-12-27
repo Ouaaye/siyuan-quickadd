@@ -164,6 +164,7 @@ function panelHtml(actions, mainWindowId, theme) {
       const folderInputs=active.locationInputs||[];
       form.innerHTML='<div class="qa-field is-grow" style="display:flex;flex-direction:column"><div class="qa-lp-host" style="display:flex;flex-direction:column;flex:1;min-height:0;width:100%"></div></div>'+fieldsHtml(folderInputs)+'<div class="qa-actions"><button type="button" data-qa-cancel>'+esc(labels.cancel)+'</button><button type="button" data-qa-next>'+esc(labels.next)+'</button></div>';
       form.querySelector('[data-qa-cancel]').onclick=backToList;
+      form.querySelector('[data-qa-next]').onmousedown=e=>{e.preventDefault();};
       form.querySelector('[data-qa-next]').onclick=confirmLocationStep;
       if(restore)fillVars(draft.folderVars);
       let savedFolder=restore&&draft.location?draft.location.folder:null;

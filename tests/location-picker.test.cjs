@@ -131,6 +131,17 @@ class FakeElement {
     focus() {}
     select() {}
     scrollIntoView() {}
+    getBoundingClientRect() {
+        if (this.className.split(/\s+/).includes("qa-lp-item") && this.parentNode) {
+            const rows = this.parentNode.children.filter((c) => c.className && c.className.split(/\s+/).includes("qa-lp-item"));
+            const idx = Math.max(0, rows.indexOf(this));
+            const parentTop = (this.parentNode._rectTop != null) ? this.parentNode._rectTop : 100;
+            const scrollTop = this.parentNode.scrollTop || 0;
+            return {top: parentTop + idx * 32 - scrollTop, bottom: parentTop + (idx + 1) * 32 - scrollTop};
+        }
+        const top = this._rectTop || 0;
+        return {top: top, bottom: top + (this._rectHeight || 0)};
+    }
     querySelectorAll(selector) {
         const results = [];
         const matchesSelector = (el, sel) => {
@@ -278,7 +289,7 @@ const BASE_LABELS = {
     selectedLabel: "已选",
 };
 
-test("默认折叠子路径，点击三角只展开/折叠而不改变选中路径", () => {
+test("默认折叠下级路径，手动展开/收起子路径且不改变选中路径", () => {
     const picked = [];
     const {picker, root} = mountPicker({
         notebooks: [{id: "nb1", name: "我的笔记本"}],
@@ -288,15 +299,20 @@ test("默认折叠子路径，点击三角只展开/折叠而不改变选中路�
         labels: BASE_LABELS,
         onChoose: (v) => picked.push(v.folder),
     });
-    assert.ok(itemByTitle(root, "我的笔记本/my/demo1"));
-    assert.equal(itemByTitle(root, "我的笔记本/my/demo1/demo1-1"), undefined, "默认折叠时不显示孙路径");
+    assert.ok(itemByTitle(root, "我的笔记本/my"));
+    assert.ok(itemByTitle(root, "我的笔记本/other"));
+    assert.equal(itemByTitle(root, "我的笔记本/my/demo1"), undefined, "默认不自动展开下级路径 my");
+    assert.equal(itemByTitle(root, "我的笔记本/my/demo1/demo1-1"), undefined, "默认不显示孙路径");
     assert.equal(picker.getValue().folder, "/");
 
-    const demo1 = itemByTitle(root, "我的笔记本/my/demo1");
-    demo1.querySelector(".qa-lp-toggle").dispatch("mousedown");
-
-    assert.ok(itemByTitle(root, "我的笔记本/my/demo1/demo1-1"), "点三角后展开 demo1-1");
+    const my = itemByTitle(root, "我的笔记本/my");
+    my.querySelector(".qa-lp-toggle").dispatch("mousedown");
+    assert.ok(itemByTitle(root, "我的笔记本/my/demo1"), "手动展开 my 后显示 demo1");
+    assert.equal(itemByTitle(root, "我的笔记本/my/demo1/demo1-1"), undefined, "demo1 的下级仍保持收起");
     assert.equal(picker.getValue().folder, "/", "点三角不改变当前选中路径");
+
+    itemByTitle(root, "我的笔记本/my").querySelector(".qa-lp-toggle").dispatch("mousedown");
+    assert.equal(itemByTitle(root, "我的笔记本/my/demo1"), undefined, "再次点三角收起 my");
     assert.equal(picked.length, 0, "点三角不触发确认");
 });
 
@@ -309,6 +325,7 @@ test("点击路径行只选中并展开子层级，Enter 或外部 confirm 才�
         labels: BASE_LABELS,
         onEnter: (v) => confirmed.push(v.folder),
     });
+    itemByTitle(root, "my").querySelector(".qa-lp-toggle").dispatch("mousedown");
     itemByTitle(root, "my/demo1").dispatch("mousedown");
     assert.equal(confirmed.length, 0, "点击行不直接确认");
     assert.equal(picker.getValue().folder, "/my/demo1");
@@ -351,6 +368,94 @@ test("关键字搜索仍能找到深层路径并确认", () => {
     hit.dispatch("mousedown");
     input.dispatch("keydown", {key: "Enter", keyCode: 13});
     assert.deepEqual(confirmed, ["/my/demo1/demo1-1/deep"]);
+});
+
+test("上下方向键切换选中项时滚动区域按需跟随且只滚到刚好可见", () => {
+    const {root} = mountPicker({
+        notebook: "nb1",
+        basePath: "/",
+        paths: SAMPLE_PATHS,
+        labels: BASE_LABELS,
+    });
+    const list = root.querySelector(".qa-lp-list");
+    list.scrollTop = 0;
+    list._rectTop = 100;
+    list._rectHeight = 96;
+    assert.equal(itemRows(root).length, 3, "默认仅展示顶层 3 行");
+
+    // 展开 my 以获得更多行用于滚动测试
+    itemByTitle(root, "my").querySelector(".qa-lp-toggle").dispatch("mousedown");
+    assert.equal(itemRows(root).length, 5);
+    list.scrollTop = 0;
+
+    const input = root.querySelector(".qa-lp-input");
+    const press = (key) => {
+        input.dispatch("keydown", {key, keyCode: key === "ArrowDown" ? 40 : 38, bubbles: true});
+        return itemRows(root).find((el) => el.className.includes("is-active"));
+    };
+
+    // 可视安全范围：top >= 104 且 bottom <= 192（上下各留 4px 内边距）
+    let active = press("ArrowDown"); // index 1 -> top 132, bottom 164 (完全可见，不应滚动)
+    assert.equal(list.scrollTop, 0, "选中项已在可视区域内时不滚动");
+
+    // 第 3 行底部超出安全区，需要刚好滚到露出一行底边
+    press("ArrowDown"); // index 2 -> bottom 196，超出 4px 底边距
+    assert.equal(list.scrollTop, 4);
+    active = press("ArrowDown"); // index 3 -> bottom = 228 - 4 = 224，超出安全底边 192 共 32
+    assert.equal(list.scrollTop, 36, "向下移出可视区域时只向下滚动刚好露出的高度");
+
+    // 继续向下到底部
+    press("ArrowDown"); // index 4 -> bottom 260-36=224，再滚 32
+    assert.equal(list.scrollTop, 68);
+    press("ArrowDown"); // 已在最后一项，不越界
+    assert.equal(list.scrollTop, 68);
+
+    // 向上移动到顶部之外 -> 刚好滚动露出顶部
+    active = press("ArrowUp"); // index 3 -> top = 100+96-68 = 128 >= 104 (可见)
+    assert.equal(list.scrollTop, 68, "向上但仍在可视区域内时不滚动");
+    press("ArrowUp"); // index 2 -> top = 100+64-68 = 96 < 104，需要向上滚 8px 到安全顶边
+    assert.equal(list.scrollTop, 60);
+    active = press("ArrowUp"); // index 1 -> top = 132 - 60 = 72 >= ... 仍在 104 下方? 72 < 104 -> 滚 32
+    assert.equal(list.scrollTop, 28, "向上移出可视区域时只向上滚动刚好露出的高度");
+
+    // 非输入框获得焦点时方向键同样生效
+    list.dispatch("keydown", {key: "ArrowDown", keyCode: 40, bubbles: true});
+    assert.ok(itemRows(root)[2].className.includes("is-active"));
+
+    // 鼠标选中靠后的行后按方向键从该行继续，不跳回第一项
+    const otherRow = itemByTitle(root, "other");
+    otherRow.dispatch("mousedown");
+    list.dispatch("keydown", {key: "ArrowUp", keyCode: 38, bubbles: true});
+    const activeAfterMouse = itemRows(root).find((el) => el.className.includes("is-active"));
+    assert.equal(activeAfterMouse.title, "/my/demo2");
+});
+
+test("选中路径后按 Enter 直接确认且不会重复触发，方向键高亮项即确认项", () => {
+    const confirmed = [];
+    const {picker, root} = mountPicker({
+        notebook: "nb1",
+        basePath: "/",
+        paths: SAMPLE_PATHS,
+        labels: BASE_LABELS,
+        onEnter: (v) => confirmed.push(v.folder),
+    });
+    const input = root.querySelector(".qa-lp-input");
+
+    // 点击行选中后按 Enter（不先按方向键）直接确认所选路径
+    itemByTitle(root, "my").dispatch("mousedown");
+    input.dispatch("keydown", {key: "Enter", keyCode: 13, bubbles: true});
+    assert.deepEqual(confirmed, ["/my"]);
+
+    // 方向键从已选中的 /my 向下移动高亮到 /my/demo1，按 Enter 确认高亮项，且与 getValue() 一致
+    input.dispatch("keydown", {key: "ArrowDown", keyCode: 40, bubbles: true});
+    assert.equal(root.querySelector(".is-active").title, "/my/demo1");
+    input.dispatch("keydown", {key: "Enter", keyCode: 13, bubbles: true});
+    assert.deepEqual(confirmed, ["/my", "/my/demo1"]);
+    assert.equal(picker.getValue().folder, "/my/demo1");
+
+    // 长按重复事件（event.repeat）不重复提交
+    input.dispatch("keydown", {key: "Enter", keyCode: 13, repeat: true, bubbles: true});
+    assert.equal(confirmed.length, 2, "长按 repeat 的 Enter 不重复确认");
 });
 
 test("locationPickerSource 注入的源码自包含且不含 </script>", () => {
@@ -459,6 +564,8 @@ test("全局面板内嵌脚本语法有效且按先选位置、后填标题分�
 
     locHandler({}, {winId: 99, ok: true, requestId: sentLocReqs[sentLocReqs.length - 1].requestId, notebooks: [{id: "nb1", name: "笔记"}], notebook: "nb1", basePath: "/", paths: SAMPLE_PATHS});
     await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.equal(itemByTitle(form, "笔记/my/demo1"), undefined, "重新进入位置选择器时下级默认收起");
+    itemByTitle(form, "笔记/my").querySelector(".qa-lp-toggle").dispatch("mousedown");
     const demo1Row = itemByTitle(form, "笔记/my/demo1");
     assert.ok(demo1Row, "第 1 步列表重新渲染出 demo1");
     demo1Row.dispatch("mousedown");

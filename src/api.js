@@ -98,7 +98,7 @@ async function listDocPathsUnder(notebook, folder) {
     const likeSql = pathSql.replace(/\\/g, "\\\\").replace(/%/g, "\\%").replace(/_/g, "\\_");
     const where = base === "/" ? "" : ` and (hpath = '${pathSql}' or hpath like '${likeSql}/%' escape '\\')`;
     const rows = await postOk("/api/query/sql", {
-        stmt: `select hpath from blocks where type = 'd' and box = '${box}'${where} order by hpath asc`,
+        stmt: `select hpath from blocks where type = 'd' and box = '${box}'${where} order by hpath asc limit -1`,
     });
     const paths = new Set([base]);
     (rows || []).forEach((row) => {
@@ -255,7 +255,12 @@ async function ensureParentDocs(notebook, hpath) {
     }
 }
 
-async function createDoc(notebook, hpath, markdown) {
+async function createDoc(notebook, hpath, markdown, options) {
+    const opts = options || {};
+    if (opts.allowDuplicate) {
+        // 强制新建叶子文档：绝不通过 findDocIds 返回已有同名文档 ID；父目录复用逻辑不受影响
+        return await createLeafDuplicate(notebook, hpath, markdown);
+    }
     try {
         return await createDocRaw(notebook, hpath, markdown);
     } catch (e) {
@@ -269,6 +274,161 @@ async function createDoc(notebook, hpath, markdown) {
         await ensureParentDocs(notebook, hpath);
         return await createDocStep(notebook, hpath, markdown);
     }
+}
+
+async function createLeafDuplicate(notebook, hpath, markdown) {
+    const capabilities = await getDocumentCapabilities(notebook);
+    if (capabilities && capabilities.structuredPaths) {
+        if (capabilities.indexState !== "ready") {
+            throw new Error("document metadata is not ready: 笔记本索引尚未就绪");
+        }
+        if (Array.isArray(capabilities.titleFormats) && !capabilities.titleFormats.includes("plain")) {
+            throw new Error(t("unsupportedPlainTitle"));
+        }
+        const normalized = joinHPath(hpath);
+        const leafTitle = trimSlashes(normalized).split("/").filter(Boolean).pop();
+        const folder = parentHPath(normalized);
+        // 只对父目录解析/创建（父目录同名照旧复用），跳过对完整 hpath 的 resolveDocPath
+        let parentId = await resolveFolderParentId(notebook, folder);
+        let lastError = null;
+        for (let attempt = 0; attempt < 5; attempt++) {
+            try {
+                const data = await postOk("/api/filetree/createDocByParent", {
+                    notebook: notebook,
+                    parentID: parentId,
+                    id: newNodeId(),
+                    title: {format: "plain", text: leafTitle},
+                    markdown: markdown == null ? "" : String(markdown),
+                });
+                const createdId = data && data.id;
+                if (!createdId) {
+                    throw new Error(t("documentCreationFailed"));
+                }
+                return createdId;
+            } catch (e) {
+                lastError = e;
+                if (!isDocumentMetadataPending(e) || attempt === 4) {
+                    throw e;
+                }
+                await delay(100 * (attempt + 1));
+                // 元数据未就绪时重新解析父目录 ID，绝不复用已有同名叶子
+                parentId = await resolveFolderParentId(notebook, folder).catch(() => parentId);
+            }
+        }
+        throw lastError || new Error(t("documentCreationFailed"));
+    }
+    // 非结构化分支：重试只针对 createDocWithMd 本身，绝不走 findDocIds 复用旧文档
+    let lastError = null;
+    for (let attempt = 0; attempt < 5; attempt++) {
+        try {
+            return await postOk("/api/filetree/createDocWithMd", {
+                notebook: notebook,
+                path: hpath,
+                markdown: markdown == null ? "" : String(markdown),
+            });
+        } catch (e) {
+            lastError = e;
+            if (!isDocumentMetadataPending(e) || attempt === 4) {
+                throw e;
+            }
+            await delay(100 * (attempt + 1));
+        }
+    }
+    throw lastError || new Error(t("documentCreationFailed"));
+}
+
+function parentHPath(hpath) {
+    const value = String(hpath || "");
+    const index = value.lastIndexOf("/");
+    return index <= 0 ? "/" : value.slice(0, index);
+}
+
+async function resolveFolderParentId(notebook, folder) {
+    const normalized = joinHPath(folder || "/");
+    if (normalized === "/") {
+        return null;
+    }
+    const segments = trimSlashes(normalized).split("/").filter(Boolean);
+    const resolution = await postOk("/api/filetree/resolveDocPath", {
+        notebook: notebook,
+        start: {kind: "root"},
+        segments: segments,
+    });
+    if (resolution && resolution.status === "resolved" && resolution.resolved && resolution.resolved.id) {
+        return resolution.resolved.id;
+    }
+    // 目标父目录尚未建为文档时，按现有规则补齐父目录文档后再解析身份
+    await createDoc(notebook, normalized, "");
+    const retry = await postOk("/api/filetree/resolveDocPath", {
+        notebook: notebook,
+        start: {kind: "root"},
+        segments: segments,
+    });
+    if (retry && retry.status === "resolved" && retry.resolved && retry.resolved.id) {
+        return retry.resolved.id;
+    }
+    throw new Error(t("createPathFailed", {path: normalized}));
+}
+
+async function createUntitledDoc(notebook, folder, markdown) {
+    const base = joinHPath(folder || "/");
+    const capabilities = await getDocumentCapabilities(notebook).catch(() => null);
+    if (capabilities && capabilities.structuredPaths) {
+        const parentId = await resolveFolderParentId(notebook, base);
+        let lastError = null;
+        for (let attempt = 0; attempt < 5; attempt++) {
+            try {
+                const data = await postOk("/api/filetree/createDocByParent", {
+                    notebook: notebook,
+                    parentID: parentId,
+                    id: newNodeId(),
+                    title: {format: "plain", text: ""},
+                    markdown: markdown == null ? "" : String(markdown),
+                });
+                const doc = (data && data.document) || {};
+                return {
+                    id: data && data.id || doc.id || "",
+                    title: (doc.title && doc.title.text) || "",
+                    path: doc.displayPath || "",
+                };
+            } catch (e) {
+                lastError = e;
+                if (!isDocumentMetadataPending(e) || attempt === 4) {
+                    throw e;
+                }
+                await delay(100 * (attempt + 1));
+            }
+        }
+        throw lastError || new Error(t("documentCreationFailed"));
+    }
+    const kernelLang = (typeof window !== "undefined" && window.siyuan && window.siyuan.languages
+        && window.siyuan.languages._kernel) || {};
+    const untitledName = kernelLang[16] || "未命名文档";
+    const id = await postOk("/api/filetree/createDocWithMd", {
+        notebook: notebook,
+        path: joinHPath(base, untitledName),
+        titleEmpty: true,
+        markdown: markdown == null ? "" : String(markdown),
+    });
+    // createDocWithMd 仅返回 id；用即时接口核实标题与完整逻辑路径（不走有延迟的 SQL）
+    let actualTitle = untitledName;
+    let actualPath = "";
+    try {
+        const info = await postOk("/api/block/getBlockInfo", {id: id});
+        if (info && info.rootTitle) {
+            actualTitle = info.rootTitle;
+        }
+    } catch (e) { /* ignore */ }
+    try {
+        const hpath = await postOk("/api/filetree/getHPathByID", {id: id});
+        if (hpath && typeof hpath === "string") {
+            actualPath = hpath;
+        }
+    } catch (e) { /* ignore */ }
+    if (!actualPath) {
+        actualPath = joinHPath(base, actualTitle || untitledName);
+    }
+    return {id: id, title: actualTitle, path: actualPath};
 }
 
 async function createDailyNote(notebook) {
@@ -306,6 +466,7 @@ module.exports = {
     createDocStep,
     ensureParentDocs,
     createDoc,
+    createUntitledDoc,
     createDailyNote,
     renderKernelTemplate,
 };

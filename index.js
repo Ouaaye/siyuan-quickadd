@@ -108,7 +108,7 @@ var require_zh_CN = __commonJS({
       currentNotebookFallback: "\u4E3A\u7A7A\u65F6\u4F7F\u7528\u5F53\u524D\u6587\u6863\u6240\u5728\u7B14\u8BB0\u672C",
       documentPath: "\u6587\u6863\u8DEF\u5F84",
       exampleCapturePath: "\u5982 /\u6536\u96C6\u7BB1/\u7075\u611F",
-      fullDocumentPathHint: "\u6587\u6863\u7684\u5B8C\u6574 hpath\uFF1B\u652F\u6301 <code>{{date}}</code> \u7B49\u53D8\u91CF\uFF0C\u4E0D\u5B58\u5728\u65F6\u81EA\u52A8\u521B\u5EFA",
+      fullDocumentPathHint: "\u6587\u6863\u5B8C\u6574\u8DEF\u5F84\uFF08hpath\uFF09\uFF0C\u652F\u6301 {{date:...}} \u7B49\u53D8\u91CF\uFF1B\u4E0D\u5B58\u5728\u65F6\u81EA\u52A8\u521B\u5EFA",
       documentId: "\u6587\u6863 ID",
       targetBlockId: "\u76EE\u6807\u6587\u6863\u7684\u5757 ID",
       target: "\u76EE\u6807",
@@ -116,7 +116,7 @@ var require_zh_CN = __commonJS({
       cursorIgnoresPosition: "\u76EE\u6807\u4E3A\u300C\u5149\u6807\u5904\u300D\u65F6\u5FFD\u7565\u6B64\u9879",
       captureContent: "\u8BB0\u5F55\u5185\u5BB9",
       captureExample: "- {{time}} {{input:\u5185\u5BB9}}",
-      captureFormatHint: "\u652F\u6301 Markdown \u4E0E\u53D8\u91CF\uFF0C\u8BE6\u89C1\u5E95\u90E8\u53D8\u91CF\u8BF4\u660E",
+      captureFormatHint: "\u652F\u6301 Markdown\uFF1B{{docid}} \u53D6\u6700\u8FD1\u5904\u7406\u7684\u6587\u6863\uFF08\u7D27\u8DDF\u65B0\u5EFA\u6B65\u9AA4\u5199 (({{docid}})) \u5373\u56DE\u94FE\uFF09\uFF1B\u6B64\u5904\u4E0D\u652F\u6301 {{now}} \u8BED\u6CD5",
       openAfterCapture: "\u8BB0\u5F55\u540E\u6253\u5F00\u76EE\u6807\u6587\u6863",
       inlineMarkdown: "\u5185\u8054 Markdown",
       templateFileSource: "\u6A21\u677F\u6587\u4EF6\uFF08data/templates\uFF09",
@@ -134,8 +134,8 @@ var require_zh_CN = __commonJS({
       runtimeLocationHint: "\u6267\u884C\u65F6\u5148\u9009\u62E9\u7B14\u8BB0\u672C\uFF0C\u518D\u9009\u62E9\u6216\u8F93\u5165\u4FDD\u5B58\u8DEF\u5F84\uFF1B\u4E0B\u65B9\u662F\u9009\u62E9\u5668\u7684\u9ED8\u8BA4\u503C\uFF0C\u4E0D\u4F1A\u9650\u5236\u5207\u6362\u3002",
       location: "\u4F4D\u7F6E",
       defaultNotebookHint: "\u9009\u62E9\u5668\u7684\u9ED8\u8BA4\u7B14\u8BB0\u672C\uFF1B\u4E3A\u7A7A\u65F6\u4F7F\u7528\u5F53\u524D\u6587\u6863\u6240\u5728\u7B14\u8BB0\u672C",
-      defaultParentPathHint: "\u9009\u62E9\u5668\u7684\u9ED8\u8BA4\u4FDD\u5B58\u4F4D\u7F6E\uFF1B\u6267\u884C\u65F6\u53EF\u4EE5\u9009\u62E9\u5176\u4ED6\u8DEF\u5F84\uFF0C\u652F\u6301 <code>{{date}}</code> \u7B49\u53D8\u91CF",
-      selectParentPathHint: "\u70B9\u51FB\u300C\u9009\u62E9\u300D\u6D4F\u89C8\u8BE5\u7B14\u8BB0\u672C\u91CC\u7684\u6587\u6863\uFF1B\u4E5F\u53EF\u76F4\u63A5\u8F93\u5165\uFF0C\u652F\u6301 <code>{{date}}</code> \u7B49\u53D8\u91CF",
+      defaultParentPathHint: "\u652F\u6301 {{date:...}}\u3001{{input:...}} \u53D8\u91CF\uFF1B\u6B64\u5904\u4E3A\u9ED8\u8BA4\u4F4D\u7F6E\uFF0C\u6267\u884C\u65F6\u53EF\u518D\u9009\u62E9\u6216\u8F93\u5165\u5176\u4ED6\u8DEF\u5F84",
+      selectParentPathHint: "\u652F\u6301 {{date:...}}\u3001{{input:...}} \u53D8\u91CF\uFF1B\u70B9\u300C\u9009\u62E9\u300D\u53EF\u6D4F\u89C8\u76EE\u5F55\uFF0C\u4E5F\u53EF\u76F4\u63A5\u8F93\u5165\u8DEF\u5F84",
       defaultNotebook: "\u9ED8\u8BA4\u7B14\u8BB0\u672C",
       defaultParentPath: "\u9ED8\u8BA4\u7236\u8DEF\u5F84",
       parentPath: "\u7236\u8DEF\u5F84",
@@ -149,10 +149,10 @@ var require_zh_CN = __commonJS({
       openFolder: "\u6253\u5F00\u76EE\u5F55",
       templateContent: "\u6A21\u677F\u5185\u5BB9",
       templateContentPlaceholder: "\u8F93\u5165 Markdown \u6A21\u677F\u5185\u5BB9\uFF08\u53EF\u7559\u7A7A\uFF09",
-      templateContentHint: "\u652F\u6301 Markdown\uFF1B\u53D8\u91CF\u53EF\u6309\u9700\u6DFB\u52A0\u3001\u7F16\u8F91\u6216\u5220\u9664",
+      templateContentHint: "\u652F\u6301 Markdown\uFF1B\u6B63\u6587\u91CC {{title}}/{{docid}} \u6307\u672C\u7BC7\u81EA\u8EAB\uFF0C\u5F15\u7528\u524D\u9762\u6B65\u9AA4\u5EFA\u7684\u6587\u6863\u7528 {{created:\u522B\u540D}}\uFF08\u5728\u5BF9\u5E94\u6A21\u677F\u586B\u300C\u6B65\u9AA4\u522B\u540D\u300D\uFF09",
       title: "\u6807\u9898",
       titleExample: "{{date:YYYY-MM-DD}} {{input:\u6807\u9898}}",
-      titleHint: "\u652F\u6301\u53D8\u91CF\uFF1B\u540C\u540D\u6587\u6863\u6309\u4E0B\u65B9\u89C4\u5219\u5904\u7406",
+      titleHint: '\u652F\u6301\u65E5\u671F/\u8F93\u5165\u53D8\u91CF\u53CA {{now | date "..."}}\uFF1B\u6B64\u5904 {{title}} \u6307\u5F53\u524D\u4E0A\u4E0B\u6587\u6807\u9898\uFF0C\u7559\u7A7A\u521B\u5EFA\u672A\u547D\u540D\u6587\u6863',
       contentSource: "\u5185\u5BB9\u6765\u6E90",
       tags: "\u6807\u7B7E",
       tagsExample: "\u5982 \u8BFB\u4E66, \u5F85\u6574\u7406",
@@ -166,7 +166,7 @@ var require_zh_CN = __commonJS({
       noSteps: "\u8FD8\u6CA1\u6709\u6B65\u9AA4",
       pickStep: "\u9009\u62E9\u8981\u6DFB\u52A0\u7684\u52A8\u4F5C\u2026",
       addStep: "\u6DFB\u52A0\u6B65\u9AA4",
-      macroHint: "\u5B8F\u4F1A\u6309\u987A\u5E8F\u6267\u884C\u8FD9\u4E9B\u52A8\u4F5C\uFF0C\u53D8\u91CF\u53EA\u9700\u586B\u5199\u4E00\u6B21\u3002",
+      macroHint: "\u5B50\u52A8\u4F5C\u6309\u987A\u5E8F\u6267\u884C\u5E76\u5171\u4EAB\u4E0A\u4E0B\u6587\uFF0C\u53D8\u91CF\u53EA\u586B\u4E00\u6B21\u3002\u6A21\u677F\u81EA\u8EAB\u6B63\u6587\u91CC {{docid}} \u6307\u672C\u7BC7 ID\uFF1B\u540E\u7EED\u6B65\u9AA4\u5F15\u7528\u524D\u9762\u6B65\u9AA4\u5EFA\u7684\u6587\u6863\uFF0C\u63A8\u8350\u7ED9\u8BE5\u6A21\u677F\u586B\u4E00\u4E2A\u300C\u6B65\u9AA4\u522B\u540D\u300D\u518D\u7528 {{created:\u522B\u540D}} \u5F15\u7528\uFF08\u4E0D\u53D7 openAfter \u5F00\u5173\u5F71\u54CD\uFF09\u3002",
       mode: "\u5165\u53E3\u6A21\u5F0F",
       singleActionMode: "\u5355\u9009\u5165\u53E3\uFF1A\u53EA\u6267\u884C\u4E00\u4E2A\u52A8\u4F5C",
       multiActionMode: "\u591A\u9009\u6267\u884C\uFF1A\u53EF\u52FE\u9009\u591A\u4E2A\u52A8\u4F5C",
@@ -270,7 +270,52 @@ var require_zh_CN = __commonJS({
       dateFormatExample: "YYYY\u5E74MM\u6708DD\u65E5",
       promptHint: "\uFF08\u6267\u884C\u65F6\u5F39\u7A97\u586B\u5199\uFF0C\u540C\u4E00\u63D0\u793A\u8BED\u53EA\u586B\u4E00\u6B21\uFF09",
       quickAddSyntax: "\u4E5F\u517C\u5BB9 QuickAdd \u5199\u6CD5\uFF1A",
-      defaultPrompt: "\u5185\u5BB9"
+      defaultPrompt: "\u5185\u5BB9",
+      asAlias: "\u6B65\u9AA4\u522B\u540D\uFF08as\uFF09",
+      asAliasExample: "step1 / step2",
+      asAliasHint: "\u53EF\u9009\u3002\u81EA\u5DF1\u8D77\u4E2A\u540D\u5B57\uFF08\u5982 step1\u3001day\u3001noteA\uFF09\uFF0C\u540E\u7EED\u6B65\u9AA4\u7528 {{created:\u8BE5\u540D\u5B57}} \u5F15\u7528\u672C\u7BC7\u6587\u6863",
+      varsHelpScope: "\u540C\u8F6E\u5B8F\u540E\u7EED\u6B65\u9AA4\u5F15\u7528\u524D\u9762\u6587\u6863\u7528 {{created:\u522B\u540D}} / {{planid}} / {{reviewid}}\uFF1B\u6B63\u6587\u91CC {{docid}} \u548C {{title}} \u6307\u672C\u7BC7\u6587\u6863\u81EA\u8EAB\u3002\u540C\u540D\u590D\u7528\u5DF2\u6709\u6587\u6863\u4F1A\u66F4\u65B0\u5F53\u524D\u6587\u6863\u4E0A\u4E0B\u6587\uFF0C\u4F46\u4E0D\u5360\u7528\u65B0\u5EFA\u69FD\u4F4D\u3002",
+      varChipTitle: "\u70B9\u51FB\u63D2\u5165\u5230\u6700\u540E\u805A\u7126\u7684\u8F93\u5165\u6846\uFF1B\u672A\u805A\u7126\u8F93\u5165\u6846\u65F6\u590D\u5236\u8BE5\u53D8\u91CF",
+      varAliasExampleName: "step1",
+      varCopied: "\u53D8\u91CF\u5DF2\u590D\u5236",
+      varCopyFallback: "\u8BF7\u624B\u52A8\u590D\u5236\uFF1A{text}",
+      varsHelpSummary: "\u53D8\u91CF\u901F\u67E5\u603B\u8868\uFF08\u70B9\u6807\u7B7E\u53EF\u76F4\u63A5\u63D2\u5165\u8F93\u5165\u6846\uFF09",
+      varColSyntax: "\u53D8\u91CF\u5199\u6CD5",
+      varColMeaning: "\u5E72\u4EC0\u4E48\u7528",
+      varColWhere: "\u5728\u54EA\u7528",
+      varGroupInput: "\u8F93\u5165\u7C7B\uFF08\u5F39\u7A97\u8BE2\u95EE\uFF09",
+      varGroupTimeCtx: "\u65F6\u95F4\u4E0E\u4E0A\u4E0B\u6587",
+      varGroupDocRef: "\u6587\u6863\u4E0E\u8DE8\u6B65\u9AA4\u5F15\u7528",
+      varGroupGo: "\u601D\u6E90\u6A21\u677F\u65E5\u671F\u8BED\u6CD5\uFF08\u6CE8\u610F\u9002\u7528\u8303\u56F4\uFF09",
+      varDescInput: "\u6267\u884C\u524D\u5F39\u7A97\u586B\u5199\uFF1B\u76F8\u540C\u63D0\u793A\u8BED\u5728\u4E00\u6B21\u6267\u884C\u4E2D\u53EA\u5F39\u4E00\u6B21\u7A97\u3002{{input:\u63D0\u793A\u8BED}} \u4E3A\u63A8\u8350\u5199\u6CD5\u3002",
+      varDescDateTime: "\u5F53\u524D\u65E5\u671F / \u65F6\u95F4 / \u65E5\u671F\u65F6\u95F4\uFF1Bdate \u652F\u6301 YYYY MM DD HH mm ss \u7B49 JS \u683C\u5F0F\u7B26\uFF08{{date}} \u9ED8\u8BA4 YYYY-MM-DD\uFF09\u3002",
+      varDescDocMeta: "\u6700\u8FD1\u5904\u7406\u6587\u6863\u7684\u903B\u8F91\u8DEF\u5F84 / \u6240\u5C5E\u7B14\u8BB0\u672C\uFF08\u5F00\u59CB\u65F6\u4E3A\u5F53\u524D\u6253\u5F00\u7684\u6587\u6863\uFF09\u3002",
+      varDescClipSelRandom: "\u7CFB\u7EDF\u526A\u8D34\u677F\u6587\u672C / \u5F53\u524D\u9009\u4E2D\u6587\u5B57 / \u6307\u5B9A\u4F4D\u6570\u968F\u673A\u5B57\u6BCD\u6570\u5B57\u3002",
+      varDescTitle: "\u5728\u6A21\u677F\u6807\u9898\u91CC\u6307\u8FD0\u884C\u65F6\u4E0A\u4E0B\u6587\u6807\u9898\uFF1B\u5728\u6A21\u677F\u6B63\u6587\u91CC\u6307\u672C\u7BC7\u65B0\u6587\u6863\u6807\u9898\uFF1B\u5728\u6355\u83B7\u5185\u5BB9\u91CC\u6307\u6700\u8FD1\u5904\u7406\u6587\u6863\u7684\u6807\u9898\u3002",
+      varDescDocid: "\u5728\u6A21\u677F\u6B63\u6587\u91CC\u6307\u672C\u7BC7\u6587\u6863\u81EA\u8EAB\u7684 ID\uFF1B\u5728\u540E\u7EED capture \u6216\u6B65\u9AA4\u4E2D\u6307\u6700\u8FD1\u5904\u7406\u7684\u6587\u6863 ID\u3002",
+      varDescCreated: "\u7CBE\u786E\u5F15\u7528\u540C\u8F6E\u6267\u884C\u4E2D\u914D\u7F6E\u4E86\u540C\u540D\u300C\u6B65\u9AA4\u522B\u540D (as)\u300D\u6B65\u9AA4\u5904\u7406\u7684\u6587\u6863 ID\uFF08\u63A8\u8350\uFF0C\u4E0D\u53D7\u4E2D\u95F4\u8F85\u52A9\u6587\u6863\u5E72\u6270\uFF09\u3002",
+      varDescPlanReview: "\u56FA\u5B9A\u540D\u79F0\u7684\u517C\u5BB9\u65E7\u53D8\u91CF\uFF08\u4FDD\u7559\u7ED9\u8001\u914D\u7F6E\uFF09\uFF1A\u5BF9\u5E94\u522B\u540D plan / review\uFF0C\u6216\u56DE\u9000\u7B2C 1 / \u7B2C 2 \u4E2A\u65B0\u5EFA\u6587\u6863\u3002\u65B0\u914D\u7F6E\u76F4\u63A5\u7528 {{created:\u81EA\u5B9A\u4E49\u522B\u540D}} \u5373\u53EF\u3002",
+      varDescFirstCreated: "\u672C\u8F6E\u7B2C\u4E00\u4E2A\u771F\u6B63\u65B0\u5EFA\u6587\u6863\u7684 ID\uFF08\u590D\u7528\u5DF2\u6709\u6587\u6863\u4E0D\u8BA1\u5165\uFF09\u3002",
+      varDescLastCreated: "\u672C\u8F6E\u6700\u8FD1\u4E00\u6B21\u65B0\u5EFA\u6587\u6863\u7684 ID / \u6807\u9898 / \u5B8C\u6574\u903B\u8F91\u8DEF\u5F84\uFF08\u4E5F\u53EF\u7528\u6355\u83B7\u76EE\u6807\u300C\u5B8F\u4E2D\u65B0\u5EFA/\u6253\u5F00\u7684\u6587\u6863\u300D\uFF09\u3002",
+      varDescNowDate: '\u601D\u6E90 Go \u65E5\u671F\u683C\u5F0F\uFF082006=\u5E74 01=\u6708 02=\u65E5 15=\u65F6 04=\u5206 05=\u79D2\uFF09\uFF0C\u5982 {{now | date "2006-01-02"}}\u3002',
+      varDescDotVars: "\u5F53\u524D\u6E32\u67D3\u4E0A\u4E0B\u6587\u7684\u6587\u6863\u6807\u9898 / \u6587\u6863 ID\uFF08\u6A21\u677F\u6B63\u6587\u91CC\u5373\u672C\u7BC7\u6587\u6863\uFF09\u3002",
+      varWhereAllVars: "\u6807\u9898\u3001\u8DEF\u5F84\u3001\u6A21\u677F\u6B63\u6587\u3001\u6355\u83B7\u5185\u5BB9",
+      varWhereTitleCtx: "\u6807\u9898\u3001\u6A21\u677F\u6B63\u6587\u3001\u6355\u83B7\u5185\u5BB9",
+      varWhereDocidScope: "\u6A21\u677F\u6B63\u6587\uFF08\u672C\u7BC7\uFF09\u3001\u6355\u83B7/\u540E\u7EED\u6B65\u9AA4\uFF08\u6700\u8FD1\u5904\u7406\u6587\u6863\uFF09",
+      varWhereLaterSteps: "\u540E\u7EED\u6B65\u9AA4\uFF08\u6A21\u677F\u6B63\u6587\u672B\u5C3E\u94FE/\u6355\u83B7\u6B63\u6587\uFF09\uFF1B\u4E0D\u5EFA\u8BAE\u5199\u5728\u8BE5\u6587\u6863\u81EA\u8EAB\u6B63\u6587\u91CC\u53D6\u5B83\u81EA\u5DF1\u7684\u522B\u540D",
+      varWhereGoOnly: "\u4EC5\u6A21\u677F\u6807\u9898\u4E0E\u6A21\u677F\u6B63\u6587\u652F\u6301\uFF08capture \u6B63\u6587\u548C\u8DEF\u5F84\u4E0D\u652F\u6301\uFF09",
+      varHelpQuickAddNote: "\u517C\u5BB9\u8BF4\u660E\uFF1A\u5927\u5C0F\u5199\u4E0D\u654F\u611F\uFF0C{{DATE}}/{{TIME}}/{{DATETIME}}/{{CLIPBOARD}}/{{TITLE}} \u4E0E\u5BF9\u5E94\u5C0F\u5199\u7B49\u4EF7\uFF1B{{VALUE:\u63D0\u793A\u8BED}} \u662F {{input:\u63D0\u793A\u8BED}} \u7684\u7B49\u4EF7\u65E7\u5199\u6CD5\uFF0C\u5355\u72EC\u5199 {{VALUE}} \u7B49\u4EF7\u4E8E {{input:\u5185\u5BB9}}\u3002",
+      varHelpFileTemplateNote: "\u6A21\u677F\u6587\u4EF6\uFF08data/templates\uFF09\u989D\u5916\u652F\u6301\u601D\u6E90\u5185\u6838\u5B8C\u6574\u6A21\u677F\u8BED\u6CD5\uFF08\u5982 .action{...} \u7B49\uFF09\uFF0C\u672C\u63D2\u4EF6\u4F1A\u5148\u66FF\u6362 QuickAdd \u53D8\u91CF\u518D\u4EA4\u7ED9\u5185\u6838\u6E32\u67D3\u3002",
+      varTipDate: "\u5F53\u524D\u65E5\u671F\uFF08YYYY MM DD \u683C\u5F0F\u53EF\u81EA\u5B9A\u4E49\uFF09",
+      varTipTime: "\u5F53\u524D\u65F6\u95F4\uFF08HH:mm\uFF09",
+      varTipInput: "\u5F39\u7A97\u8F93\u5165\uFF1B\u76F8\u540C\u63D0\u793A\u8BED\u4E00\u6B21\u6267\u884C\u53EA\u95EE\u4E00\u6B21",
+      varTipNowDate: "\u601D\u6E90\u6A21\u677F\u65E5\u671F\u8BED\u6CD5\uFF08\u4EC5\u6A21\u677F\u6807\u9898/\u6B63\u6587\u652F\u6301\uFF09",
+      varTipTitle: "\u6A21\u677F\u6B63\u6587\u91CC\u6307\u672C\u7BC7\u6807\u9898\uFF1B\u6807\u9898\u5B57\u6BB5\u91CC\u6307\u4E0A\u4E0B\u6587\u6807\u9898",
+      varTipDocid: "\u6A21\u677F\u6B63\u6587\u91CC\u6307\u672C\u7BC7 ID\uFF1B\u6355\u83B7\u91CC\u6307\u6700\u8FD1\u5904\u7406\u7684\u6587\u6863 ID",
+      varTipPlanid: "\u517C\u5BB9\u65E7\u53D8\u91CF\uFF08\u56FA\u5B9A\u540D\uFF09\uFF1A\u5BF9\u5E94\u522B\u540D plan \u6216\u7B2C 1 \u4E2A\u65B0\u5EFA\u6587\u6863",
+      varTipReviewid: "\u517C\u5BB9\u65E7\u53D8\u91CF\uFF08\u56FA\u5B9A\u540D\uFF09\uFF1A\u5BF9\u5E94\u522B\u540D review \u6216\u7B2C 2 \u4E2A\u65B0\u5EFA\u6587\u6863",
+      varTipCreated: "\u5F15\u7528\u6307\u5B9A\u300C\u6B65\u9AA4\u522B\u540D\u300D\u6B65\u9AA4\u7684\u6587\u6863 ID\uFF08\u540E\u7EED\u6B65\u9AA4\u7528\uFF09",
+      varTipLastCreatedId: "\u672C\u8F6E\u6700\u8FD1\u65B0\u5EFA\u6587\u6863\u7684 ID"
     };
   }
 });
@@ -360,7 +405,7 @@ var require_en_US = __commonJS({
       currentNotebookFallback: "Leave blank to use the current document\u2019s notebook",
       documentPath: "Document path",
       exampleCapturePath: "e.g. /Inbox/Ideas",
-      fullDocumentPathHint: "Full document path (hpath). Supports variables such as <code>{{date}}</code>. Creates the document if missing.",
+      fullDocumentPathHint: "Full document path (hpath); supports variables like {{date:...}}. Creates the document if missing",
       documentId: "Document ID",
       targetBlockId: "Block ID of the target document",
       target: "Target",
@@ -368,7 +413,7 @@ var require_en_US = __commonJS({
       cursorIgnoresPosition: "Ignored when inserting at the cursor",
       captureContent: "Content to capture",
       captureExample: "- {{time}} {{input:Content}}",
-      captureFormatHint: "Supports Markdown and variables. See Available variables below.",
+      captureFormatHint: "Markdown supported. {{docid}} is the last processed document (write (({{docid}})) after a create step to link back). {{now}} syntax is not supported here",
       openAfterCapture: "Open the target document after capture",
       inlineMarkdown: "Inline Markdown",
       templateFileSource: "Template file (data/templates)",
@@ -386,8 +431,8 @@ var require_en_US = __commonJS({
       runtimeLocationHint: "Choose a notebook and select or enter a path when running the action. The values below are picker defaults.",
       location: "Location",
       defaultNotebookHint: "Default notebook in the picker. Leave blank to use the current document\u2019s notebook.",
-      defaultParentPathHint: "Default path in the picker. You can choose another path at runtime. Supports variables such as <code>{{date}}</code>.",
-      selectParentPathHint: "Click Choose to browse the notebook, or enter a path directly. Supports variables such as <code>{{date}}</code>.",
+      defaultParentPathHint: "Supports {{date:...}} and {{input:...}}; default location, you can still pick another path at runtime",
+      selectParentPathHint: "Supports {{date:...}} and {{input:...}}; click Choose to browse folders or type a path directly",
       defaultNotebook: "Default notebook",
       defaultParentPath: "Default parent path",
       parentPath: "Parent path",
@@ -401,10 +446,10 @@ var require_en_US = __commonJS({
       openFolder: "Open folder",
       templateContent: "Template content",
       templateContentPlaceholder: "Enter Markdown template content (optional)",
-      templateContentHint: "Supports Markdown. Add, edit, or remove variables as needed.",
+      templateContentHint: "Markdown supported. Inside the body {{title}}/{{docid}} mean this document itself; reference earlier steps with {{created:alias}} (set Step alias on that template)",
       title: "Title",
       titleExample: "{{date:YYYY-MM-DD}} {{input:Title}}",
-      titleHint: "Supports variables. The rule below applies when the title already exists.",
+      titleHint: 'Supports date/input variables and {{now | date "..."}}; here {{title}} is the context title. Leave empty for an untitled document',
       contentSource: "Content source",
       tags: "Tags",
       tagsExample: "e.g. reading, to-sort",
@@ -418,7 +463,7 @@ var require_en_US = __commonJS({
       noSteps: "No steps yet",
       pickStep: "Choose an action to add\u2026",
       addStep: "Add step",
-      macroHint: "The macro runs these actions in order. Enter each variable once.",
+      macroHint: "Steps run in order and share context; prompt once per label. {{docid}} in a template's own body is its own ID. To reference documents from earlier steps, give those templates a Step alias and use {{created:alias}} (unaffected by openAfter).",
       mode: "Selection mode",
       singleActionMode: "Single selection: run one action",
       multiActionMode: "Multiple selection: select and run several actions",
@@ -522,7 +567,52 @@ var require_en_US = __commonJS({
       dateFormatExample: "YYYY-MM-DD",
       promptHint: " (Enter a value when prompted. Identical prompts share one value.)",
       quickAddSyntax: "QuickAdd syntax is also supported: ",
-      defaultPrompt: "Content"
+      defaultPrompt: "Content",
+      asAlias: "Step alias (as)",
+      asAliasExample: "step1 / step2",
+      asAliasHint: "Optional. Choose any name (e.g. step1, day, noteA); later steps reference this document with {{created:name}}",
+      varsHelpScope: "Later macro steps: {{created:alias}} / {{planid}} / {{reviewid}}. Inside a new document body: {{docid}} and {{title}} mean that document itself. On title conflict, reuse updates current doc without taking a new-doc slot.",
+      varChipTitle: "Click to insert into the last focused input; click with no input focused to copy",
+      varAliasExampleName: "step1",
+      varCopied: "Variable copied to clipboard",
+      varCopyFallback: "Copy manually: {text}",
+      varsHelpSummary: "Variable reference table (click a chip to insert)",
+      varColSyntax: "Variable",
+      varColMeaning: "What it does",
+      varColWhere: "Where it works",
+      varGroupInput: "Input prompts",
+      varGroupTimeCtx: "Date, time & context",
+      varGroupDocRef: "Document & cross-step references",
+      varGroupGo: "SiYuan template date syntax (scope note)",
+      varDescInput: "Prompts for a value before running; identical prompts ask only once per run. {{input:label}} is the preferred form.",
+      varDescDateTime: "Current date / time / date-time; date supports YYYY MM DD HH mm ss tokens ({{date}} defaults to YYYY-MM-DD).",
+      varDescDocMeta: "Logical path / notebook of the most recently processed document (initially the open document).",
+      varDescClipSelRandom: "Clipboard text / selected text / random alphanumeric string of the given length.",
+      varDescTitle: "In a template title: runtime context title. In a template body: this new document's title. In a capture: most recently processed document's title.",
+      varDescDocid: "In a template body: this document's own ID. In a later capture or step: most recently processed document ID.",
+      varDescCreated: "Exact ID recorded by an earlier step with the matching Step alias (as). Recommended: unaffected by helper docs.",
+      varDescPlanReview: "Fixed-name legacy variables (kept for existing setups): map to aliases plan / review, or the 1st / 2nd created document. New setups can just use {{created:customAlias}}.",
+      varDescFirstCreated: "ID of the first document actually created in this run (reused existing docs do not count).",
+      varDescLastCreated: "ID / title / full logical path of the most recently created document (capture target 'macro-created' works too).",
+      varDescNowDate: 'SiYuan Go date layout (2006=year, 01=month, 02=day, 15=hour, 04=minute, 05=second), e.g. {{now | date "2006-01-02"}}.',
+      varDescDotVars: "Document title / ID of the rendering context (inside a template body, this document).",
+      varWhereAllVars: "Titles, paths, template bodies, capture content",
+      varWhereTitleCtx: "Titles, template bodies, capture content",
+      varWhereDocidScope: "Template bodies (self); later captures/steps (last processed doc)",
+      varWhereLaterSteps: "Later steps (links to earlier docs); not for referencing its own alias inside its own body",
+      varWhereGoOnly: "Template title and template body only (NOT supported in capture content or paths)",
+      varHelpQuickAddNote: "Compatibility: variable names are case-insensitive ({{DATE}}, {{TIME}}, {{DATETIME}}, {{CLIPBOARD}}, {{TITLE}} match their lowercase forms). {{VALUE:label}} is a legacy alias of {{input:label}}; bare {{VALUE}} is the same as {{input:Content}}.",
+      varHelpFileTemplateNote: "Template files (data/templates) also support SiYuan's full kernel template syntax (such as .action{...}); QuickAdd variables are expanded first, then rendered by the kernel.",
+      varTipDate: "Current date (customizable with YYYY MM DD)",
+      varTipTime: "Current time (HH:mm)",
+      varTipInput: "Prompt for input; identical labels ask only once per run",
+      varTipNowDate: "SiYuan date syntax (template title/body only)",
+      varTipTitle: "In a template body: this doc's title; in a title field: context title",
+      varTipDocid: "In a template body: this doc's ID; in capture: last processed doc ID",
+      varTipPlanid: "Legacy variable (fixed name): alias 'plan' or 1st created doc",
+      varTipReviewid: "Legacy variable (fixed name): alias 'review' or 2nd created doc",
+      varTipCreated: "ID of a step with the matching Step alias (for later steps)",
+      varTipLastCreatedId: "ID of the most recently created document"
     };
   }
 });
@@ -731,6 +821,23 @@ var require_vars = __commonJS({
           case "docid":
           case "doc_id":
             return ctx.docId || "";
+          case "created": {
+            const alias = String(arg || "").trim();
+            const map = ctx.createdMap || {};
+            return alias && map[alias] ? String(map[alias]) : "";
+          }
+          case "planid":
+            return ctx.createdMap && ctx.createdMap.plan || ctx.planId || "";
+          case "reviewid":
+            return ctx.createdMap && ctx.createdMap.review || ctx.reviewId || "";
+          case "firstcreatedid":
+            return ctx.firstCreatedId || "";
+          case "lastcreatedid":
+            return ctx.lastCreatedId || "";
+          case "lastcreatedtitle":
+            return ctx.lastCreatedTitle || "";
+          case "lastcreatedpath":
+            return ctx.lastCreatedPath || "";
           case "docpath":
           case "doc_path":
             return ctx.docPath || "";
@@ -890,7 +997,7 @@ var require_api = __commonJS({
       const likeSql = pathSql.replace(/\\/g, "\\\\").replace(/%/g, "\\%").replace(/_/g, "\\_");
       const where = base === "/" ? "" : ` and (hpath = '${pathSql}' or hpath like '${likeSql}/%' escape '\\')`;
       const rows = await postOk("/api/query/sql", {
-        stmt: `select hpath from blocks where type = 'd' and box = '${box}'${where} order by hpath asc`
+        stmt: `select hpath from blocks where type = 'd' and box = '${box}'${where} order by hpath asc limit -1`
       });
       const paths = /* @__PURE__ */ new Set([base]);
       (rows || []).forEach((row) => {
@@ -1033,7 +1140,11 @@ var require_api = __commonJS({
         await waitForDocPath(notebook, parentPath, 1800);
       }
     }
-    async function createDoc2(notebook, hpath, markdown) {
+    async function createDoc2(notebook, hpath, markdown, options) {
+      const opts = options || {};
+      if (opts.allowDuplicate) {
+        return await createLeafDuplicate(notebook, hpath, markdown);
+      }
       try {
         return await createDocRaw(notebook, hpath, markdown);
       } catch (e) {
@@ -1047,6 +1158,153 @@ var require_api = __commonJS({
         await ensureParentDocs(notebook, hpath);
         return await createDocStep(notebook, hpath, markdown);
       }
+    }
+    async function createLeafDuplicate(notebook, hpath, markdown) {
+      const capabilities = await getDocumentCapabilities(notebook);
+      if (capabilities && capabilities.structuredPaths) {
+        if (capabilities.indexState !== "ready") {
+          throw new Error("document metadata is not ready: \u7B14\u8BB0\u672C\u7D22\u5F15\u5C1A\u672A\u5C31\u7EEA");
+        }
+        if (Array.isArray(capabilities.titleFormats) && !capabilities.titleFormats.includes("plain")) {
+          throw new Error(t2("unsupportedPlainTitle"));
+        }
+        const normalized = joinHPath2(hpath);
+        const leafTitle = trimSlashes(normalized).split("/").filter(Boolean).pop();
+        const folder = parentHPath(normalized);
+        let parentId = await resolveFolderParentId(notebook, folder);
+        let lastError2 = null;
+        for (let attempt = 0; attempt < 5; attempt++) {
+          try {
+            const data = await postOk("/api/filetree/createDocByParent", {
+              notebook,
+              parentID: parentId,
+              id: newNodeId(),
+              title: { format: "plain", text: leafTitle },
+              markdown: markdown == null ? "" : String(markdown)
+            });
+            const createdId = data && data.id;
+            if (!createdId) {
+              throw new Error(t2("documentCreationFailed"));
+            }
+            return createdId;
+          } catch (e) {
+            lastError2 = e;
+            if (!isDocumentMetadataPending(e) || attempt === 4) {
+              throw e;
+            }
+            await delay(100 * (attempt + 1));
+            parentId = await resolveFolderParentId(notebook, folder).catch(() => parentId);
+          }
+        }
+        throw lastError2 || new Error(t2("documentCreationFailed"));
+      }
+      let lastError = null;
+      for (let attempt = 0; attempt < 5; attempt++) {
+        try {
+          return await postOk("/api/filetree/createDocWithMd", {
+            notebook,
+            path: hpath,
+            markdown: markdown == null ? "" : String(markdown)
+          });
+        } catch (e) {
+          lastError = e;
+          if (!isDocumentMetadataPending(e) || attempt === 4) {
+            throw e;
+          }
+          await delay(100 * (attempt + 1));
+        }
+      }
+      throw lastError || new Error(t2("documentCreationFailed"));
+    }
+    function parentHPath(hpath) {
+      const value = String(hpath || "");
+      const index = value.lastIndexOf("/");
+      return index <= 0 ? "/" : value.slice(0, index);
+    }
+    async function resolveFolderParentId(notebook, folder) {
+      const normalized = joinHPath2(folder || "/");
+      if (normalized === "/") {
+        return null;
+      }
+      const segments = trimSlashes(normalized).split("/").filter(Boolean);
+      const resolution = await postOk("/api/filetree/resolveDocPath", {
+        notebook,
+        start: { kind: "root" },
+        segments
+      });
+      if (resolution && resolution.status === "resolved" && resolution.resolved && resolution.resolved.id) {
+        return resolution.resolved.id;
+      }
+      await createDoc2(notebook, normalized, "");
+      const retry = await postOk("/api/filetree/resolveDocPath", {
+        notebook,
+        start: { kind: "root" },
+        segments
+      });
+      if (retry && retry.status === "resolved" && retry.resolved && retry.resolved.id) {
+        return retry.resolved.id;
+      }
+      throw new Error(t2("createPathFailed", { path: normalized }));
+    }
+    async function createUntitledDoc(notebook, folder, markdown) {
+      const base = joinHPath2(folder || "/");
+      const capabilities = await getDocumentCapabilities(notebook).catch(() => null);
+      if (capabilities && capabilities.structuredPaths) {
+        const parentId = await resolveFolderParentId(notebook, base);
+        let lastError = null;
+        for (let attempt = 0; attempt < 5; attempt++) {
+          try {
+            const data = await postOk("/api/filetree/createDocByParent", {
+              notebook,
+              parentID: parentId,
+              id: newNodeId(),
+              title: { format: "plain", text: "" },
+              markdown: markdown == null ? "" : String(markdown)
+            });
+            const doc = data && data.document || {};
+            return {
+              id: data && data.id || doc.id || "",
+              title: doc.title && doc.title.text || "",
+              path: doc.displayPath || ""
+            };
+          } catch (e) {
+            lastError = e;
+            if (!isDocumentMetadataPending(e) || attempt === 4) {
+              throw e;
+            }
+            await delay(100 * (attempt + 1));
+          }
+        }
+        throw lastError || new Error(t2("documentCreationFailed"));
+      }
+      const kernelLang = typeof window !== "undefined" && window.siyuan && window.siyuan.languages && window.siyuan.languages._kernel || {};
+      const untitledName = kernelLang[16] || "\u672A\u547D\u540D\u6587\u6863";
+      const id = await postOk("/api/filetree/createDocWithMd", {
+        notebook,
+        path: joinHPath2(base, untitledName),
+        titleEmpty: true,
+        markdown: markdown == null ? "" : String(markdown)
+      });
+      let actualTitle = untitledName;
+      let actualPath = "";
+      try {
+        const info = await postOk("/api/block/getBlockInfo", { id });
+        if (info && info.rootTitle) {
+          actualTitle = info.rootTitle;
+        }
+      } catch (e) {
+      }
+      try {
+        const hpath = await postOk("/api/filetree/getHPathByID", { id });
+        if (hpath && typeof hpath === "string") {
+          actualPath = hpath;
+        }
+      } catch (e) {
+      }
+      if (!actualPath) {
+        actualPath = joinHPath2(base, actualTitle || untitledName);
+      }
+      return { id, title: actualTitle, path: actualPath };
     }
     async function createDailyNote(notebook) {
       const appId = window.siyuan && window.siyuan.ws && window.siyuan.ws.app && window.siyuan.ws.app.appId || "";
@@ -1081,6 +1339,7 @@ var require_api = __commonJS({
       createDocStep,
       ensureParentDocs,
       createDoc: createDoc2,
+      createUntitledDoc,
       createDailyNote,
       renderKernelTemplate
     };
@@ -1212,7 +1471,10 @@ var require_context = __commonJS({
         selection,
         clipboard: await readClipboard(),
         vars: {},
+        createdMap: {},
         firstCreatedId: "",
+        planId: "",
+        reviewId: "",
         lastCreatedId: "",
         lastCreatedTitle: "",
         lastCreatedPath: "",
@@ -1363,7 +1625,8 @@ var require_settings = __commonJS({
         file: "",
         tags: "",
         onExists: "open",
-        openAfter: true
+        openAfter: true,
+        as: ""
       };
     }
     function defaultActionMulti() {
@@ -1428,6 +1691,7 @@ var require_settings = __commonJS({
         action.capture = Object.assign(defaultActionCapture(), action.capture || {});
       } else if (action.type === "template") {
         action.template = Object.assign(defaultActionTemplate(), action.template || {});
+        action.template.as = String(action.template.as || "").trim();
         if (!["inline", "file"].includes(action.template.source)) {
           action.template.source = "inline";
         }
@@ -1502,6 +1766,7 @@ var require_actions = __commonJS({
       postOk,
       getIDsByHPath,
       createDoc: createDoc2,
+      createUntitledDoc,
       renderKernelTemplate
     } = require_api();
     var {
@@ -1535,22 +1800,47 @@ var require_actions = __commonJS({
       }
       void ctx;
     }
-    function rememberActionDocument2(ctx, target, reveal) {
+    function resetExecutionScope(ctx) {
+      if (!ctx) {
+        return;
+      }
+      ctx.createdMap = {};
+      ctx.planId = "";
+      ctx.reviewId = "";
+      ctx.firstCreatedId = "";
+    }
+    function rememberActionDocument2(ctx, target, reveal, options) {
       if (!ctx || !target || !target.id) {
         return;
       }
-      ctx.firstCreatedId = ctx.firstCreatedId || target.id;
-      ctx.lastCreatedId = target.id;
-      ctx.lastCreatedTitle = target.title || "";
-      ctx.lastCreatedPath = target.path || "";
-      ctx.lastCreatedNotebook = target.notebook || "";
-      if (reveal) {
-        ctx.docId = target.id;
-        ctx.docTitle = target.title || "";
-        ctx.title = ctx.docTitle;
-        ctx.docPath = target.path || ctx.docPath || "";
-        ctx.notebookId = target.notebook || ctx.notebookId;
+      void reveal;
+      const opts = options || {};
+      const isCreated = opts.created !== false;
+      const alias = String(opts.as || "").trim();
+      if (isCreated) {
+        ctx.firstCreatedId = ctx.firstCreatedId || target.id;
+        if (!alias) {
+          if (!ctx.planId) {
+            ctx.planId = target.id;
+          } else if (!ctx.reviewId && target.id !== ctx.planId) {
+            ctx.reviewId = target.id;
+          }
+        }
+        ctx.lastCreatedId = target.id;
+        ctx.lastCreatedTitle = target.title || "";
+        ctx.lastCreatedPath = target.path || "";
+        ctx.lastCreatedNotebook = target.notebook || "";
       }
+      ctx.createdMap = ctx.createdMap || {};
+      if (alias) {
+        ctx.createdMap[alias] = target.id;
+      }
+      ctx.currentDocId = target.id;
+      ctx.docId = target.id;
+      ctx.docTitle = target.title || "";
+      ctx.title = ctx.docTitle;
+      ctx.docPath = target.path || ctx.docPath || "";
+      ctx.notebookId = target.notebook || ctx.notebookId;
     }
     async function executeCapture2(action, ctx) {
       const capture = action.capture || defaultActionCapture();
@@ -1706,46 +1996,66 @@ var require_actions = __commonJS({
         throw new Error(t2("notebookRequired"));
       }
       const folder = target.folder || "/";
-      const title = sanitizeTitle2(renderVars2(tpl.title || "{{datetime}}", ctx));
-      if (!title) {
-        throw new Error(t2("titleRequired"));
-      }
-      const hpath = joinHPath2(folder, title);
-      const existing = await getIDsByHPath(notebook, hpath);
-      if (existing.length && tpl.onExists !== "duplicate") {
-        rememberActionDocument2(ctx, {
-          id: existing[0],
-          title,
-          path: hpath,
-          notebook
-        }, tpl.openAfter !== false);
-        if (!ctx.suppressOpen) {
-          openDocument(existing[0], ctx);
+      const title = sanitizeTitle2(renderGoLite2(renderVars2(tpl.title == null ? "" : tpl.title, ctx), ctx));
+      const untitled = !title;
+      const hpath = untitled ? folder : joinHPath2(folder, title);
+      const alias = String(tpl.as || "").trim();
+      const shouldOpen = tpl.openAfter !== false && !ctx.suppressOpen;
+      if (!untitled) {
+        const existing = await getIDsByHPath(notebook, hpath);
+        if (existing.length && tpl.onExists !== "duplicate") {
+          rememberActionDocument2(ctx, {
+            id: existing[0],
+            title,
+            path: hpath,
+            notebook
+          }, shouldOpen, { created: false, as: alias });
+          if (shouldOpen) {
+            openDocument(existing[0], ctx);
+          }
+          return { docId: existing[0], message: t2("openedExisting") };
         }
-        return { docId: existing[0], message: t2("openedExisting") };
       }
-      const childCtx = Object.assign({}, ctx, { title, notebookId: notebook });
       const source = tpl.source === "file" ? "file" : "inline";
       let createdId = "";
-      if (source === "file") {
-        const file = String(tpl.file || "").trim();
-        if (!file) {
-          throw new Error(t2("templateFileRequired"));
+      let createdInfo = null;
+      if (source === "file" && !String(tpl.file || "").trim()) {
+        throw new Error(t2("templateFileRequired"));
+      }
+      try {
+        if (untitled) {
+          createdInfo = await createUntitledDoc(notebook, folder, "");
+          createdId = createdInfo.id;
+        } else {
+          createdId = await createDoc2(notebook, hpath, "", { allowDuplicate: tpl.onExists === "duplicate" });
         }
-        const created = await createDoc2(notebook, hpath, "");
-        createdId = created;
-        const dataDir = window.siyuan.config.system.dataDir;
-        const absPath = dataDir.replace(/[\\/]+$/, "") + "/templates/" + trimSlashes(file);
-        let raw = "";
-        try {
-          raw = await readWorkspaceFile("/data/templates/" + trimSlashes(file));
-        } catch (e) {
-          raw = "";
+        if (!createdId) {
+          throw new Error(t2("documentCreationFailed"));
         }
-        const prepared = raw ? renderGoLite2(renderVars2(raw, childCtx), childCtx) : "";
-        let content = "";
-        let isDom = true;
-        try {
+        const kernelLang = typeof window !== "undefined" && window.siyuan && window.siyuan.languages && window.siyuan.languages._kernel || {};
+        const finalTitle = untitled ? createdInfo && createdInfo.title || kernelLang[16] || "Untitled" : title;
+        const finalPath = untitled ? createdInfo && createdInfo.path || joinHPath2(folder, finalTitle) : hpath;
+        const childCtx = Object.assign({}, ctx, {
+          id: createdId,
+          docId: createdId,
+          docTitle: finalTitle,
+          title: finalTitle,
+          docPath: finalPath,
+          notebookId: notebook
+        });
+        if (source === "file") {
+          const file = String(tpl.file || "").trim();
+          const dataDir = window.siyuan.config.system.dataDir;
+          const absPath = dataDir.replace(/[\\/]+$/, "") + "/templates/" + trimSlashes(file);
+          let raw = "";
+          try {
+            raw = await readWorkspaceFile("/data/templates/" + trimSlashes(file));
+          } catch (e) {
+            raw = "";
+          }
+          const prepared = raw ? renderGoLite2(renderVars2(raw, childCtx), childCtx) : "";
+          let content = "";
+          let isDom = true;
           try {
             content = await renderKernelTemplate(absPath, createdId, prepared || void 0);
           } catch (e) {
@@ -1755,36 +2065,41 @@ var require_actions = __commonJS({
             content = stripIalIds2(prepared);
             isDom = false;
           }
-          await postOk("/api/block/appendBlock", { dataType: isDom ? "dom" : "markdown", data: content, parentID: createdId });
-        } catch (e) {
+          if (content && String(content).trim()) {
+            await postOk("/api/block/appendBlock", { dataType: isDom ? "dom" : "markdown", data: content, parentID: createdId });
+          }
+        } else {
+          const markdown = renderGoLite2(renderVars2(tpl.content || "", childCtx), childCtx);
+          if (markdown && String(markdown).trim()) {
+            await postOk("/api/block/appendBlock", { dataType: "markdown", data: markdown, parentID: createdId });
+          }
+        }
+        const tags = normalizeTags2(renderVars2(tpl.tags || "", childCtx));
+        if (tags) {
+          try {
+            await postOk("/api/attr/setBlockAttrs", { id: createdId, attrs: { tags } });
+          } catch (e) {
+          }
+        }
+        rememberActionDocument2(ctx, {
+          id: createdId,
+          title: finalTitle,
+          path: finalPath,
+          notebook
+        }, shouldOpen, { created: true, as: alias });
+        if (shouldOpen) {
+          openDocument(createdId, ctx);
+        }
+        return { docId: createdId, message: t2("createdDocument", { name: finalTitle }) };
+      } catch (e) {
+        if (createdId) {
           try {
             await postOk("/api/filetree/removeDocByID", { id: createdId });
           } catch (ignore) {
           }
-          throw e;
         }
-      } else {
-        let markdown = tpl.content || "";
-        markdown = renderGoLite2(renderVars2(markdown, childCtx), childCtx);
-        createdId = await createDoc2(notebook, hpath, markdown);
+        throw e;
       }
-      const tags = normalizeTags2(renderVars2(tpl.tags || "", childCtx));
-      if (tags && createdId) {
-        try {
-          await postOk("/api/attr/setBlockAttrs", { id: createdId, attrs: { tags } });
-        } catch (e) {
-        }
-      }
-      rememberActionDocument2(ctx, {
-        id: createdId,
-        title,
-        path: hpath,
-        notebook
-      }, tpl.openAfter !== false);
-      if (tpl.openAfter !== false && !ctx.suppressOpen) {
-        openDocument(createdId, ctx);
-      }
-      return { docId: createdId, message: t2("createdDocument", { name: title }) };
     }
     function cancelledActionError() {
       const error = new Error(t2("canceled"));
@@ -1808,6 +2123,9 @@ var require_actions = __commonJS({
     async function runActionWithContext2(action, ctx, stack) {
       if (!action || action.enabled === false) {
         return null;
+      }
+      if (!stack || !stack.length) {
+        resetExecutionScope(ctx);
       }
       if (action.type === "multi") {
         throw new Error(t2("nestedChooseAction"));
@@ -1837,6 +2155,7 @@ var require_actions = __commonJS({
       const errors = [];
       for (let index = 0; index < queue.length; index++) {
         const action = queue[index];
+        resetExecutionScope(ctx);
         try {
           const result = await runActionWithContext2(action, ctx, []);
           results.push({ action, result, index });
@@ -1859,7 +2178,7 @@ var require_actions = __commonJS({
         lastResult: results.length ? results[results.length - 1].result : null
       };
     }
-    async function executeMacro(action, ctx, stack) {
+    async function executeMacro2(action, ctx, stack) {
       const chain = stack || [];
       if (chain.includes(action.id)) {
         throw new Error(t2("macroCycle", { name: action.name }));
@@ -1905,14 +2224,14 @@ var require_actions = __commonJS({
         return executeTemplate2(action, ctx);
       }
       if (action.type === "macro") {
-        return executeMacro(action, ctx, stack);
+        return executeMacro2(action, ctx, stack);
       }
       if (action.type === "multi") {
         throw new Error(t2("unsupportedNestedChooseAction"));
       }
       return null;
     }
-    async function runAction(action) {
+    async function runAction2(action) {
       if (!action) {
         return;
       }
@@ -1981,7 +2300,7 @@ var require_actions = __commonJS({
         toast2(t2("missingAction"), "error");
         return;
       }
-      return runAction(action);
+      return runAction2(action);
     }
     async function runActionByIdForGlobal2(id, presetVars, locationChoice) {
       const app = getApp2();
@@ -2027,14 +2346,15 @@ var require_actions = __commonJS({
       prepareTemplateFolderChoice: prepareTemplateFolderChoice2,
       resolveTemplateLocation: resolveTemplateLocation2,
       executeTemplate: executeTemplate2,
+      resetExecutionScope,
       cancelledActionError,
       prepareActionInputs,
       runActionWithContext: runActionWithContext2,
       executeMultiSelection: executeMultiSelection2,
-      executeMacro,
+      executeMacro: executeMacro2,
       resolveStepAction,
       runActionInternal: runActionInternal2,
-      runAction,
+      runAction: runAction2,
       runActionById: runActionById2,
       runActionByIdForGlobal: runActionByIdForGlobal2
     };
@@ -2262,7 +2582,7 @@ var require_location_picker = __commonJS({
         if (Object.prototype.hasOwnProperty.call(expanded, path)) {
           return !!expanded[path];
         }
-        return path === "/" || depthOf(path) <= depthOf(basePath) + 1 || basePath.indexOf(path + "/") === 0;
+        return path === "/";
       }
       function revealPath(target) {
         var cur = parentPathOf(target);
@@ -2275,7 +2595,6 @@ var require_location_picker = __commonJS({
       }
       function resetExpandedForBase() {
         expanded = { "/": true };
-        revealPath(basePath);
       }
       function isSearching() {
         var raw = input.value.trim();
@@ -2327,7 +2646,21 @@ var require_location_picker = __commonJS({
         walk(basePath, 0);
         return rows;
       }
-      function render() {
+      function scrollActiveToView() {
+        var active = list.querySelector(".is-active");
+        if (!active || typeof active.getBoundingClientRect !== "function") {
+          return;
+        }
+        var listRect = list.getBoundingClientRect();
+        var itemRect = active.getBoundingClientRect();
+        var pad = 4;
+        if (itemRect.top < listRect.top + pad) {
+          list.scrollTop += itemRect.top - (listRect.top + pad);
+        } else if (itemRect.bottom > listRect.bottom - pad) {
+          list.scrollTop += itemRect.bottom - (listRect.bottom - pad);
+        }
+      }
+      function render(revealActive) {
         if (destroyed) {
           return;
         }
@@ -2370,10 +2703,9 @@ var require_location_picker = __commonJS({
           rows.forEach(function(rowInfo, index) {
             var path = rowInfo.path;
             var isSelected = path === selectedFolder || path === curFolder;
+            var isActive = index === activeIndex && navigated || !navigated && isSelected;
             var classes = "qa-lp-item";
-            if (index === activeIndex && navigated) {
-              classes += " is-active";
-            } else if (isSelected) {
+            if (isActive) {
               classes += " is-active";
             }
             if (isSelected) {
@@ -2429,9 +2761,8 @@ var require_location_picker = __commonJS({
             });
             list.appendChild(item);
           });
-          var active = list.querySelector(".is-active");
-          if (active && typeof active.scrollIntoView === "function") {
-            active.scrollIntoView({ block: "nearest" });
+          if (revealActive) {
+            scrollActiveToView();
           }
         }
         if (typeof opts.onChange === "function") {
@@ -2445,20 +2776,26 @@ var require_location_picker = __commonJS({
         selectedFolder = joinPath(path);
         input.value = selectedFolder;
         navigated = false;
-        activeIndex = 0;
         if (expandChildren) {
           expanded[selectedFolder] = true;
           revealPath(selectedFolder);
         }
+        var rows = computeRows();
+        var found = rows.findIndex(function(item) {
+          return item.path === selectedFolder;
+        });
+        activeIndex = found >= 0 ? found : 0;
         render();
       }
       function confirmSelection(folder) {
-        if (loading || disabled) {
+        if (loading || disabled || destroyed) {
           return;
         }
-        var target = folder || currentFolder();
+        var target = folder ? joinPath(folder) : currentFolder();
+        selectedFolder = target;
+        input.value = target;
         if (typeof opts.onEnter === "function") {
-          opts.onEnter({ notebook, folder: joinPath(target) });
+          opts.onEnter({ notebook, folder: target });
         }
       }
       function applyLoaded(result) {
@@ -2563,30 +2900,39 @@ var require_location_picker = __commonJS({
         navigated = false;
         render();
       });
-      input.addEventListener("keydown", function(event) {
-        if (event.isComposing || event.keyCode === 229) {
+      root.addEventListener("keydown", function(event) {
+        if (destroyed || event.isComposing || event.keyCode === 229) {
+          return;
+        }
+        if (select && event.target === select && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
           return;
         }
         if (event.key === "ArrowDown") {
           event.preventDefault();
+          if (event.stopPropagation) {
+            event.stopPropagation();
+          }
           if (visibleRows.length) {
             navigated = true;
             activeIndex = Math.min(activeIndex + 1, visibleRows.length - 1);
-            render();
+            render(true);
           }
         } else if (event.key === "ArrowUp") {
           event.preventDefault();
+          if (event.stopPropagation) {
+            event.stopPropagation();
+          }
           if (visibleRows.length) {
             navigated = true;
             activeIndex = Math.max(activeIndex - 1, 0);
-            render();
+            render(true);
           }
         } else if (event.key === "Enter") {
           event.preventDefault();
           if (event.stopPropagation) {
             event.stopPropagation();
           }
-          if (loading) {
+          if (event.repeat || loading || disabled) {
             return;
           }
           if (navigated && visibleRows[activeIndex]) {
@@ -2718,7 +3064,7 @@ var require_ui = __commonJS({
     } = require_settings();
     var {
       resolveStepAction,
-      runAction
+      runAction: runAction2
     } = require_actions();
     var { createLocationPicker, LOCATION_PICKER_CSS } = require_location_picker();
     function ensureLocationPickerStyles(doc) {
@@ -2819,10 +3165,10 @@ var require_ui = __commonJS({
   <div class="qa-hint">${escapeHtml2(t2("enterValuesHint"))}</div>
   ${fields}
 </div>
-<div class="b3-dialog__action">
+<div class="b3-dialog__action qa-dialog-action">
   <button class="b3-button b3-button--cancel">${escapeHtml2(t2("cancel"))}</button>
-  <div class="fn__space"></div>
-  <button class="b3-button b3-button--text qa-submit">${escapeHtml2(t2("run"))}</button>
+  <span class="fn__flex-1"></span>
+  <button class="b3-button b3-button--text qa-submit qa-btn-primary">${escapeHtml2(t2("run"))}</button>
 </div>`,
           destroyCallback: () => {
             if (!settled) {
@@ -2925,11 +3271,11 @@ var require_ui = __commonJS({
             title: opts.title || (showNotebook ? t2("chooseLocation") : t2("chooseFolder")),
             width: "640px",
             height: showNotebook ? "600px" : "560px",
-            content: `<div class="b3-dialog__content qa-dialog" style="padding:0 4px 4px;gap:8px"><div class="qa-lp-host" style="display:flex;flex-direction:column;flex:1;min-height:0;width:100%"></div></div>
-<div class="b3-dialog__action">
+            content: `<div class="b3-dialog__content qa-dialog"><div class="qa-lp-host" style="display:flex;flex-direction:column;flex:1;min-height:0;width:100%"></div></div>
+<div class="b3-dialog__action qa-dialog-action">
   <button class="b3-button b3-button--cancel qa-lp-cancel">${escapeHtml2(t2("cancel"))}</button>
-  <div class="fn__space"></div>
-  <button class="b3-button b3-button--text qa-lp-confirm">${escapeHtml2(t2("confirm"))}</button>
+  <span class="fn__flex-1"></span>
+  <button class="b3-button b3-button--text qa-lp-confirm qa-btn-primary">${escapeHtml2(t2("confirm"))}</button>
 </div>`,
             destroyCallback: () => {
               if (picker && picker.destroy) {
@@ -2971,6 +3317,9 @@ var require_ui = __commonJS({
               return resolveFolderChoicePath2(base || "/", text, currentNotebookName());
             },
             onEnter: (value) => finish(value)
+          });
+          dialog.element.querySelector(".qa-lp-confirm").addEventListener("mousedown", (event) => {
+            event.preventDefault();
           });
           dialog.element.querySelector(".qa-lp-confirm").addEventListener("click", () => {
             if (!picker.isReady()) {
@@ -3150,8 +3499,7 @@ var require_ui = __commonJS({
     <span class="qa-kbd-hint">${multiple ? `<kbd>\u2191</kbd><kbd>\u2193</kbd> ${escapeHtml2(t2("move"))} \xB7 <kbd>Space</kbd> ${escapeHtml2(t2("toggleSelection"))} \xB7 <kbd>Enter</kbd> ${escapeHtml2(t2("run"))} \xB7 <kbd>Esc</kbd> ${escapeHtml2(t2("close"))}` : `<kbd>\u2191</kbd><kbd>\u2193</kbd> ${escapeHtml2(t2("select"))} \xB7 <kbd>Enter</kbd> ${escapeHtml2(t2("run"))} \xB7 <kbd>Esc</kbd> ${escapeHtml2(t2("close"))}`}</span>
     <span class="fn__flex-1"></span>
     ${multiple ? `<button class="b3-button b3-button--cancel qa-picker-cancel">${escapeHtml2(t2("cancel"))}</button>
-    <span class="fn__space"></span>
-    <button class="b3-button b3-button--text qa-picker-confirm" disabled>${escapeHtml2(t2("runCount", { count: 0 }))}</button>` : opts.manage === false ? "" : `<button class="b3-button b3-button--text qa-manage">${escapeHtml2(t2("manageActions"))}</button>`}
+    <button class="b3-button b3-button--text qa-picker-confirm qa-btn-primary" disabled>${escapeHtml2(t2("runCount", { count: 0 }))}</button>` : opts.manage === false ? "" : `<button class="b3-button b3-button--text qa-manage">${escapeHtml2(t2("manageActions"))}</button>`}
   </div>
 </div>`,
         destroyCallback: () => {
@@ -3255,7 +3603,7 @@ var require_ui = __commonJS({
         if (opts.onPick) {
           opts.onPick(action);
         } else {
-          runAction(action);
+          runAction2(action);
         }
       };
       const confirmSelection = () => {
@@ -3343,10 +3691,10 @@ var require_ui = __commonJS({
           title: title || t2("confirm"),
           width: "420px",
           content: `<div class="b3-dialog__content qa-dialog"><div class="qa-confirm-text">${escapeHtml2(message)}</div></div>
-<div class="b3-dialog__action">
+<div class="b3-dialog__action qa-dialog-action">
   <button class="b3-button b3-button--cancel">${escapeHtml2(t2("cancel"))}</button>
-  <div class="fn__space"></div>
-  <button class="b3-button b3-button--text qa-ok">${escapeHtml2(okText || t2("ok"))}</button>
+  <span class="fn__flex-1"></span>
+  <button class="b3-button b3-button--text qa-ok qa-btn-primary">${escapeHtml2(okText || t2("ok"))}</button>
 </div>`,
           destroyCallback: () => {
             if (!settled) {
@@ -3387,6 +3735,90 @@ var require_ui = __commonJS({
     function checkboxHtml(field, current, label) {
       return `<label class="qa-check"><input type="checkbox" data-field="${escapeAttr(field)}" data-bool="1"${current ? " checked" : ""}><span>${escapeHtml2(label)}</span></label>`;
     }
+    function varTipKeyFor(varText) {
+      const text = String(varText || "").replace(/^\{\{\s*|\s*\}\}$/g, "").trim().toLowerCase();
+      if (text.startsWith("input:")) return "varTipInput";
+      if (text.startsWith("date:")) return "varTipDate";
+      if (text.startsWith("now | date") || text.startsWith("now|date")) return "varTipNowDate";
+      const map = {
+        title: "varTipTitle",
+        docid: "varTipDocid",
+        time: "varTipTime",
+        planid: "varTipPlanid",
+        reviewid: "varTipReviewid",
+        lastcreatedid: "varTipLastCreatedId"
+      };
+      if (text.startsWith("created:")) return "varTipCreated";
+      return map[text] || null;
+    }
+    function varChipHtml(varText) {
+      const text = String(varText || "");
+      const tipKey = varTipKeyFor(text);
+      const tip = (tipKey ? t2(tipKey) + " \xB7 " : "") + t2("varChipTitle");
+      return `<button type="button" class="qa-var-chip" data-var="${escapeAttr(text)}" title="${escapeAttr(tip)}">${escapeHtml2(text)}</button>`;
+    }
+    function inlineVarHints(kind) {
+      const inputSample = t2("promptExample");
+      const aliasSample = t2("varAliasExampleName");
+      let chips = [];
+      switch (kind) {
+        case "template.title":
+          chips = ["{{date:YYYY-MM-DD}}", "{{time}}", `{{input:${inputSample}}}`, '{{now | date "2006-01-02"}}'];
+          break;
+        case "template.content":
+          chips = ["{{title}}", "{{docid}}", `{{input:${inputSample}}}`, `{{created:${aliasSample}}}`, "{{firstCreatedId}}", "{{date:YYYY-MM-DD}}"];
+          break;
+        case "capture.content":
+          chips = ["{{docid}}", "{{time}}", `{{input:${inputSample}}}`, `{{created:${aliasSample}}}`, "{{lastCreatedId}}"];
+          break;
+        case "template.folder":
+        case "capture.path":
+          chips = ["{{date:YYYY-MM-DD}}", `{{input:${inputSample}}}`];
+          break;
+        default:
+          return "";
+      }
+      return `<div class="qa-var-hints" data-var-hints="${escapeAttr(kind)}">${chips.map(varChipHtml).join("")}</div>`;
+    }
+    function helpPanelHtml(isOpen) {
+      const inputSample = t2("promptExample");
+      const aliasSample = t2("varAliasExampleName");
+      const group = (title, rows) => `<tr class="qa-help__group"><td colspan="3">${escapeHtml2(title)}</td></tr>` + rows.map(
+        ([vars, descKey, whereKey]) => `<tr><td class="qa-help__vars">${(Array.isArray(vars) ? vars : [vars]).map(varChipHtml).join("")}</td><td>${escapeHtml2(t2(descKey))}</td><td>${escapeHtml2(t2(whereKey))}</td></tr>`
+      ).join("");
+      return `<details class="qa-help"${isOpen ? " open" : ""}>
+  <summary>${escapeHtml2(t2("varsHelpSummary"))}</summary>
+  <div class="qa-help__body">
+    <table class="qa-help__table">
+      <thead><tr><th>${escapeHtml2(t2("varColSyntax"))}</th><th>${escapeHtml2(t2("varColMeaning"))}</th><th>${escapeHtml2(t2("varColWhere"))}</th></tr></thead>
+      <tbody>
+        ${group(t2("varGroupInput"), [
+        [`{{input:${inputSample}}}`, "varDescInput", "varWhereAllVars"]
+      ])}
+        ${group(t2("varGroupTimeCtx"), [
+        [["{{date:YYYY-MM-DD}}", "{{time}}", "{{datetime}}"], "varDescDateTime", "varWhereAllVars"],
+        [["{{docPath}}", "{{notebook}}"], "varDescDocMeta", "varWhereAllVars"],
+        [["{{clipboard}}", "{{selection}}", "{{random:6}}"], "varDescClipSelRandom", "varWhereAllVars"]
+      ])}
+        ${group(t2("varGroupDocRef"), [
+        ["{{title}}", "varDescTitle", "varWhereTitleCtx"],
+        ["{{docid}}", "varDescDocid", "varWhereDocidScope"],
+        [`{{created:${aliasSample}}}`, "varDescCreated", "varWhereLaterSteps"],
+        [["{{planid}}", "{{reviewid}}"], "varDescPlanReview", "varWhereLaterSteps"],
+        ["{{firstCreatedId}}", "varDescFirstCreated", "varWhereLaterSteps"],
+        [["{{lastCreatedId}}", "{{lastCreatedTitle}}", "{{lastCreatedPath}}"], "varDescLastCreated", "varWhereLaterSteps"]
+      ])}
+        ${group(t2("varGroupGo"), [
+        [['{{now | date "2006-01-02"}}'], "varDescNowDate", "varWhereGoOnly"],
+        [["{{.title}}", "{{.id}}"], "varDescDotVars", "varWhereGoOnly"]
+      ])}
+      </tbody>
+    </table>
+    <div class="qa-help__note">${escapeHtml2(t2("varHelpQuickAddNote"))}</div>
+    <div class="qa-help__note">${escapeHtml2(t2("varHelpFileTemplateNote"))}</div>
+  </div>
+</details>`;
+    }
     QuickAddUI2.field = function(label, inner, hint) {
       return `<div class="qa-field">
   <div class="qa-field__label">${escapeHtml2(label)}</div>
@@ -3420,12 +3852,12 @@ var require_ui = __commonJS({
           extra += QuickAddUI2.field(t2("notebook"), `<select class="b3-select fn__block" data-field="capture.notebook">${QuickAddUI2.notebookOptions(notebooks, cap.notebook)}</select>`, t2("currentNotebookFallback"));
         }
         if (cap.target === "path") {
-          extra += QuickAddUI2.field(t2("documentPath"), inputHtml("capture.path", cap.path, t2("exampleCapturePath")), t2("fullDocumentPathHint"));
+          extra += QuickAddUI2.field(t2("documentPath"), inputHtml("capture.path", cap.path, t2("exampleCapturePath")) + inlineVarHints("capture.path"), t2("fullDocumentPathHint"));
         }
         if (cap.target === "docId") {
           extra += QuickAddUI2.field(t2("documentId"), inputHtml("capture.docId", cap.docId, t2("targetBlockId")), "");
         }
-        return QuickAddUI2.field(t2("target"), selectHtml("capture.target", cap.target, targetOptions)) + extra + QuickAddUI2.field(t2("insertPosition"), selectHtml("capture.position", cap.position, positionOptions), t2("cursorIgnoresPosition")) + QuickAddUI2.field(t2("captureContent"), textareaHtml("capture.content", cap.content, t2("captureExample"), 7), t2("captureFormatHint")) + checkboxHtml("capture.openAfter", cap.openAfter, t2("openAfterCapture"));
+        return QuickAddUI2.field(t2("target"), selectHtml("capture.target", cap.target, targetOptions)) + extra + QuickAddUI2.field(t2("insertPosition"), selectHtml("capture.position", cap.position, positionOptions), t2("cursorIgnoresPosition")) + QuickAddUI2.field(t2("captureContent"), textareaHtml("capture.content", cap.content, t2("captureExample"), 7) + inlineVarHints("capture.content"), t2("captureFormatHint")) + checkboxHtml("capture.openAfter", cap.openAfter, t2("openAfterCapture"));
       }
       if (action.type === "template") {
         const tpl = action.template || defaultActionTemplate();
@@ -3458,7 +3890,7 @@ var require_ui = __commonJS({
           const notebookHint = location === "runtime" ? t2("defaultNotebookHint") : t2("currentNotebookFallback");
           const folderHint = location === "runtime" ? t2("defaultParentPathHint") : t2("selectParentPathHint");
           locHtml += QuickAddUI2.field(location === "runtime" ? t2("defaultNotebook") : t2("notebook"), `<select class="b3-select fn__block" data-field="template.notebook">${QuickAddUI2.notebookOptions(notebooks, tpl.notebook)}</select>`, notebookHint);
-          locHtml += QuickAddUI2.field(location === "runtime" ? t2("defaultParentPath") : t2("parentPath"), `<div class="fn__flex"><input class="b3-text-field fn__flex-1" data-field="template.folder" value="${escapeAttr(tpl.folder || "")}" placeholder="${escapeAttr(t2("folderExample"))}"><span class="fn__space"></span><button class="b3-button b3-button--outline qa-pick-folder">${escapeHtml2(t2("choose"))}</button></div>`, folderHint);
+          locHtml += QuickAddUI2.field(location === "runtime" ? t2("defaultParentPath") : t2("parentPath"), `<div class="fn__flex" style="align-items:center;gap:8px"><input class="b3-text-field fn__flex-1" data-field="template.folder" value="${escapeAttr(tpl.folder || "")}" placeholder="${escapeAttr(t2("folderExample"))}"><button class="b3-button b3-button--outline qa-pick-folder">${escapeHtml2(t2("choose"))}</button></div>` + inlineVarHints("template.folder"), folderHint);
         }
         if (location === "notebook") {
           locHtml += checkboxHtml("template.chooseFolder", tpl.chooseFolder === true, t2("chooseChildPathFirst"));
@@ -3471,11 +3903,11 @@ var require_ui = __commonJS({
             files.unshift(current);
           }
           const optionHtml = [{ value: "", label: t2("selectTemplateFile") }].concat(files.map((file) => ({ value: file, label: file }))).map((item) => `<option value="${escapeAttr(item.value)}"${String(item.value) === String(current) ? " selected" : ""}>${escapeHtml2(item.label)}</option>`).join("");
-          sourceHtml = QuickAddUI2.field(t2("templateFile"), `<div class="fn__flex"><select class="b3-select fn__flex-1" data-field="template.file">${optionHtml}</select><span class="fn__space"></span><button class="b3-button b3-button--outline qa-refresh-templates">${escapeHtml2(t2("refresh"))}</button><span class="fn__space"></span><button class="b3-button b3-button--outline qa-open-templates">${escapeHtml2(t2("openFolder"))}</button></div>`, t2("templateFileHint"));
+          sourceHtml = QuickAddUI2.field(t2("templateFile"), `<div class="fn__flex" style="align-items:center;gap:8px"><select class="b3-select fn__flex-1" data-field="template.file">${optionHtml}</select><button class="b3-button b3-button--outline qa-refresh-templates">${escapeHtml2(t2("refresh"))}</button><button class="b3-button b3-button--outline qa-open-templates">${escapeHtml2(t2("openFolder"))}</button></div>`, t2("templateFileHint"));
         } else {
-          sourceHtml = QuickAddUI2.field(t2("templateContent"), textareaHtml("template.content", tpl.content, t2("templateContentPlaceholder"), 8), t2("templateContentHint"));
+          sourceHtml = QuickAddUI2.field(t2("templateContent"), textareaHtml("template.content", tpl.content, t2("templateContentPlaceholder"), 8) + inlineVarHints("template.content"), t2("templateContentHint"));
         }
-        return locHtml + QuickAddUI2.field(t2("title"), inputHtml("template.title", tpl.title, t2("titleExample")), t2("titleHint")) + QuickAddUI2.field(t2("contentSource"), selectHtml("template.source", source, sourceOptions)) + sourceHtml + QuickAddUI2.field(t2("tags"), inputHtml("template.tags", tpl.tags, t2("tagsExample")), t2("tagsHint")) + QuickAddUI2.field(t2("duplicateTitle"), selectHtml("template.onExists", tpl.onExists || "open", existsOptions)) + checkboxHtml("template.openAfter", tpl.openAfter !== false, t2("openAfterCreate"));
+        return locHtml + QuickAddUI2.field(t2("title"), inputHtml("template.title", tpl.title, t2("titleExample")) + inlineVarHints("template.title"), t2("titleHint")) + QuickAddUI2.field(t2("asAlias"), inputHtml("template.as", tpl.as || "", t2("asAliasExample")), t2("asAliasHint")) + QuickAddUI2.field(t2("contentSource"), selectHtml("template.source", source, sourceOptions)) + sourceHtml + QuickAddUI2.field(t2("tags"), inputHtml("template.tags", tpl.tags, t2("tagsExample")), t2("tagsHint")) + QuickAddUI2.field(t2("duplicateTitle"), selectHtml("template.onExists", tpl.onExists || "open", existsOptions)) + checkboxHtml("template.openAfter", tpl.openAfter !== false, t2("openAfterCreate"));
       }
       if (action.type === "macro") {
         const steps = action.macro && action.macro.steps || [];
@@ -3549,9 +3981,18 @@ var require_ui = __commonJS({
       const isNew = !action;
       let draft = normalizeAction2(clone(action || { name: t2("newActionName"), type: "capture", capture: defaultActionCapture() }));
       let dialog = null;
+      let helpOpen = false;
+      let lastFieldInput = null;
       const renderBody = () => {
         const body = dialog.element.querySelector(".qa-editor-body");
-        body.innerHTML = QuickAddUI2.typeBodyHtml(draft, notebooks, templateFiles);
+        body.innerHTML = QuickAddUI2.typeBodyHtml(draft, notebooks, templateFiles) + helpPanelHtml(helpOpen);
+        const helpDetails = body.querySelector("details.qa-help");
+        if (helpDetails) {
+          helpDetails.open = helpOpen;
+          helpDetails.addEventListener("toggle", () => {
+            helpOpen = helpDetails.open;
+          });
+        }
         const rerenderOn = (selector) => {
           const element = body.querySelector(selector);
           if (element) {
@@ -3670,19 +4111,60 @@ var require_ui = __commonJS({
     <input class="b3-text-field fn__flex-1" data-field="group" value="${escapeAttr(draft.group || "")}" placeholder="${escapeAttr(t2("groupHint"))}">
   </div>
   <div class="qa-editor-body"></div>
-  <details class="qa-help">
-    <summary>${escapeHtml2(t2("variables"))}</summary>
-    <div class="qa-help__body">
-      <code>{{date}}</code> <code>{{date:${escapeHtml2(t2("dateFormatExample"))}}}</code> <code>{{time}}</code> <code>{{datetime}}</code><br>
-      <code>{{input:${escapeHtml2(t2("promptExample"))}}}</code>${escapeHtml2(t2("promptHint"))}<br>
-      <code>{{title}}</code> <code>{{docPath}}</code> <code>{{notebook}}</code> <code>{{clipboard}}</code> <code>{{selection}}</code> <code>{{random:6}}</code><br>
-      ${escapeHtml2(t2("quickAddSyntax"))}<code>{{VALUE}}</code> <code>{{VALUE:${escapeHtml2(t2("promptExample"))}}}</code> <code>{{DATE}}</code> <code>{{TIME}}</code> <code>{{CLIPBOARD}}</code> <code>{{TITLE}}</code>
-    </div>
-  </details>
 </div>`, `<button class="b3-button b3-button--cancel">${escapeHtml2(t2("cancel"))}</button>
-${isNew ? "" : `<div class="fn__space"></div><button class="b3-button b3-button--warning qa-delete">${escapeHtml2(t2("delete"))}</button>`}
-<div class="fn__space"></div>
-<button class="b3-button b3-button--text qa-save">${escapeHtml2(t2("save"))}</button>`, { width: "680px", height: opts.height || "76vh" });
+${isNew ? "" : `<button class="b3-button b3-button--warning qa-delete">${escapeHtml2(t2("delete"))}</button>`}
+<span class="fn__flex-1"></span>
+<button class="b3-button b3-button--text qa-save qa-btn-primary">${escapeHtml2(t2("save"))}</button>`, { width: "680px", height: opts.height || "76vh" });
+      dialog.element.addEventListener("focusin", (event) => {
+        const target = event.target;
+        if (!target || !target.getAttribute) {
+          return;
+        }
+        const field = target.getAttribute("data-field") || "";
+        if ((target.tagName === "INPUT" || target.tagName === "TEXTAREA") && (field.indexOf("template.") === 0 || field.indexOf("capture.") === 0)) {
+          lastFieldInput = target;
+        }
+      });
+      dialog.element.addEventListener("mousedown", (event) => {
+        if (event.target && event.target.closest && event.target.closest(".qa-var-chip")) {
+          event.preventDefault();
+        }
+      });
+      dialog.element.addEventListener("click", (event) => {
+        const chip = event.target && event.target.closest ? event.target.closest(".qa-var-chip") : null;
+        if (!chip) {
+          return;
+        }
+        event.preventDefault();
+        const text = chip.getAttribute("data-var") || chip.textContent || "";
+        const root = dialog.element;
+        const validTarget = lastFieldInput && root.contains(lastFieldInput) && (lastFieldInput.tagName === "INPUT" || lastFieldInput.tagName === "TEXTAREA");
+        if (validTarget) {
+          const value = String(lastFieldInput.value || "");
+          const start = typeof lastFieldInput.selectionStart === "number" ? lastFieldInput.selectionStart : value.length;
+          const end = typeof lastFieldInput.selectionEnd === "number" ? lastFieldInput.selectionEnd : start;
+          lastFieldInput.value = value.slice(0, start) + text + value.slice(end);
+          const cursor = start + text.length;
+          try {
+            lastFieldInput.focus();
+            lastFieldInput.setSelectionRange(cursor, cursor);
+          } catch (e) {
+          }
+          lastFieldInput.dispatchEvent(new Event("input", { bubbles: true }));
+          lastFieldInput.dispatchEvent(new Event("change", { bubbles: true }));
+          return;
+        }
+        const done = () => toast2(t2("varCopied"), "info", 1800);
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, () => toast2(t2("varCopyFallback", { text }), "info", 4e3));
+          } else {
+            toast2(t2("varCopyFallback", { text }), "info", 4e3);
+          }
+        } catch (e) {
+          toast2(t2("varCopyFallback", { text }), "info", 4e3);
+        }
+      });
       renderBody();
       dialog.element.querySelector(".qa-type-select").addEventListener("change", (event) => {
         collectForm();
@@ -3809,13 +4291,11 @@ ${isNew ? "" : `<div class="fn__space"></div><button class="b3-button b3-button-
     <button class="b3-button b3-button--outline qa-new">${escapeHtml2(t2("newAction"))}</button>
   </div>
   <div class="qa-manager-list"></div>
-</div>`, `<button class="b3-button b3-button--cancel">${escapeHtml2(t2("close"))}</button>
-<div class="fn__space"></div>
-<button class="b3-button b3-button--outline qa-import">${escapeHtml2(t2("import"))}</button>
-<div class="fn__space"></div>
+</div>`, `<button class="b3-button b3-button--outline qa-import">${escapeHtml2(t2("import"))}</button>
 <button class="b3-button b3-button--outline qa-export">${escapeHtml2(t2("export"))}</button>
-<div class="fn__space"></div>
-<button class="b3-button b3-button--text qa-run">${escapeHtml2(t2("openPicker"))}</button>`, { width: "720px", height: "70vh" });
+<span class="fn__flex-1"></span>
+<button class="b3-button b3-button--cancel">${escapeHtml2(t2("close"))}</button>
+<button class="b3-button b3-button--text qa-run qa-btn-primary">${escapeHtml2(t2("openPicker"))}</button>`, { width: "720px", height: "70vh" });
       render();
       dialog.element.querySelector(".qa-new").addEventListener("click", () => QuickAddUI2.openEditor(null, { onSaved: render }));
       dialog.element.querySelector(".qa-run").addEventListener("click", () => {
@@ -3844,7 +4324,7 @@ ${isNew ? "" : `<div class="fn__space"></div><button class="b3-button b3-button-
       dialog = QuickAddUI2.dialogShell(title, `<div class="qa-dialog">
   <div class="qa-hint">${escapeHtml2(hint || "")}</div>
   <textarea class="b3-text-field fn__block qa-code qa-json" rows="16" spellcheck="false">${escapeHtml2(value || "")}</textarea>
-</div>`, onSubmit ? `<button class="b3-button b3-button--cancel">${escapeHtml2(t2("cancel"))}</button><div class="fn__space"></div><button class="b3-button b3-button--text qa-ok">${escapeHtml2(t2("import"))}</button>` : `<button class="b3-button b3-button--cancel">${escapeHtml2(t2("close"))}</button>`, { width: "660px", height: "70vh" });
+</div>`, onSubmit ? `<button class="b3-button b3-button--cancel">${escapeHtml2(t2("cancel"))}</button><span class="fn__flex-1"></span><button class="b3-button b3-button--text qa-ok qa-btn-primary">${escapeHtml2(t2("import"))}</button>` : `<button class="b3-button b3-button--cancel">${escapeHtml2(t2("close"))}</button>`, { width: "660px", height: "70vh" });
       dialog.element.querySelector(".b3-button--cancel").addEventListener("click", () => dialog.destroy());
       const ok = dialog.element.querySelector(".qa-ok");
       if (ok) {
@@ -3867,7 +4347,9 @@ ${isNew ? "" : `<div class="fn__space"></div><button class="b3-button b3-button-
     };
     module2.exports = {
       configureUI: configureUI2,
-      QuickAddUI: QuickAddUI2
+      QuickAddUI: QuickAddUI2,
+      inlineVarHints,
+      helpPanelHtml
     };
   }
 });
@@ -4097,6 +4579,7 @@ var require_global_panel = __commonJS({
       const folderInputs=active.locationInputs||[];
       form.innerHTML='<div class="qa-field is-grow" style="display:flex;flex-direction:column"><div class="qa-lp-host" style="display:flex;flex-direction:column;flex:1;min-height:0;width:100%"></div></div>'+fieldsHtml(folderInputs)+'<div class="qa-actions"><button type="button" data-qa-cancel>'+esc(labels.cancel)+'</button><button type="button" data-qa-next>'+esc(labels.next)+'</button></div>';
       form.querySelector('[data-qa-cancel]').onclick=backToList;
+      form.querySelector('[data-qa-next]').onmousedown=e=>{e.preventDefault();};
       form.querySelector('[data-qa-next]').onclick=confirmLocationStep;
       if(restore)fillVars(draft.folderVars);
       let savedFolder=restore&&draft.location?draft.location.folder:null;
@@ -4324,6 +4807,8 @@ var {
   executeMultiSelection,
   executeCapture,
   executeTemplate,
+  executeMacro,
+  runAction,
   rememberActionDocument,
   normalizeTags,
   prepareTemplateFolderChoice,
@@ -4765,7 +5250,9 @@ module.exports.__test = {
   typeBodyHtml,
   executeCapture,
   executeMultiSelection,
+  executeMacro,
   executeTemplate,
+  runAction,
   runActionWithContext,
   resolveTargetDoc,
   rememberActionDocument,

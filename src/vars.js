@@ -81,6 +81,23 @@ function renderVars(template, ctx) {
             case "docid":
             case "doc_id":
                 return ctx.docId || "";
+            case "created": {
+                const alias = String(arg || "").trim();
+                const map = ctx.createdMap || {};
+                return alias && map[alias] ? String(map[alias]) : "";
+            }
+            case "planid":
+                return (ctx.createdMap && ctx.createdMap.plan) || ctx.planId || "";
+            case "reviewid":
+                return (ctx.createdMap && ctx.createdMap.review) || ctx.reviewId || "";
+            case "firstcreatedid":
+                return ctx.firstCreatedId || "";
+            case "lastcreatedid":
+                return ctx.lastCreatedId || "";
+            case "lastcreatedtitle":
+                return ctx.lastCreatedTitle || "";
+            case "lastcreatedpath":
+                return ctx.lastCreatedPath || "";
             case "docpath":
             case "doc_path":
                 return ctx.docPath || "";

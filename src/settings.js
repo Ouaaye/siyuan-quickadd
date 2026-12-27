@@ -27,6 +27,7 @@ function defaultActionTemplate() {
         tags: "",
         onExists: "open",
         openAfter: true,
+        as: "",
     };
 }
 
@@ -100,6 +101,7 @@ function normalizeAction(raw) {
         action.capture = Object.assign(defaultActionCapture(), action.capture || {});
     } else if (action.type === "template") {
         action.template = Object.assign(defaultActionTemplate(), action.template || {});
+        action.template.as = String(action.template.as || "").trim();
         if (!["inline", "file"].includes(action.template.source)) {
             action.template.source = "inline";
         }

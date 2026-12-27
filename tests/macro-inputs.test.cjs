@@ -13,6 +13,50 @@ Module._load = function loadWithSiYuanMock(request, parent, isMain) {
             showMessage() {},
             fetchSyncPost(path, payload) {
                 apiCalls.push({path, payload});
+                if (path === "/api/filetree/getIDsByHPath") {
+                    return Promise.resolve({code: 0, data: []});
+                }
+                if (path === "/api/filetree/resolveDocPath") {
+                    const segs = payload.segments || [];
+                    if (segs[0] === "plans") {
+                        const allFound = segs.length <= 1;
+                        return Promise.resolve({code: 0, data: {
+                            status: allFound ? "resolved" : "missing",
+                            resolved: {id: "parent-plans-id", segments: [{id: "parent-plans-id", text: "plans"}]},
+                            nextIndex: 1,
+                        }});
+                    }
+                    return Promise.resolve({code: 0, data: {status: "missing", nextIndex: 0}});
+                }
+                if (path === "/api/filetree/createDocByParent") {
+                    const text = (payload.title && payload.title.text) || "";
+                    if (!text) {
+                        const name = "未命名文档";
+                        const displayPath = payload.parentID === "parent-plans-id" ? "/plans/" + name : "/" + name;
+                        return Promise.resolve({code: 0, data: {
+                            id: payload.id,
+                            document: {id: payload.id, displayPath: displayPath, title: {format: "plain", text: name, empty: true}},
+                        }});
+                    }
+                    return Promise.resolve({code: 0, data: {id: payload.id}});
+                }
+                if (path === "/api/notebook/getNotebookConf") {
+                    return Promise.resolve({code: 0, data: {
+                        documentCapabilities: {structuredPaths: true, indexState: "ready", titleFormats: ["plain"]},
+                    }});
+                }
+                if (path === "/api/filetree/createDocWithMd") {
+                    return Promise.resolve({code: 0, data: "named-doc-id"});
+                }
+                if (path === "/api/block/getBlockInfo") {
+                    return Promise.resolve({code: 0, data: {rootID: payload.id, rootTitle: "MockTitle", box: "nb-1"}});
+                }
+                if (path === "/api/filetree/getHPathByID") {
+                    return Promise.resolve({code: 0, data: "/MockTitle"});
+                }
+                if (path === "/api/block/appendBlock" || path === "/api/filetree/removeDocByID") {
+                    return Promise.resolve({code: 0, data: {}});
+                }
                 return Promise.resolve({code: 0, data: {}});
             },
             openTab() {},
@@ -38,6 +82,8 @@ const {
     resolveTemplateLocation,
     resolveTargetDoc,
     runActionWithContext,
+    executeTemplate,
+    renderVars,
     typeBodyHtml,
     normalizeAction,
     QuickAddUI,
@@ -468,4 +514,85 @@ test("capture appends to the document created by the macro", async () => {
             parentID: "new-doc",
         },
     });
+});
+
+test("empty or whitespace-only title creates an untitled document instead of rejecting", async () => {
+    const originalWindow = globalThis.window;
+    globalThis.window = {crypto: require("node:crypto").webcrypto, siyuan: {}};
+    try {
+        for (const rawTitle of ["", "   "]) {
+            apiCalls.length = 0;
+            const ctx = {notebookId: "nb-1", vars: {标题: rawTitle}, suppressOpen: true};
+            const result = await executeTemplate({
+                id: "tpl-untitled",
+                type: "template",
+                template: {location: "notebook", notebook: "nb-1", folder: "/", title: rawTitle, source: "inline", content: "正文 {{planid}}"},
+            }, ctx);
+
+            assert.ok(result.docId, "空标题应返回创建出的文档 ID");
+            assert.notEqual(ctx.lastCreatedId, "", "ctx 记录新建文档 ID");
+            const createCall = apiCalls.find((call) => call.path === "/api/filetree/createDocByParent");
+            assert.ok(createCall, "通过 createDocByParent 创建未命名文档");
+            assert.deepEqual(createCall.payload.title, {format: "plain", text: ""}, "传给内核的标题为空串而非自造随机标题");
+            assert.equal(createCall.payload.parentID, null, "根目录 parentID 为 null");
+            assert.ok(!apiCalls.some((call) => call.path === "/api/filetree/getIDsByHPath"), "未命名文档不做按标题查重");
+
+            apiCalls.length = 0;
+            const subCtx = {notebookId: "nb-1", vars: {标题: rawTitle}, suppressOpen: true, templateFolderChoices: {}};
+            await executeTemplate({
+                id: "tpl-untitled-sub",
+                type: "template",
+                template: {location: "notebook", notebook: "nb-1", folder: "/plans", title: rawTitle, source: "inline", content: "x"},
+            }, subCtx);
+            const subCall = apiCalls.find((call) => call.path === "/api/filetree/createDocByParent");
+            assert.equal(subCall.payload.parentID, "parent-plans-id", "指定子目录时先解析父目录 ID 再在其下建未命名文档");
+        }
+    } finally {
+        globalThis.window = originalWindow;
+    }
+});
+
+test("non-empty title keeps existing hpath lookup and creation behavior", async () => {
+    const originalWindow = globalThis.window;
+    globalThis.window = {crypto: require("node:crypto").webcrypto, siyuan: {}};
+    try {
+        apiCalls.length = 0;
+        const result = await executeTemplate({
+            id: "tpl-named",
+            type: "template",
+            template: {location: "notebook", notebook: "nb-1", folder: "/plans", title: "每日计划", source: "inline", content: "body"},
+        }, {notebookId: "nb-1", vars: {}, suppressOpen: true});
+        assert.ok(result.docId);
+        assert.ok(apiCalls.some((call) => call.path === "/api/filetree/getIDsByHPath" && call.payload.path === "/plans/每日计划"));
+        const created = apiCalls.find((call) => call.path === "/api/filetree/createDocByParent");
+        assert.deepEqual(created.payload.title, {format: "plain", text: "每日计划"});
+        assert.equal(created.payload.markdown, "", "两步创建：先建空文档再追加正文");
+        assert.ok(apiCalls.some((call) => call.path === "/api/block/appendBlock"
+            && call.payload.parentID === created.payload.id && call.payload.data === "body"));
+        assert.equal(result.docId, created.payload.id);
+    } finally {
+        globalThis.window = originalWindow;
+    }
+});
+
+test("{{planid}} and {{reviewid}} bind to the first two created docs and survive later steps", () => {
+    const ctx = {docId: "existing-doc", firstCreatedId: "", lastCreatedId: "", planId: "", reviewId: ""};
+    rememberActionDocument(ctx, {id: "plan-doc-id", title: "今日计划", notebook: "nb1", path: "/今日计划"}, false);
+    rememberActionDocument(ctx, {id: "review-doc-id", title: "今日复盘", notebook: "nb1", path: "/今日复盘"}, false);
+    rememberActionDocument(ctx, {id: "third-doc-id", title: "第三篇", notebook: "nb1", path: "/第三篇"}, true);
+
+    assert.equal(renderVars("{{planid}}", ctx), "plan-doc-id");
+    assert.equal(renderVars("{{reviewid}}", ctx), "review-doc-id");
+    assert.equal(renderVars("{{docid}}", ctx), "third-doc-id", "{{docid}} 保持原语义");
+    assert.equal(renderVars("{{planid}} + {{reviewid}} + {{docid}}", ctx), "plan-doc-id + review-doc-id + third-doc-id");
+});
+
+test("macro steps that only find existing docs or run after an initial docId still bind plan/review correctly", () => {
+    const ctx = {docId: "current-doc-id", planId: "", reviewId: "", lastCreatedId: ""};
+    rememberActionDocument(ctx, {id: "first-plan", title: "P"}, true);
+    assert.equal(ctx.planId, "first-plan");
+    rememberActionDocument(ctx, {id: "first-plan", title: "P"}, true);
+    assert.equal(ctx.reviewId, "", "重复指向同一文档不应误把 reviewid 填成 planid");
+    rememberActionDocument(ctx, {id: "second-review", title: "R"}, true);
+    assert.equal(ctx.reviewId, "second-review");
 });

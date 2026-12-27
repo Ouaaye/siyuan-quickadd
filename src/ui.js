@@ -143,10 +143,10 @@ QuickAddUI.askInputs = function(inputs, actionName) {
   <div class="qa-hint">${escapeHtml(t("enterValuesHint"))}</div>
   ${fields}
 </div>
-<div class="b3-dialog__action">
+<div class="b3-dialog__action qa-dialog-action">
   <button class="b3-button b3-button--cancel">${escapeHtml(t("cancel"))}</button>
-  <div class="fn__space"></div>
-  <button class="b3-button b3-button--text qa-submit">${escapeHtml(t("run"))}</button>
+  <span class="fn__flex-1"></span>
+  <button class="b3-button b3-button--text qa-submit qa-btn-primary">${escapeHtml(t("run"))}</button>
 </div>`,
             destroyCallback: () => {
                 if (!settled) {
@@ -253,11 +253,11 @@ function openLocationPickerDialog(options) {
                 title: opts.title || (showNotebook ? t("chooseLocation") : t("chooseFolder")),
                 width: "640px",
                 height: showNotebook ? "600px" : "560px",
-                content: `<div class="b3-dialog__content qa-dialog" style="padding:0 4px 4px;gap:8px"><div class="qa-lp-host" style="display:flex;flex-direction:column;flex:1;min-height:0;width:100%"></div></div>
-<div class="b3-dialog__action">
+                content: `<div class="b3-dialog__content qa-dialog"><div class="qa-lp-host" style="display:flex;flex-direction:column;flex:1;min-height:0;width:100%"></div></div>
+<div class="b3-dialog__action qa-dialog-action">
   <button class="b3-button b3-button--cancel qa-lp-cancel">${escapeHtml(t("cancel"))}</button>
-  <div class="fn__space"></div>
-  <button class="b3-button b3-button--text qa-lp-confirm">${escapeHtml(t("confirm"))}</button>
+  <span class="fn__flex-1"></span>
+  <button class="b3-button b3-button--text qa-lp-confirm qa-btn-primary">${escapeHtml(t("confirm"))}</button>
 </div>`,
                 destroyCallback: () => {
                     if (picker && picker.destroy) {
@@ -299,6 +299,9 @@ function openLocationPickerDialog(options) {
                     return resolveFolderChoicePath(base || "/", text, currentNotebookName());
                 },
                 onEnter: (value) => finish(value),
+            });
+            dialog.element.querySelector(".qa-lp-confirm").addEventListener("mousedown", (event) => {
+                event.preventDefault();
             });
             dialog.element.querySelector(".qa-lp-confirm").addEventListener("click", () => {
                 if (!picker.isReady()) {
@@ -490,8 +493,7 @@ QuickAddUI.openPanel = function(options) {
     <span class="fn__flex-1"></span>
     ${multiple
         ? `<button class="b3-button b3-button--cancel qa-picker-cancel">${escapeHtml(t("cancel"))}</button>
-    <span class="fn__space"></span>
-    <button class="b3-button b3-button--text qa-picker-confirm" disabled>${escapeHtml(t("runCount", {count: 0}))}</button>`
+    <button class="b3-button b3-button--text qa-picker-confirm qa-btn-primary" disabled>${escapeHtml(t("runCount", {count: 0}))}</button>`
         : (opts.manage === false ? "" : `<button class="b3-button b3-button--text qa-manage">${escapeHtml(t("manageActions"))}</button>`)}
   </div>
 </div>`,
@@ -693,10 +695,10 @@ QuickAddUI.confirm = function(title, message, okText) {
             title: title || t("confirm"),
             width: "420px",
             content: `<div class="b3-dialog__content qa-dialog"><div class="qa-confirm-text">${escapeHtml(message)}</div></div>
-<div class="b3-dialog__action">
+<div class="b3-dialog__action qa-dialog-action">
   <button class="b3-button b3-button--cancel">${escapeHtml(t("cancel"))}</button>
-  <div class="fn__space"></div>
-  <button class="b3-button b3-button--text qa-ok">${escapeHtml(okText || t("ok"))}</button>
+  <span class="fn__flex-1"></span>
+  <button class="b3-button b3-button--text qa-ok qa-btn-primary">${escapeHtml(okText || t("ok"))}</button>
 </div>`,
             destroyCallback: () => {
                 if (!settled) {
@@ -747,6 +749,96 @@ function checkboxHtml(field, current, label) {
     return `<label class="qa-check"><input type="checkbox" data-field="${escapeAttr(field)}" data-bool="1"${current ? " checked" : ""}><span>${escapeHtml(label)}</span></label>`;
 }
 
+function varTipKeyFor(varText) {
+    const text = String(varText || "").replace(/^\{\{\s*|\s*\}\}$/g, "").trim().toLowerCase();
+    if (text.startsWith("input:")) return "varTipInput";
+    if (text.startsWith("date:")) return "varTipDate";
+    if (text.startsWith("now | date") || text.startsWith("now|date")) return "varTipNowDate";
+    const map = {
+        title: "varTipTitle",
+        docid: "varTipDocid",
+        time: "varTipTime",
+        planid: "varTipPlanid",
+        reviewid: "varTipReviewid",
+        lastcreatedid: "varTipLastCreatedId",
+    };
+    if (text.startsWith("created:")) return "varTipCreated";
+    return map[text] || null;
+}
+
+function varChipHtml(varText) {
+    const text = String(varText || "");
+    const tipKey = varTipKeyFor(text);
+    const tip = (tipKey ? t(tipKey) + " · " : "") + t("varChipTitle");
+    return `<button type="button" class="qa-var-chip" data-var="${escapeAttr(text)}" title="${escapeAttr(tip)}">${escapeHtml(text)}</button>`;
+}
+
+/* 字段下方的纯变量标签行：只列 chips 不带说明段落（悬停有 tooltip），
+ * capture 正文与路径仅支持 renderVars，不列 renderGoLite 语法。 */
+function inlineVarHints(kind) {
+    const inputSample = t("promptExample");
+    const aliasSample = t("varAliasExampleName");
+    let chips = [];
+    switch (kind) {
+        case "template.title":
+            chips = ["{{date:YYYY-MM-DD}}", "{{time}}", `{{input:${inputSample}}}`, '{{now | date "2006-01-02"}}'];
+            break;
+        case "template.content":
+            chips = ["{{title}}", "{{docid}}", `{{input:${inputSample}}}`, `{{created:${aliasSample}}}`, "{{firstCreatedId}}", "{{date:YYYY-MM-DD}}"];
+            break;
+        case "capture.content":
+            chips = ["{{docid}}", "{{time}}", `{{input:${inputSample}}}`, `{{created:${aliasSample}}}`, "{{lastCreatedId}}"];
+            break;
+        case "template.folder":
+        case "capture.path":
+            chips = ["{{date:YYYY-MM-DD}}", `{{input:${inputSample}}}`];
+            break;
+        default:
+            return "";
+    }
+    return `<div class="qa-var-hints" data-var-hints="${escapeAttr(kind)}">${chips.map(varChipHtml).join("")}</div>`;
+}
+
+function helpPanelHtml(isOpen) {
+    const inputSample = t("promptExample");
+    const aliasSample = t("varAliasExampleName");
+    const group = (title, rows) => `<tr class="qa-help__group"><td colspan="3">${escapeHtml(title)}</td></tr>` + rows.map(([vars, descKey, whereKey]) =>
+        `<tr><td class="qa-help__vars">${(Array.isArray(vars) ? vars : [vars]).map(varChipHtml).join("")}</td><td>${escapeHtml(t(descKey))}</td><td>${escapeHtml(t(whereKey))}</td></tr>`
+    ).join("");
+    return `<details class="qa-help"${isOpen ? " open" : ""}>
+  <summary>${escapeHtml(t("varsHelpSummary"))}</summary>
+  <div class="qa-help__body">
+    <table class="qa-help__table">
+      <thead><tr><th>${escapeHtml(t("varColSyntax"))}</th><th>${escapeHtml(t("varColMeaning"))}</th><th>${escapeHtml(t("varColWhere"))}</th></tr></thead>
+      <tbody>
+        ${group(t("varGroupInput"), [
+            [`{{input:${inputSample}}}`, "varDescInput", "varWhereAllVars"],
+        ])}
+        ${group(t("varGroupTimeCtx"), [
+            [["{{date:YYYY-MM-DD}}", "{{time}}", "{{datetime}}"], "varDescDateTime", "varWhereAllVars"],
+            [["{{docPath}}", "{{notebook}}"], "varDescDocMeta", "varWhereAllVars"],
+            [["{{clipboard}}", "{{selection}}", "{{random:6}}"], "varDescClipSelRandom", "varWhereAllVars"],
+        ])}
+        ${group(t("varGroupDocRef"), [
+            ["{{title}}", "varDescTitle", "varWhereTitleCtx"],
+            ["{{docid}}", "varDescDocid", "varWhereDocidScope"],
+            [`{{created:${aliasSample}}}`, "varDescCreated", "varWhereLaterSteps"],
+            [["{{planid}}", "{{reviewid}}"], "varDescPlanReview", "varWhereLaterSteps"],
+            ["{{firstCreatedId}}", "varDescFirstCreated", "varWhereLaterSteps"],
+            [["{{lastCreatedId}}", "{{lastCreatedTitle}}", "{{lastCreatedPath}}"], "varDescLastCreated", "varWhereLaterSteps"],
+        ])}
+        ${group(t("varGroupGo"), [
+            [['{{now | date "2006-01-02"}}'], "varDescNowDate", "varWhereGoOnly"],
+            [["{{.title}}", "{{.id}}"], "varDescDotVars", "varWhereGoOnly"],
+        ])}
+      </tbody>
+    </table>
+    <div class="qa-help__note">${escapeHtml(t("varHelpQuickAddNote"))}</div>
+    <div class="qa-help__note">${escapeHtml(t("varHelpFileTemplateNote"))}</div>
+  </div>
+</details>`;
+}
+
 QuickAddUI.field = function(label, inner, hint) {
     return `<div class="qa-field">
   <div class="qa-field__label">${escapeHtml(label)}</div>
@@ -783,7 +875,7 @@ QuickAddUI.typeBodyHtml = function(draft, notebooks, templateFiles) {
             extra += QuickAddUI.field(t("notebook"), `<select class="b3-select fn__block" data-field="capture.notebook">${QuickAddUI.notebookOptions(notebooks, cap.notebook)}</select>`, t("currentNotebookFallback"));
         }
         if (cap.target === "path") {
-            extra += QuickAddUI.field(t("documentPath"), inputHtml("capture.path", cap.path, t("exampleCapturePath")), t("fullDocumentPathHint"));
+            extra += QuickAddUI.field(t("documentPath"), inputHtml("capture.path", cap.path, t("exampleCapturePath")) + inlineVarHints("capture.path"), t("fullDocumentPathHint"));
         }
         if (cap.target === "docId") {
             extra += QuickAddUI.field(t("documentId"), inputHtml("capture.docId", cap.docId, t("targetBlockId")), "");
@@ -791,7 +883,7 @@ QuickAddUI.typeBodyHtml = function(draft, notebooks, templateFiles) {
         return QuickAddUI.field(t("target"), selectHtml("capture.target", cap.target, targetOptions))
             + extra
             + QuickAddUI.field(t("insertPosition"), selectHtml("capture.position", cap.position, positionOptions), t("cursorIgnoresPosition"))
-            + QuickAddUI.field(t("captureContent"), textareaHtml("capture.content", cap.content, t("captureExample"), 7), t("captureFormatHint"))
+            + QuickAddUI.field(t("captureContent"), textareaHtml("capture.content", cap.content, t("captureExample"), 7) + inlineVarHints("capture.content"), t("captureFormatHint"))
             + checkboxHtml("capture.openAfter", cap.openAfter, t("openAfterCapture"));
     }
     if (action.type === "template") {
@@ -829,7 +921,7 @@ QuickAddUI.typeBodyHtml = function(draft, notebooks, templateFiles) {
                 ? t("defaultParentPathHint")
                 : t("selectParentPathHint");
             locHtml += QuickAddUI.field(location === "runtime" ? t("defaultNotebook") : t("notebook"), `<select class="b3-select fn__block" data-field="template.notebook">${QuickAddUI.notebookOptions(notebooks, tpl.notebook)}</select>`, notebookHint);
-            locHtml += QuickAddUI.field(location === "runtime" ? t("defaultParentPath") : t("parentPath"), `<div class="fn__flex"><input class="b3-text-field fn__flex-1" data-field="template.folder" value="${escapeAttr(tpl.folder || "")}" placeholder="${escapeAttr(t("folderExample"))}"><span class="fn__space"></span><button class="b3-button b3-button--outline qa-pick-folder">${escapeHtml(t("choose"))}</button></div>`, folderHint);
+            locHtml += QuickAddUI.field(location === "runtime" ? t("defaultParentPath") : t("parentPath"), `<div class="fn__flex" style="align-items:center;gap:8px"><input class="b3-text-field fn__flex-1" data-field="template.folder" value="${escapeAttr(tpl.folder || "")}" placeholder="${escapeAttr(t("folderExample"))}"><button class="b3-button b3-button--outline qa-pick-folder">${escapeHtml(t("choose"))}</button></div>` + inlineVarHints("template.folder"), folderHint);
         }
         if (location === "notebook") {
             locHtml += checkboxHtml("template.chooseFolder", tpl.chooseFolder === true, t("chooseChildPathFirst"));
@@ -843,12 +935,13 @@ QuickAddUI.typeBodyHtml = function(draft, notebooks, templateFiles) {
             }
             const optionHtml = [{value: "", label: t("selectTemplateFile")}].concat(files.map((file) => ({value: file, label: file})))
                 .map((item) => `<option value="${escapeAttr(item.value)}"${String(item.value) === String(current) ? " selected" : ""}>${escapeHtml(item.label)}</option>`).join("");
-            sourceHtml = QuickAddUI.field(t("templateFile"), `<div class="fn__flex"><select class="b3-select fn__flex-1" data-field="template.file">${optionHtml}</select><span class="fn__space"></span><button class="b3-button b3-button--outline qa-refresh-templates">${escapeHtml(t("refresh"))}</button><span class="fn__space"></span><button class="b3-button b3-button--outline qa-open-templates">${escapeHtml(t("openFolder"))}</button></div>`, t("templateFileHint"));
+            sourceHtml = QuickAddUI.field(t("templateFile"), `<div class="fn__flex" style="align-items:center;gap:8px"><select class="b3-select fn__flex-1" data-field="template.file">${optionHtml}</select><button class="b3-button b3-button--outline qa-refresh-templates">${escapeHtml(t("refresh"))}</button><button class="b3-button b3-button--outline qa-open-templates">${escapeHtml(t("openFolder"))}</button></div>`, t("templateFileHint"));
         } else {
-            sourceHtml = QuickAddUI.field(t("templateContent"), textareaHtml("template.content", tpl.content, t("templateContentPlaceholder"), 8), t("templateContentHint"));
+            sourceHtml = QuickAddUI.field(t("templateContent"), textareaHtml("template.content", tpl.content, t("templateContentPlaceholder"), 8) + inlineVarHints("template.content"), t("templateContentHint"));
         }
         return locHtml
-            + QuickAddUI.field(t("title"), inputHtml("template.title", tpl.title, t("titleExample")), t("titleHint"))
+            + QuickAddUI.field(t("title"), inputHtml("template.title", tpl.title, t("titleExample")) + inlineVarHints("template.title"), t("titleHint"))
+            + QuickAddUI.field(t("asAlias"), inputHtml("template.as", tpl.as || "", t("asAliasExample")), t("asAliasHint"))
             + QuickAddUI.field(t("contentSource"), selectHtml("template.source", source, sourceOptions))
             + sourceHtml
             + QuickAddUI.field(t("tags"), inputHtml("template.tags", tpl.tags, t("tagsExample")), t("tagsHint"))
@@ -932,10 +1025,19 @@ QuickAddUI.openEditor = async function(action, options) {
     const isNew = !action;
     let draft = normalizeAction(clone(action || {name: t("newActionName"), type: "capture", capture: defaultActionCapture()}));
     let dialog = null;
+    let helpOpen = false;
+    let lastFieldInput = null;
 
     const renderBody = () => {
         const body = dialog.element.querySelector(".qa-editor-body");
-        body.innerHTML = QuickAddUI.typeBodyHtml(draft, notebooks, templateFiles);
+        body.innerHTML = QuickAddUI.typeBodyHtml(draft, notebooks, templateFiles) + helpPanelHtml(helpOpen);
+        const helpDetails = body.querySelector("details.qa-help");
+        if (helpDetails) {
+            helpDetails.open = helpOpen;
+            helpDetails.addEventListener("toggle", () => {
+                helpOpen = helpDetails.open;
+            });
+        }
         const rerenderOn = (selector) => {
             const element = body.querySelector(selector);
             if (element) {
@@ -1058,19 +1160,64 @@ QuickAddUI.openEditor = async function(action, options) {
     <input class="b3-text-field fn__flex-1" data-field="group" value="${escapeAttr(draft.group || "")}" placeholder="${escapeAttr(t("groupHint"))}">
   </div>
   <div class="qa-editor-body"></div>
-  <details class="qa-help">
-    <summary>${escapeHtml(t("variables"))}</summary>
-    <div class="qa-help__body">
-      <code>{{date}}</code> <code>{{date:${escapeHtml(t("dateFormatExample"))}}}</code> <code>{{time}}</code> <code>{{datetime}}</code><br>
-      <code>{{input:${escapeHtml(t("promptExample"))}}}</code>${escapeHtml(t("promptHint"))}<br>
-      <code>{{title}}</code> <code>{{docPath}}</code> <code>{{notebook}}</code> <code>{{clipboard}}</code> <code>{{selection}}</code> <code>{{random:6}}</code><br>
-      ${escapeHtml(t("quickAddSyntax"))}<code>{{VALUE}}</code> <code>{{VALUE:${escapeHtml(t("promptExample"))}}}</code> <code>{{DATE}}</code> <code>{{TIME}}</code> <code>{{CLIPBOARD}}</code> <code>{{TITLE}}</code>
-    </div>
-  </details>
 </div>`, `<button class="b3-button b3-button--cancel">${escapeHtml(t("cancel"))}</button>
-${isNew ? "" : `<div class="fn__space"></div><button class="b3-button b3-button--warning qa-delete">${escapeHtml(t("delete"))}</button>`}
-<div class="fn__space"></div>
-<button class="b3-button b3-button--text qa-save">${escapeHtml(t("save"))}</button>`, {width: "680px", height: opts.height || "76vh"});
+${isNew ? "" : `<button class="b3-button b3-button--warning qa-delete">${escapeHtml(t("delete"))}</button>`}
+<span class="fn__flex-1"></span>
+<button class="b3-button b3-button--text qa-save qa-btn-primary">${escapeHtml(t("save"))}</button>`, {width: "680px", height: opts.height || "76vh"});
+
+    dialog.element.addEventListener("focusin", (event) => {
+        const target = event.target;
+        if (!target || !target.getAttribute) {
+            return;
+        }
+        const field = target.getAttribute("data-field") || "";
+        if ((target.tagName === "INPUT" || target.tagName === "TEXTAREA")
+            && (field.indexOf("template.") === 0 || field.indexOf("capture.") === 0)) {
+            lastFieldInput = target;
+        }
+    });
+    dialog.element.addEventListener("mousedown", (event) => {
+        if (event.target && event.target.closest && event.target.closest(".qa-var-chip")) {
+            // 防止点击变量按钮时输入框失焦
+            event.preventDefault();
+        }
+    });
+    dialog.element.addEventListener("click", (event) => {
+        const chip = event.target && event.target.closest ? event.target.closest(".qa-var-chip") : null;
+        if (!chip) {
+            return;
+        }
+        event.preventDefault();
+        const text = chip.getAttribute("data-var") || chip.textContent || "";
+        const root = dialog.element;
+        const validTarget = lastFieldInput
+            && root.contains(lastFieldInput)
+            && (lastFieldInput.tagName === "INPUT" || lastFieldInput.tagName === "TEXTAREA");
+        if (validTarget) {
+            const value = String(lastFieldInput.value || "");
+            const start = typeof lastFieldInput.selectionStart === "number" ? lastFieldInput.selectionStart : value.length;
+            const end = typeof lastFieldInput.selectionEnd === "number" ? lastFieldInput.selectionEnd : start;
+            lastFieldInput.value = value.slice(0, start) + text + value.slice(end);
+            const cursor = start + text.length;
+            try {
+                lastFieldInput.focus();
+                lastFieldInput.setSelectionRange(cursor, cursor);
+            } catch (e) { /* ignore */ }
+            lastFieldInput.dispatchEvent(new Event("input", {bubbles: true}));
+            lastFieldInput.dispatchEvent(new Event("change", {bubbles: true}));
+            return;
+        }
+        const done = () => toast(t("varCopied"), "info", 1800);
+        try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(done, () => toast(t("varCopyFallback", {text}), "info", 4000));
+            } else {
+                toast(t("varCopyFallback", {text}), "info", 4000);
+            }
+        } catch (e) {
+            toast(t("varCopyFallback", {text}), "info", 4000);
+        }
+    });
 
     renderBody();
     dialog.element.querySelector(".qa-type-select").addEventListener("change", (event) => {
@@ -1198,13 +1345,11 @@ QuickAddUI.openManager = function() {
     <button class="b3-button b3-button--outline qa-new">${escapeHtml(t("newAction"))}</button>
   </div>
   <div class="qa-manager-list"></div>
-</div>`, `<button class="b3-button b3-button--cancel">${escapeHtml(t("close"))}</button>
-<div class="fn__space"></div>
-<button class="b3-button b3-button--outline qa-import">${escapeHtml(t("import"))}</button>
-<div class="fn__space"></div>
+</div>`, `<button class="b3-button b3-button--outline qa-import">${escapeHtml(t("import"))}</button>
 <button class="b3-button b3-button--outline qa-export">${escapeHtml(t("export"))}</button>
-<div class="fn__space"></div>
-<button class="b3-button b3-button--text qa-run">${escapeHtml(t("openPicker"))}</button>`, {width: "720px", height: "70vh"});
+<span class="fn__flex-1"></span>
+<button class="b3-button b3-button--cancel">${escapeHtml(t("close"))}</button>
+<button class="b3-button b3-button--text qa-run qa-btn-primary">${escapeHtml(t("openPicker"))}</button>`, {width: "720px", height: "70vh"});
     render();
     dialog.element.querySelector(".qa-new").addEventListener("click", () => QuickAddUI.openEditor(null, {onSaved: render}));
     dialog.element.querySelector(".qa-run").addEventListener("click", () => {
@@ -1234,7 +1379,7 @@ QuickAddUI.openTextDialog = function(title, value, hint, onSubmit) {
     dialog = QuickAddUI.dialogShell(title, `<div class="qa-dialog">
   <div class="qa-hint">${escapeHtml(hint || "")}</div>
   <textarea class="b3-text-field fn__block qa-code qa-json" rows="16" spellcheck="false">${escapeHtml(value || "")}</textarea>
-</div>`, onSubmit ? `<button class="b3-button b3-button--cancel">${escapeHtml(t("cancel"))}</button><div class="fn__space"></div><button class="b3-button b3-button--text qa-ok">${escapeHtml(t("import"))}</button>` : `<button class="b3-button b3-button--cancel">${escapeHtml(t("close"))}</button>`, {width: "660px", height: "70vh"});
+</div>`, onSubmit ? `<button class="b3-button b3-button--cancel">${escapeHtml(t("cancel"))}</button><span class="fn__flex-1"></span><button class="b3-button b3-button--text qa-ok qa-btn-primary">${escapeHtml(t("import"))}</button>` : `<button class="b3-button b3-button--cancel">${escapeHtml(t("close"))}</button>`, {width: "660px", height: "70vh"});
     dialog.element.querySelector(".b3-button--cancel").addEventListener("click", () => dialog.destroy());
     const ok = dialog.element.querySelector(".qa-ok");
     if (ok) {
@@ -1259,4 +1404,6 @@ QuickAddUI.openTextDialog = function(title, value, hint, onSubmit) {
 module.exports = {
     configureUI,
     QuickAddUI,
+    inlineVarHints,
+    helpPanelHtml,
 };

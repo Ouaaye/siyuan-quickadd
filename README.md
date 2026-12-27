@@ -4,7 +4,7 @@ English · [简体中文](README.zh-CN.md)
 
 Inspired by [Obsidian QuickAdd](https://github.com/chhoumann/quickadd), this SiYuan plugin lets you capture an idea, create a note, or run a sequence of actions with one click or shortcut.
 
-> QuickAdd `1.3.0` targets SiYuan on Windows, macOS, Linux, and HarmonyOS. Windows desktop is tested; macOS and Linux still need testing.
+> QuickAdd `1.3.1` targets SiYuan on Windows, macOS, Linux, and HarmonyOS. Windows desktop is tested; macOS and Linux still need testing.
 >
 > **HarmonyOS is only partially supported**: SiYuan on HarmonyOS uses a mobile architecture (not Electron) and does not support separate app windows. Core features (the toolbar ⚡ panel, Capture, Create document, Macro, action management, and variables) work on HarmonyOS, but the **global shortcut floating panel relies on an Electron `BrowserWindow` and cannot be supported on HarmonyOS by design**.
 
@@ -42,7 +42,7 @@ Open QuickAdd settings from the command palette by searching **Open QuickAdd set
 
 ## Variables
 
-Use variables in content, titles, and paths.
+Use variables in content, titles, and paths. In the action editor, compact variable chips appear directly under supported inputs (hover for a tooltip; click a chip to insert at the cursor, or copy it when no input was focused), and the **Variable reference table** at the bottom of the form can be expanded for the full grouped table.
 
 | Variable | Value |
 | --- | --- |
@@ -52,12 +52,19 @@ Use variables in content, titles, and paths.
 | `{{datetime}}` | Current date and time |
 | `{{input:prompt}}` / `{{VALUE:prompt}}` | Ask for a value before running. Identical prompts share one answer. |
 | `{{input}}` / `{{VALUE}}` | Ask for a value with the default prompt |
-| `{{title}}` / `{{TITLE}}` | Current document title, or the new title when creating a document |
+| `{{title}}` / `{{TITLE}}` | Current context document title (the new document's own title inside its body) |
 | `{{docId}}`, `{{docPath}}`, `{{notebook}}` | Current document information |
+| `{{created:alias}}` | Document ID recorded by an earlier step with Step alias (`as`) in the same run. **The alias name is fully user-defined** (e.g. `as: doc1` -> `{{created:doc1}}`, or `as: summary` -> `{{created:summary}}`). Recommended for cross-step links, independent of creation order |
+| `{{planid}}` / `{{reviewid}}` | Legacy fixed-name variables kept for backward compatibility: prefer steps whose `as` is `plan` / `review`, falling back to the 1st / 2nd created document without an `as` when neither alias is set. For custom aliases, use `{{created:yourAlias}}` instead |
+| `{{firstCreatedId}}` | ID of the first newly created document in this run (reused existing documents do not count) |
+| `{{lastCreatedId}}`, `{{lastCreatedTitle}}`, `{{lastCreatedPath}}` | ID, title, and full logical path of the most recently created document |
 | `{{clipboard}}` / `{{CLIPBOARD}}` | System clipboard |
 | `{{selection}}` | Selected text |
 | `{{random:6}}` | Six-character random string |
 | `{{cursor}}` | Cursor marker removed when the template is rendered |
+
+- **Where syntax applies**: QuickAdd variables (`{{date:YYYY-MM-DD}}`, `{{input:...}}`, `{{created:alias}}`) work in titles, paths, template bodies, and capture content. SiYuan template syntax `{{now | date "2006-01-02"}}`, `{{.title}}`, and `{{.id}}` works **only in template titles and template bodies** — it is **not supported** in capture content or capture paths.
+- When referencing `{{planid}}` / `{{reviewid}}` / `{{created:alias}}` for a document, write them in **later steps** of the macro. To link the document to itself inside its own template body, use `{{docid}}`.
 
 ## Capture targets
 
@@ -74,7 +81,19 @@ Write inline Markdown or choose a file from `data/templates`. QuickAdd expands i
 
 Choose a fixed notebook and parent path, create beside or under the current document, use the current notebook root, or choose a location every time. In the location picker, paths are shown as a tree: click `▸` to expand or collapse subpaths, click a name to select it and reveal its next level, use **Up one level** to go back, or type to search. Confirm with `Enter` or the confirm button to continue to title input; press `Esc` to cancel without creating anything. Missing parent documents are created on save.
 
-Inside a macro, later capture actions can target the document created or opened by an earlier step. If the earlier step opens the document, subsequent steps can also refer to it as the current document.
+Same-title documents default to **Open the existing document** (reuse), and you can choose **Create another document** (duplicate).
+
+### Title, body, and step aliases
+
+- **Title field**: supports QuickAdd variables (`{{date:YYYY-MM-DD}}`, `{{input:Topic}}`) and SiYuan template date syntax such as `{{now | date "2006-01-02"}}` (variables are expanded before date syntax, so quotes and `|` inside date layouts are not converted to full-width characters). **Leaving the title empty creates SiYuan's default untitled document** (the title no longer defaults to `datetime` and never fails on empty input). Inside the title field, `{{title}}` / `{{.title}}` mean the **runtime context title** (e.g. current document name), so `{{title}} Weekly Notes` works as expected.
+- **`{{title}}` and `{{docid}}` (and `{{.title}}` / `{{.id}}`) inside the body**: documents are created in two steps — an empty document is created first to obtain its real ID and title, then the rendered body is appended. Inside a new document's body they refer to **that document itself**, not a previous document. If appending the body fails, the newly created empty document is removed automatically so no orphan shell is left behind.
+- **Step alias `as` (custom name, recommended)**: in any template action's **Step alias (as)** field, pick any name that fits your workflow (for example `doc1`, `day`, `summary`), and reference it in later steps with `{{created:doc1}}`. `{{planid}}` / `{{reviewid}}` are kept only for legacy compatibility (mapping to `plan` / `review` aliases, or falling back to the 1st / 2nd created document without `as`); for any other alias, use `{{created:yourAlias}}`.
+- **Created vs. reused documents & scope**: each top-level run (and each selected action in a multi-select run) resets the run scope (`createdMap`, `planId`, `reviewId`, `firstCreatedId`) so a second run never links back to the first run's documents. Nested macros within a run share the same scope. Only documents that were **actually created** populate `firstCreatedId`, `lastCreated*` and positional `planId`/`reviewId` slots, and only they create positional `createdMap` entries — reused existing documents do not steal those slots. However:
+  - If the step has an explicit `as`, a reused document's ID **is** written to `createdMap[as]` (and to `{{planid}}`/`{{reviewid}}` for `plan`/`review`).
+  - The macro's **current-document context** (`ctx.docId`, `{{docid}}`, `{{title}}`, and capture `target: "current"`) always updates to the most recently processed document, **decoupled from opening a tab**: `openAfter` (and the global panel's silent mode) only controls whether `openTab` is called. Even with `openAfter: false`, subsequent `target: "current"` captures write into that processed/reused document.
+- **Untitled document paths**: on notebooks without `structuredPaths` (created via `createDocWithMd`), QuickAdd verifies the real title and `hpath` with immediate APIs (not SQL) so `{{docPath}}` / `{{lastCreatedPath}}` end with the document name rather than the parent folder path.
+
+Inside a macro, later capture actions can target the document created or opened by an earlier step. Later steps can also refer to the most recently processed (created or reused) document as the current document.
 
 ## Choose actions
 
@@ -100,6 +119,30 @@ npm run deploy -- -Target "C:\path\to\workspace\data\plugins\siyuan-quickadd"
 - **HarmonyOS is only partially supported**: SiYuan on HarmonyOS runs on a mobile architecture (non-Electron) without multi-window support or `window.require` / Electron modules. Basic actions work, but the **global shortcut floating panel is not supported on HarmonyOS by design**. Mobile phones/tablets have not been tested.
 
 ## Version history
+
+### v1.3.1
+
+This release focuses on bug fixes and UI refinements with no breaking schema changes; existing configurations can be upgraded directly.
+
+- **Document creation & cross-step reference fixes**
+  - Fixed `{{planid}}` / `{{reviewid}}` retaining stale IDs across runs so running the same macro twice linked back to round-one documents. The run scope is now reset on each top-level run (and at the start of each selected action in multi-select runs); nested macros within one run share it.
+  - Template actions gain an optional **Step alias (`as`) with a fully user-defined name**, referenced later as `{{created:yourAlias}}` — unaffected by helper documents inserted in between. `{{planid}}` / `{{reviewid}}` are kept as fixed-name legacy compatibility variables (matching `as: "plan"` / `"review"`, or falling back to the 1st / 2nd newly created document when those aliases aren't used), so existing macro setups keep working unchanged. Steps with an explicit `as` no longer fill the positional fallback slots.
+  - Exposed `{{firstCreatedId}}`, `{{lastCreatedId}}`, `{{lastCreatedTitle}}`, and `{{lastCreatedPath}}` variables.
+  - **Two-step document creation**: documents are created empty first to obtain their real ID and title, then the rendered body is appended. `{{docid}}` / `{{.id}}` / `{{title}}` inside the body now correctly refer to **this new document itself** (fixing `{{docid}}` pointing to an earlier document and empty `{{title}}` for untitled documents). If appending fails, the empty document is rolled back and deleted automatically.
+  - **Fixed `onExists: "duplicate"` ("Create another document") being ignored on `structuredPaths` notebooks**: previously it reused the existing same-title document and appended duplicate content. It now creates a new leaf node every time while still keeping parent folder documents unique.
+  - **More consistent context behavior**: reusing an existing same-title document (`onExists`) now also updates the macro's current-document context, and `openAfter: false` (not opening a tab) is decoupled from context updates — subsequent `target: "current"` captures write to the most recently processed document. Reused documents no longer pollute `firstCreatedId` / `lastCreatedId` (unless an explicit `as` is set).
+  - Fixed untitled documents on notebooks without `structuredPaths` falling back to the parent folder path for `{{docPath}}`; the path now ends with the document name. An empty title consistently creates SiYuan's built-in untitled document.
+
+- **Title & variable enhancements**
+  - Template titles support SiYuan date syntax such as `{{now | date "2006-01-02"}}` without quotes or `|` turning into full-width characters. Note: `{{title}}` in the title field means the runtime context title, while `{{title}}` inside the body means this new document's title.
+
+- **Location picker missing folders fix**
+  - Fixed SiYuan 3.8.x's SQL API defaulting to 64 rows when no `LIMIT` is given, which truncated folder lists in notebooks with many documents and hid folders further down (e.g. ranked 90+). Folder listings now query all matching paths across pickers and the global floating panel.
+
+- **Action editor & dialog UI refinements**
+  - Common fields (title, template body, capture content, paths) now show compact variable chips right below the input: hover for a short tooltip, click to insert at the cursor (or copy to clipboard when no input is focused).
+  - A collapsible **Variable reference table** at the bottom of the form (collapsed by default, remembering its state while switching action types) documents variables by group and clarifies scope — e.g. SiYuan `{{now | date ...}}` syntax is not supported in capture fields.
+  - Removed duplicated hint text, unified button hierarchy and sizes across dialogs (one solid primary button per dialog), and rebuilt dialog padding, footer separation, and form/list spacing on a consistent scale that works well in both light and dark themes.
 
 ### v1.3.0
 

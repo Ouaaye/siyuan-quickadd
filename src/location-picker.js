@@ -247,8 +247,8 @@ function createLocationPicker(root, options) {
         if (Object.prototype.hasOwnProperty.call(expanded, path)) {
             return !!expanded[path];
         }
-        // 默认展开一层子目录（如 my/ 下的 demo1 可见），更深层与 basePath 祖先链按需展开
-        return path === "/" || depthOf(path) <= depthOf(basePath) + 1 || basePath.indexOf(path + "/") === 0;
+        // 默认只列出顶层路径，子层级一律收起，由用户手动展开
+        return path === "/";
     }
 
     function revealPath(target) {
@@ -263,7 +263,6 @@ function createLocationPicker(root, options) {
 
     function resetExpandedForBase() {
         expanded = {"/": true};
-        revealPath(basePath);
     }
 
     function isSearching() {
@@ -319,7 +318,22 @@ function createLocationPicker(root, options) {
         return rows;
     }
 
-    function render() {
+    function scrollActiveToView() {
+        var active = list.querySelector(".is-active");
+        if (!active || typeof active.getBoundingClientRect !== "function") {
+            return;
+        }
+        var listRect = list.getBoundingClientRect();
+        var itemRect = active.getBoundingClientRect();
+        var pad = 4;
+        if (itemRect.top < listRect.top + pad) {
+            list.scrollTop += itemRect.top - (listRect.top + pad);
+        } else if (itemRect.bottom > listRect.bottom - pad) {
+            list.scrollTop += itemRect.bottom - (listRect.bottom - pad);
+        }
+    }
+
+    function render(revealActive) {
         if (destroyed) {
             return;
         }
@@ -364,10 +378,9 @@ function createLocationPicker(root, options) {
             rows.forEach(function (rowInfo, index) {
                 var path = rowInfo.path;
                 var isSelected = path === selectedFolder || path === curFolder;
+                var isActive = index === activeIndex && navigated || !navigated && isSelected;
                 var classes = "qa-lp-item";
-                if (index === activeIndex && navigated) {
-                    classes += " is-active";
-                } else if (isSelected) {
+                if (isActive) {
                     classes += " is-active";
                 }
                 if (isSelected) {
@@ -426,9 +439,8 @@ function createLocationPicker(root, options) {
                 });
                 list.appendChild(item);
             });
-            var active = list.querySelector(".is-active");
-            if (active && typeof active.scrollIntoView === "function") {
-                active.scrollIntoView({block: "nearest"});
+            if (revealActive) {
+                scrollActiveToView();
             }
         }
         if (typeof opts.onChange === "function") {
@@ -443,21 +455,25 @@ function createLocationPicker(root, options) {
         selectedFolder = joinPath(path);
         input.value = selectedFolder;
         navigated = false;
-        activeIndex = 0;
         if (expandChildren) {
             expanded[selectedFolder] = true;
             revealPath(selectedFolder);
         }
+        var rows = computeRows();
+        var found = rows.findIndex(function (item) { return item.path === selectedFolder; });
+        activeIndex = found >= 0 ? found : 0;
         render();
     }
 
     function confirmSelection(folder) {
-        if (loading || disabled) {
+        if (loading || disabled || destroyed) {
             return;
         }
-        var target = folder || currentFolder();
+        var target = folder ? joinPath(folder) : currentFolder();
+        selectedFolder = target;
+        input.value = target;
         if (typeof opts.onEnter === "function") {
-            opts.onEnter({notebook: notebook, folder: joinPath(target)});
+            opts.onEnter({notebook: notebook, folder: target});
         }
     }
 
@@ -565,30 +581,39 @@ function createLocationPicker(root, options) {
         navigated = false;
         render();
     });
-    input.addEventListener("keydown", function (event) {
-        if (event.isComposing || event.keyCode === 229) {
+    root.addEventListener("keydown", function (event) {
+        if (destroyed || event.isComposing || event.keyCode === 229) {
+            return;
+        }
+        if (select && event.target === select && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
             return;
         }
         if (event.key === "ArrowDown") {
             event.preventDefault();
+            if (event.stopPropagation) {
+                event.stopPropagation();
+            }
             if (visibleRows.length) {
                 navigated = true;
                 activeIndex = Math.min(activeIndex + 1, visibleRows.length - 1);
-                render();
+                render(true);
             }
         } else if (event.key === "ArrowUp") {
             event.preventDefault();
+            if (event.stopPropagation) {
+                event.stopPropagation();
+            }
             if (visibleRows.length) {
                 navigated = true;
                 activeIndex = Math.max(activeIndex - 1, 0);
-                render();
+                render(true);
             }
         } else if (event.key === "Enter") {
             event.preventDefault();
             if (event.stopPropagation) {
                 event.stopPropagation();
             }
-            if (loading) {
+            if (event.repeat || loading || disabled) {
                 return;
             }
             if (navigated && visibleRows[activeIndex]) {
