@@ -1,4 +1,11 @@
 {
+  "windowDiagnostics": "新窗口性能诊断",
+  "windowDiagnosticsHint": "仅记录 QuickAdd 打开的新窗口。本机保留最近 30 条，不含笔记标题、正文或 ID。关闭后停止采样。",
+  "windowLog": "新窗口诊断记录",
+  "windowLogHint": "最新在前。各项为动作开始后的累计毫秒数，可能包含手动输入时间。openMs 为请求开窗，readyMs 为检测到思源就绪、加载遮罩消失且编辑区可编辑。pageAgeMin 为主页面已运行分钟数。",
+  "emptyWindowLog": "暂无诊断记录",
+  "copyWindowLog": "复制记录",
+  "clearWindowLog": "清空记录",
   "openPanel": "打开 QuickAdd 面板",
   "openGlobalPanel": "打开 QuickAdd 全局面板",
   "globalPanelNotReady": "QuickAdd 尚未准备好",

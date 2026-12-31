@@ -61,6 +61,7 @@ function defaultSettings() {
         showSlash: true,
         notifyOnRun: true,
         openInNewWindow: false,
+        windowDiagnostics: false,
         actions: [
             {
                 id: "act-capture-demo",
@@ -159,6 +160,7 @@ function normalizeSettings(raw) {
     data.showSlash = data.showSlash !== false;
     data.notifyOnRun = data.notifyOnRun !== false;
     data.openInNewWindow = data.openInNewWindow === true;
+    data.windowDiagnostics = data.windowDiagnostics === true;
     return data;
 }
 

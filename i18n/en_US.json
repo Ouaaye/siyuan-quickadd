@@ -1,4 +1,11 @@
 {
+  "windowDiagnostics": "New window diagnostics",
+  "windowDiagnosticsHint": "Track windows opened by QuickAdd. Keeps the last 30 records locally without note titles, text or IDs. Disable to stop sampling.",
+  "windowLog": "Window timings",
+  "windowLogHint": "Newest first. Elapsed milliseconds since action start may include user input. openMs marks the window request. readyMs indicates SiYuan is ready, the loading overlay is gone and the editor is editable. pageAgeMin is the main page age in minutes.",
+  "emptyWindowLog": "No records yet",
+  "copyWindowLog": "Copy records",
+  "clearWindowLog": "Clear records",
   "openPanel": "Open QuickAdd panel",
   "openGlobalPanel": "Open QuickAdd global panel",
   "globalPanelNotReady": "QuickAdd is not ready",

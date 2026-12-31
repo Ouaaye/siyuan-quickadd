@@ -1,5 +1,6 @@
 
 const {t} = require("./i18n");
+const {beginTiming, observeWindow} = require("./window-diagnostics");
 const {hostRequire} = require("./host");
 const {openTab} = hostRequire();
 const {
@@ -66,10 +67,11 @@ function openDocument(id, ctx) {
 }
 
 /* 与全局一致的新窗口打开：非桌面端或缺少 openWindow 时退回 openTab；带新窗口卡死自动恢复守护 */
-function openDocumentWindow(id) {
+function openDocumentWindow(id, timing) {
     if (!id) {
         return false;
     }
+    timing?.mark("actionDoneMs");
     let beforeIds = null;
     try {
         const desktopRequire = typeof window !== "undefined" && window.require;
@@ -80,6 +82,7 @@ function openDocumentWindow(id) {
     } catch (e) {
         beforeIds = null;
     }
+    timing?.mark("openMs");
     let usedWindow = false;
     try {
         const hostOpenWindow = hostRequire().openWindow;
@@ -92,17 +95,20 @@ function openDocumentWindow(id) {
     }
     if (!usedWindow) {
         console.warn("[quickadd] openWindow unavailable, fallback to openTab");
+        timing?.status("tab-fallback");
         openDocument(id);
         return false;
     }
     if (beforeIds) {
-        watchDetachedWindow(beforeIds, id);
+        watchDetachedWindow(beforeIds, id, timing);
+    } else {
+        timing?.status("unobservable");
     }
     return true;
 }
 
 /* 守护由 QuickAdd 打开的新窗口：12 秒内编辑器未就绪时，清坏缓存并无缓存重载一次（只处理、可恢复） */
-function watchDetachedWindow(beforeIds, docId) {
+function watchDetachedWindow(beforeIds, docId, timing) {
     const desktopRequire = typeof window !== "undefined" && window.require;
     let remote = null;
     try {
@@ -126,7 +132,10 @@ function watchDetachedWindow(beforeIds, docId) {
         if (!win && attempts < 16) return; // 最多等 8 秒窗口出现
         clearInterval(pollFind);
         if (win) {
-            runWindowHealthCheck(win, false, docId);
+            if (timing) observeWindow(win, docId, timing, WINDOW_PROBE_SCRIPT);
+            runWindowHealthCheck(win, false, docId, timing);
+        } else {
+            timing?.status("window-not-found");
         }
     }, 500);
 }
@@ -135,13 +144,15 @@ function watchDetachedWindow(beforeIds, docId) {
 const WINDOW_PROBE_SCRIPT = "(() => {" +
     " const el = document.querySelector('.protyle:not(.fn__none) .protyle-wysiwyg') || document.querySelector('.protyle-wysiwyg');" +
     " return {" +
+    " pageLoaded: document.readyState === 'complete'," +
+    " visibleEditor: !!(el && el.isContentEditable && el.getClientRects().length)," +
     " hasLoading: !!document.getElementById('loading')," +
     " ready: !!(window.siyuan && window.siyuan.isReady)," +
     " editor: !!document.querySelector('.protyle-wysiwyg')," +
     " docId: (el && el.getAttribute('data-node-id')) || ''" +
     " }; })()";
 
-function runWindowHealthCheck(win, isRetry, docId) {
+function runWindowHealthCheck(win, isRetry, docId, timing) {
     setTimeout(async () => {
         try {
             if (!win || win.isDestroyed()) return;
@@ -178,6 +189,7 @@ function runWindowHealthCheck(win, isRetry, docId) {
                     }
                 } catch (e) { /* ignore */ }
                 if (win.isDestroyed() || !wc || wc.isDestroyed()) return;
+                timing?.mark("reloadMs");
                 try { wc.reloadIgnoringCache(); } catch (e) { /* ignore */ }
                 toast(t("detachedWindowRecovering"), "info", 6000);
                 runWindowHealthCheck(win, true, docId);
@@ -859,7 +871,8 @@ function actionWantsToOpen(action) {
     return false;
 }
 
-async function openDocumentWindowWhenReady(id) {
+async function openDocumentWindowWhenReady(id, timing) {
+    timing?.mark("actionDoneMs");
     if (!id) {
         return false;
     }
@@ -885,21 +898,22 @@ async function openDocumentWindowWhenReady(id) {
         } catch (e) { /* retry */ }
         await delay(120 * (attempt + 1));
     }
-    return openDocumentWindow(id);
+    return openDocumentWindow(id, timing);
 }
 
-async function openActionResultWindow(action, result, ctx) {
+async function openActionResultWindow(action, result, ctx, timing) {
     if (!actionWantsToOpen(action)) {
         return;
     }
     const docId = ctx.firstCreatedId || (result && result.docId) || "";
     if (docId) {
-        await openDocumentWindowWhenReady(docId);
+        await openDocumentWindowWhenReady(docId, timing);
     }
 }
 
 async function runActionWithOpenPreference(action, presetVars, options) {
     const app = getApp();
+    const timing = beginTiming(app?.settings, "focused");
     const useWindow = !!(app && app.settings && app.settings.openInNewWindow === true);
     const ctx = await buildContext(action);
     if (presetVars && typeof presetVars === "object") {
@@ -912,7 +926,7 @@ async function runActionWithOpenPreference(action, presetVars, options) {
     }
     ctx.suppressOpen = true;
     const result = await runActionWithContext(action, ctx, [], runOptions);
-    await openActionResultWindow(action, result, ctx);
+    await openActionResultWindow(action, result, ctx, timing);
     return {result, ctx, useWindow: true};
 }
 
@@ -957,6 +971,7 @@ async function runAction(action, report) {
             if (useWindow) {
                 ctx.suppressOpen = true;
             }
+            const timing = beginTiming(app.settings, "multi");
             const outcome = await executeMultiSelection(selected, ctx, {
                 stopOnError: multi.stopOnError !== false,
             });
@@ -966,7 +981,7 @@ async function runAction(action, report) {
                     .filter((item) => actionWantsToOpen(item.action))
                     .find((item) => item.result && item.result.docId);
                 if (openerResult) {
-                    await openDocumentWindowWhenReady(openerResult.result.docId);
+                    await openDocumentWindowWhenReady(openerResult.result.docId, timing);
                 }
             }
             app.markRecent(action.id);

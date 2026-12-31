@@ -4,9 +4,11 @@ English · [简体中文](README.zh-CN.md)
 
 Inspired by [Obsidian QuickAdd](https://github.com/chhoumann/quickadd), this SiYuan plugin lets you capture ideas, create templated notes, or run multi-step workflows with one click or shortcut.
 
-> Current version: `1.4.0`. Targets SiYuan on Windows, macOS, Linux, and HarmonyOS (tested on Windows desktop; macOS and Linux still need testing).
+> Current version: `1.4.1`. Targets SiYuan on Windows, macOS, Linux, and HarmonyOS (tested on Windows desktop; macOS and Linux still need testing).
 >
 > **HarmonyOS note**: Because SiYuan on HarmonyOS uses a mobile architecture without multi-window support, the **global shortcut floating panel** is not available there. All core features (toolbar panel, Capture, Create document, Macro, variables, and action management) work as expected.
+
+> 📢 **Help us investigate slow windows** — v1.4.1 adds optional window diagnostics. Fast samples are welcome too. [How to participate](#window-diagnostics)
 
 ---
 
@@ -26,7 +28,7 @@ Add (or update) this entry in `data/storage/petal/petals.json` and restart SiYua
 {
   "name": "siyuan-quickadd",
   "displayName": "QuickAdd",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "enabled": true,
   "incompatible": false,
   "disabledInPublish": false,
@@ -148,6 +150,44 @@ Open settings by right-clicking the ⚡ toolbar icon, searching **Open QuickAdd 
 - **Open new notes in a new window from focused SiYuan too** (off by default): opens newly created notes in a separate window instead of a tab even when triggered from the main window (macros and multi-select runs open at most one window). If a new window hangs while loading due to a stale cache, QuickAdd automatically clears the session cache and reloads it once after 12 seconds.
 
 > Note: Inside detached document windows ("open in new window"), QuickAdd runs in minimal mode without registering duplicate slash menus, commands, or shortcuts.
+
+<a id="window-diagnostics"></a>
+
+## 🔍 New window diagnostics (experimental)
+
+Sometimes a new window appears immediately, but the editor stays blank or keeps spinning before I can type. I’ve occasionally seen this with SiYuan’s own window command too. The delay comes and goes, so reports from different setups would help narrow down the cause.
+
+### How to participate
+
+1. On desktop, enable **QuickAdd settings → New window diagnostics** (off by default). Use QuickAdd to create notes in separate windows as usual. A fast run makes a useful baseline.
+2. If loading stalls, note the time. Try **Open in new window** on an existing note in SiYuan. Only QuickAdd windows are timed, so please describe how the native command compares.
+3. Once the editor is ready or sampling ends, go to **Window timings → Copy records** in settings. Reply to [issue #4](https://github.com/Ouaaye/siyuan-quickadd/issues/4) with one fast and one slow sample if possible. **Fast samples alone are welcome too!**
+
+~~~text
+OS:
+SiYuan version:
+QuickAdd version:
+RAM (optional):
+SiYuan uptime:
+Frequent sleep and resume:
+How you opened the window:
+Experience:
+Approximate delay:
+Is SiYuan’s own Open in new window slow too?:
+Does restarting SiYuan help?:
+Additional details:
+Selected records:
+~~~
+
+### What gets recorded and how to share it
+
+- Records include UTC time, trigger, main page age in minutes and timings for action completion, window request and detection, page load, SiYuan startup, overlay removal, editor readiness and any automatic reload attempt.
+- Timings are cumulative milliseconds from action start and can include time spent filling in forms. Use **readyMs - openMs** to estimate the delay until SiYuan is ready, the overlay is gone and the editor is editable. Sampling introduces some uncertainty.
+- Sampling stops at readiness or 30 seconds after window detection. Rows with timeout or reloadMs are useful too.
+- QuickAdd keeps the latest 30 records locally, newest first. You can disable diagnostics or clear records anytime. Nothing is uploaded automatically. Note titles, contents and document IDs are excluded.
+- **Copy includes all records.** The issue is public. Review timestamps and paste only the lines you want to share.
+
+Thank you for helping us investigate! ❤️
 
 ---
 
@@ -280,6 +320,14 @@ npm run deploy -- -Target "C:\path\to\workspace\data\plugins\siyuan-quickadd"
 ---
 
 ## Changelog
+
+### v1.4.1
+
+This test release adds optional diagnostics for slow or blank windows.
+
+- Enable new window diagnostics in settings (off by default).
+- View, copy or clear the latest 30 local records.
+- [How to participate](#window-diagnostics) · [Share feedback](https://github.com/Ouaaye/siyuan-quickadd/issues/4)
 
 ### v1.4.0
 - Added **Run plugin command** action type to invoke other plugins' APIs or standard SiYuan commands.

@@ -9,6 +9,7 @@ configureHost(siyuan);
 const {Plugin, Setting} = siyuan;
 const DATA_FILE = "settings.json";
 const {configureI18n, t} = require("./i18n");
+const diagnostics = require("./window-diagnostics");
 
 const {
     escapeHtml,
@@ -146,6 +147,7 @@ class QuickAddPlugin extends Plugin {
     }
 
     onunload() {
+        diagnostics.stopDiagnostics();
         this.teardownGlobalPanel();
         this.detachShortcutRestore();
         if (this._shortcutTimer && globalThis.window?.clearInterval) {
@@ -305,6 +307,7 @@ class QuickAddPlugin extends Plugin {
     }
 
     async runGlobalAction(actionId, panelId, vars, location) {
+        const timing = diagnostics.beginTiming(this.settings, "global");
         let result;
         try {
             const choice = await this.resolveGlobalLocation(location);
@@ -313,7 +316,7 @@ class QuickAddPlugin extends Plugin {
             result = {ok: false, msg: (e && e.message) || String(e)};
         }
         if (result.ok && result.docId) {
-            openDocumentWindow(result.docId);
+            openDocumentWindow(result.docId, timing);
         }
         this.replyGlobalResult(panelId, result);
     }
@@ -709,6 +712,7 @@ class QuickAddPlugin extends Plugin {
             input.checked = defaultTrue ? this.settings[key] !== false : this.settings[key] === true;
             input.addEventListener("change", () => {
                 this.settings[key] = input.checked;
+                if (key === "windowDiagnostics" && !input.checked) diagnostics.stopDiagnostics();
             });
             return input;
         };
@@ -734,6 +738,18 @@ class QuickAddPlugin extends Plugin {
             title: t("openInNewWindow"),
             description: t("openInNewWindowHint"),
             createActionElement: makeSwitch("openInNewWindow", false),
+            direction: "column",
+        });
+        this.setting.addItem({
+            title: t("windowDiagnostics"),
+            description: t("windowDiagnosticsHint"),
+            createActionElement: makeSwitch("windowDiagnostics", false),
+            direction: "column",
+        });
+        this.setting.addItem({
+            title: t("windowLog"),
+            description: t("windowLogHint"),
+            createActionElement: () => diagnostics.createLogView(t),
             direction: "column",
         });
         this.setting.addItem({

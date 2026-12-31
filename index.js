@@ -27,6 +27,13 @@ var require_host = __commonJS({
 var require_zh_CN = __commonJS({
   "i18n/zh_CN.json"(exports2, module2) {
     module2.exports = {
+      windowDiagnostics: "\u65B0\u7A97\u53E3\u6027\u80FD\u8BCA\u65AD",
+      windowDiagnosticsHint: "\u4EC5\u8BB0\u5F55 QuickAdd \u6253\u5F00\u7684\u65B0\u7A97\u53E3\u3002\u672C\u673A\u4FDD\u7559\u6700\u8FD1 30 \u6761\uFF0C\u4E0D\u542B\u7B14\u8BB0\u6807\u9898\u3001\u6B63\u6587\u6216 ID\u3002\u5173\u95ED\u540E\u505C\u6B62\u91C7\u6837\u3002",
+      windowLog: "\u65B0\u7A97\u53E3\u8BCA\u65AD\u8BB0\u5F55",
+      windowLogHint: "\u6700\u65B0\u5728\u524D\u3002\u5404\u9879\u4E3A\u52A8\u4F5C\u5F00\u59CB\u540E\u7684\u7D2F\u8BA1\u6BEB\u79D2\u6570\uFF0C\u53EF\u80FD\u5305\u542B\u624B\u52A8\u8F93\u5165\u65F6\u95F4\u3002openMs \u4E3A\u8BF7\u6C42\u5F00\u7A97\uFF0CreadyMs \u4E3A\u68C0\u6D4B\u5230\u601D\u6E90\u5C31\u7EEA\u3001\u52A0\u8F7D\u906E\u7F69\u6D88\u5931\u4E14\u7F16\u8F91\u533A\u53EF\u7F16\u8F91\u3002pageAgeMin \u4E3A\u4E3B\u9875\u9762\u5DF2\u8FD0\u884C\u5206\u949F\u6570\u3002",
+      emptyWindowLog: "\u6682\u65E0\u8BCA\u65AD\u8BB0\u5F55",
+      copyWindowLog: "\u590D\u5236\u8BB0\u5F55",
+      clearWindowLog: "\u6E05\u7A7A\u8BB0\u5F55",
       openPanel: "\u6253\u5F00 QuickAdd \u9762\u677F",
       openGlobalPanel: "\u6253\u5F00 QuickAdd \u5168\u5C40\u9762\u677F",
       globalPanelNotReady: "QuickAdd \u5C1A\u672A\u51C6\u5907\u597D",
@@ -359,6 +366,13 @@ var require_zh_CN = __commonJS({
 var require_en_US = __commonJS({
   "i18n/en_US.json"(exports2, module2) {
     module2.exports = {
+      windowDiagnostics: "New window diagnostics",
+      windowDiagnosticsHint: "Track windows opened by QuickAdd. Keeps the last 30 records locally without note titles, text or IDs. Disable to stop sampling.",
+      windowLog: "Window timings",
+      windowLogHint: "Newest first. Elapsed milliseconds since action start may include user input. openMs marks the window request. readyMs indicates SiYuan is ready, the loading overlay is gone and the editor is editable. pageAgeMin is the main page age in minutes.",
+      emptyWindowLog: "No records yet",
+      copyWindowLog: "Copy records",
+      clearWindowLog: "Clear records",
       openPanel: "Open QuickAdd panel",
       openGlobalPanel: "Open QuickAdd global panel",
       globalPanelNotReady: "QuickAdd is not ready",
@@ -703,6 +717,140 @@ var require_i18n = __commonJS({
       return message.replace(/\{([a-zA-Z][a-zA-Z0-9]*)\}/g, (placeholder, name) => Object.hasOwn(values, name) ? String(values[name]) : placeholder);
     }
     module2.exports = { configureI18n: configureI18n2, t: t2 };
+  }
+});
+
+// src/window-diagnostics.js
+var require_window_diagnostics = __commonJS({
+  "src/window-diagnostics.js"(exports2, module2) {
+    var STORAGE_KEY = ["siyuan-quickadd", "window-diagnostics", "v1"].join(":");
+    var active = /* @__PURE__ */ new Set();
+    var records = [];
+    var loaded = false;
+    var generation = 0;
+    function history() {
+      if (!loaded) {
+        loaded = true;
+        try {
+          const saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY));
+          if (Array.isArray(saved)) records = saved.slice(0, 30);
+        } catch {
+        }
+      }
+      return records;
+    }
+    function save() {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      } catch {
+      }
+    }
+    function beginTiming(settings, source) {
+      if (!settings?.windowDiagnostics) return null;
+      const start = performance.now();
+      const session = generation;
+      const row = { time: (/* @__PURE__ */ new Date()).toISOString(), source, pageAgeMin: Math.floor(start / 6e4) };
+      return {
+        get stopped() {
+          return session !== generation;
+        },
+        mark(key) {
+          if (this.stopped) return;
+          row[key] ?? (row[key] = Math.round(performance.now() - start));
+          if (key === "openMs") {
+            records = [row, ...history()].slice(0, 30);
+            save();
+          } else if (key === "reloadMs") save();
+        },
+        status(value) {
+          if (this.stopped) return;
+          row.status = value;
+          save();
+        }
+      };
+    }
+    function observeWindow(win, docId, timing, script) {
+      if (timing.stopped) return;
+      timing.mark("detectedMs");
+      let pending = false;
+      function stop(status) {
+        clearInterval(timer);
+        active.delete(stop);
+        timing.status(status);
+      }
+      async function sample() {
+        try {
+          if (win.isDestroyed()) return stop("closed");
+          if (pending) return;
+          pending = true;
+          const state = await win.webContents.executeJavaScript(script);
+          if (!active.has(stop)) return;
+          if (state.docId && state.docId !== docId) return stop("different-document");
+          if (state.pageLoaded) timing.mark("pageLoadedMs");
+          if (state.ready) timing.mark("siyuanReadyMs");
+          if (state.ready && !state.hasLoading) timing.mark("loadingGoneMs");
+          if (state.visibleEditor) timing.mark("editorMs");
+          if (state.ready && !state.hasLoading && state.visibleEditor) {
+            timing.mark("readyMs");
+            stop("ready");
+          }
+        } catch {
+        }
+        pending = false;
+      }
+      const deadline = performance.now() + 3e4;
+      const timer = setInterval(() => {
+        if (performance.now() >= deadline) stop("timeout");
+        else sample();
+      }, 250);
+      active.add(stop);
+      sample();
+    }
+    function stopDiagnostics() {
+      for (const stop of active) stop("stopped");
+      generation++;
+    }
+    function clearHistory() {
+      stopDiagnostics();
+      history();
+      records = [];
+      save();
+    }
+    function createLogView(t2) {
+      const box = document.createElement("div");
+      const log = document.createElement("textarea");
+      log.className = "b3-text-field fn__block";
+      log.readOnly = true;
+      log.rows = 5;
+      log.placeholder = t2("emptyWindowLog");
+      const refresh = () => {
+        log.value = history().map((row) => JSON.stringify(row)).join("\n");
+      };
+      refresh();
+      box.appendChild(log);
+      function button(label, handler) {
+        const element = document.createElement("button");
+        element.className = "b3-button b3-button--outline";
+        element.textContent = t2(label);
+        element.onclick = handler;
+        box.appendChild(element);
+      }
+      button("copyWindowLog", async () => {
+        refresh();
+        if (!log.value) return;
+        log.select();
+        try {
+          await navigator.clipboard.writeText(log.value);
+        } catch {
+        }
+      });
+      button("clearWindowLog", () => {
+        clearHistory();
+        refresh();
+      });
+      return box;
+    }
+    module2.exports = { beginTiming, observeWindow, stopDiagnostics, createLogView };
   }
 });
 
@@ -1736,6 +1884,7 @@ var require_settings = __commonJS({
         showSlash: true,
         notifyOnRun: true,
         openInNewWindow: false,
+        windowDiagnostics: false,
         actions: [
           {
             id: "act-capture-demo",
@@ -1828,6 +1977,7 @@ var require_settings = __commonJS({
       data.showSlash = data.showSlash !== false;
       data.notifyOnRun = data.notifyOnRun !== false;
       data.openInNewWindow = data.openInNewWindow === true;
+      data.windowDiagnostics = data.windowDiagnostics === true;
       return data;
     }
     module2.exports = {
@@ -1846,6 +1996,7 @@ var require_settings = __commonJS({
 var require_actions = __commonJS({
   "src/actions.js"(exports2, module2) {
     var { t: t2 } = require_i18n();
+    var { beginTiming, observeWindow } = require_window_diagnostics();
     var { hostRequire } = require_host();
     var { openTab } = hostRequire();
     var {
@@ -1906,10 +2057,11 @@ var require_actions = __commonJS({
       }
       void ctx;
     }
-    function openDocumentWindow2(id) {
+    function openDocumentWindow2(id, timing) {
       if (!id) {
         return false;
       }
+      timing?.mark("actionDoneMs");
       let beforeIds = null;
       try {
         const desktopRequire = typeof window !== "undefined" && window.require;
@@ -1920,6 +2072,7 @@ var require_actions = __commonJS({
       } catch (e) {
         beforeIds = null;
       }
+      timing?.mark("openMs");
       let usedWindow = false;
       try {
         const hostOpenWindow = hostRequire().openWindow;
@@ -1932,15 +2085,18 @@ var require_actions = __commonJS({
       }
       if (!usedWindow) {
         console.warn("[quickadd] openWindow unavailable, fallback to openTab");
+        timing?.status("tab-fallback");
         openDocument(id);
         return false;
       }
       if (beforeIds) {
-        watchDetachedWindow(beforeIds, id);
+        watchDetachedWindow(beforeIds, id, timing);
+      } else {
+        timing?.status("unobservable");
       }
       return true;
     }
-    function watchDetachedWindow(beforeIds, docId) {
+    function watchDetachedWindow(beforeIds, docId, timing) {
       const desktopRequire = typeof window !== "undefined" && window.require;
       let remote = null;
       try {
@@ -1963,12 +2119,15 @@ var require_actions = __commonJS({
         if (!win && attempts < 16) return;
         clearInterval(pollFind);
         if (win) {
-          runWindowHealthCheck(win, false, docId);
+          if (timing) observeWindow(win, docId, timing, WINDOW_PROBE_SCRIPT);
+          runWindowHealthCheck(win, false, docId, timing);
+        } else {
+          timing?.status("window-not-found");
         }
       }, 500);
     }
-    var WINDOW_PROBE_SCRIPT = "(() => { const el = document.querySelector('.protyle:not(.fn__none) .protyle-wysiwyg') || document.querySelector('.protyle-wysiwyg'); return { hasLoading: !!document.getElementById('loading'), ready: !!(window.siyuan && window.siyuan.isReady), editor: !!document.querySelector('.protyle-wysiwyg'), docId: (el && el.getAttribute('data-node-id')) || '' }; })()";
-    function runWindowHealthCheck(win, isRetry, docId) {
+    var WINDOW_PROBE_SCRIPT = "(() => { const el = document.querySelector('.protyle:not(.fn__none) .protyle-wysiwyg') || document.querySelector('.protyle-wysiwyg'); return { pageLoaded: document.readyState === 'complete', visibleEditor: !!(el && el.isContentEditable && el.getClientRects().length), hasLoading: !!document.getElementById('loading'), ready: !!(window.siyuan && window.siyuan.isReady), editor: !!document.querySelector('.protyle-wysiwyg'), docId: (el && el.getAttribute('data-node-id')) || '' }; })()";
+    function runWindowHealthCheck(win, isRetry, docId, timing) {
       setTimeout(async () => {
         try {
           if (!win || win.isDestroyed()) return;
@@ -2007,6 +2166,7 @@ var require_actions = __commonJS({
             } catch (e) {
             }
             if (win.isDestroyed() || !wc || wc.isDestroyed()) return;
+            timing?.mark("reloadMs");
             try {
               wc.reloadIgnoringCache();
             } catch (e) {
@@ -2626,7 +2786,8 @@ var require_actions = __commonJS({
       }
       return false;
     }
-    async function openDocumentWindowWhenReady(id) {
+    async function openDocumentWindowWhenReady(id, timing) {
+      timing?.mark("actionDoneMs");
       if (!id) {
         return false;
       }
@@ -2652,19 +2813,20 @@ var require_actions = __commonJS({
         }
         await delay(120 * (attempt + 1));
       }
-      return openDocumentWindow2(id);
+      return openDocumentWindow2(id, timing);
     }
-    async function openActionResultWindow(action, result, ctx) {
+    async function openActionResultWindow(action, result, ctx, timing) {
       if (!actionWantsToOpen(action)) {
         return;
       }
       const docId = ctx.firstCreatedId || result && result.docId || "";
       if (docId) {
-        await openDocumentWindowWhenReady(docId);
+        await openDocumentWindowWhenReady(docId, timing);
       }
     }
     async function runActionWithOpenPreference2(action, presetVars, options) {
       const app = getApp2();
+      const timing = beginTiming(app?.settings, "focused");
       const useWindow = !!(app && app.settings && app.settings.openInNewWindow === true);
       const ctx = await buildContext2(action);
       if (presetVars && typeof presetVars === "object") {
@@ -2677,7 +2839,7 @@ var require_actions = __commonJS({
       }
       ctx.suppressOpen = true;
       const result = await runActionWithContext2(action, ctx, [], runOptions);
-      await openActionResultWindow(action, result, ctx);
+      await openActionResultWindow(action, result, ctx, timing);
       return { result, ctx, useWindow: true };
     }
     async function runAction2(action, report) {
@@ -2717,13 +2879,14 @@ var require_actions = __commonJS({
           if (useWindow) {
             ctx.suppressOpen = true;
           }
+          const timing = beginTiming(app.settings, "multi");
           const outcome = await executeMultiSelection2(selected, ctx, {
             stopOnError: multi.stopOnError !== false
           });
           if (useWindow) {
             const openerResult = outcome.results.filter((item) => actionWantsToOpen(item.action)).find((item) => item.result && item.result.docId);
             if (openerResult) {
-              await openDocumentWindowWhenReady(openerResult.result.docId);
+              await openDocumentWindowWhenReady(openerResult.result.docId, timing);
             }
           }
           app.markRecent(action.id);
@@ -5349,6 +5512,7 @@ configureHost(siyuan);
 var { Plugin, Setting } = siyuan;
 var DATA_FILE = "settings.json";
 var { configureI18n, t } = require_i18n();
+var diagnostics = require_window_diagnostics();
 var {
   escapeHtml,
   toast,
@@ -5476,6 +5640,7 @@ var QuickAddPlugin = class extends Plugin {
     console.log("[quickadd] loaded", this.settings.actions.length, "actions");
   }
   onunload() {
+    diagnostics.stopDiagnostics();
     this.teardownGlobalPanel();
     this.detachShortcutRestore();
     if (this._shortcutTimer && globalThis.window?.clearInterval) {
@@ -5631,6 +5796,7 @@ var QuickAddPlugin = class extends Plugin {
     return { notebook: notebook.id, folder };
   }
   async runGlobalAction(actionId, panelId, vars, location) {
+    const timing = diagnostics.beginTiming(this.settings, "global");
     let result;
     try {
       const choice = await this.resolveGlobalLocation(location);
@@ -5639,7 +5805,7 @@ var QuickAddPlugin = class extends Plugin {
       result = { ok: false, msg: e && e.message || String(e) };
     }
     if (result.ok && result.docId) {
-      openDocumentWindow(result.docId);
+      openDocumentWindow(result.docId, timing);
     }
     this.replyGlobalResult(panelId, result);
   }
@@ -6010,6 +6176,7 @@ var QuickAddPlugin = class extends Plugin {
       input.checked = defaultTrue ? this.settings[key] !== false : this.settings[key] === true;
       input.addEventListener("change", () => {
         this.settings[key] = input.checked;
+        if (key === "windowDiagnostics" && !input.checked) diagnostics.stopDiagnostics();
       });
       return input;
     };
@@ -6035,6 +6202,18 @@ var QuickAddPlugin = class extends Plugin {
       title: t("openInNewWindow"),
       description: t("openInNewWindowHint"),
       createActionElement: makeSwitch("openInNewWindow", false),
+      direction: "column"
+    });
+    this.setting.addItem({
+      title: t("windowDiagnostics"),
+      description: t("windowDiagnosticsHint"),
+      createActionElement: makeSwitch("windowDiagnostics", false),
+      direction: "column"
+    });
+    this.setting.addItem({
+      title: t("windowLog"),
+      description: t("windowLogHint"),
+      createActionElement: () => diagnostics.createLogView(t),
       direction: "column"
     });
     this.setting.addItem({
