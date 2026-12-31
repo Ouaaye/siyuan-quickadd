@@ -2,108 +2,273 @@
 
 English · [简体中文](README.zh-CN.md)
 
-Inspired by [Obsidian QuickAdd](https://github.com/chhoumann/quickadd), this SiYuan plugin lets you capture an idea, create a note, or run a sequence of actions with one click or shortcut.
+Inspired by [Obsidian QuickAdd](https://github.com/chhoumann/quickadd), this SiYuan plugin lets you capture ideas, create templated notes, or run multi-step workflows with one click or shortcut.
 
-> QuickAdd `1.3.1` targets SiYuan on Windows, macOS, Linux, and HarmonyOS. Windows desktop is tested; macOS and Linux still need testing.
+> Current version: `1.4.0`. Targets SiYuan on Windows, macOS, Linux, and HarmonyOS (tested on Windows desktop; macOS and Linux still need testing).
 >
-> **HarmonyOS is only partially supported**: SiYuan on HarmonyOS uses a mobile architecture (not Electron) and does not support separate app windows. Core features (the toolbar ⚡ panel, Capture, Create document, Macro, action management, and variables) work on HarmonyOS, but the **global shortcut floating panel relies on an Electron `BrowserWindow` and cannot be supported on HarmonyOS by design**.
+> **HarmonyOS note**: Because SiYuan on HarmonyOS uses a mobile architecture without multi-window support, the **global shortcut floating panel** is not available there. All core features (toolbar panel, Capture, Create document, Macro, variables, and action management) work as expected.
 
-## Actions
+---
 
-| Action | What it does |
+## Installation & Quick Start
+
+### 1. Install
+
+- **From Bazaar (recommended)**: Search for **QuickAdd** in **Settings → Bazaar → Plugins** and install it.
+- **Manual install**: Extract `package.zip` into `<workspace>/data/plugins/siyuan-quickadd/` so `plugin.json` sits directly inside that folder, then restart SiYuan or refresh plugins in Bazaar.
+
+<details>
+<summary>Optional: petals.json entry for manual installation</summary>
+
+Add (or update) this entry in `data/storage/petal/petals.json` and restart SiYuan:
+
+```json
+{
+  "name": "siyuan-quickadd",
+  "displayName": "QuickAdd",
+  "version": "1.4.0",
+  "enabled": true,
+  "incompatible": false,
+  "disabledInPublish": false,
+  "userDisabledInPublish": false,
+  "disallowInstall": false,
+  "js": "",
+  "css": "",
+  "i18n": null,
+  "kernel": { "js": "", "existed": false, "incompatible": true }
+}
+```
+
+</details>
+
+### 2. Ways to open QuickAdd
+
+Once enabled, a **⚡ lightning icon** appears in the toolbar. A fresh install includes two example actions:
+- **Quick capture**: appends `- HH:mm Content` to the end of the current document.
+- **New note**: creates a document at the notebook root using the current date and your title.
+
+You can trigger QuickAdd from anywhere:
+- **Toolbar**: click ⚡ to open the panel (`↑` / `↓` to select, `Enter` to run, `Esc` to close).
+- **Shortcuts**: press `Ctrl+Alt+Q` by default. Customize the panel shortcut or bind shortcuts to individual actions under **Settings → Shortcuts → Plugins → QuickAdd**.
+- **Slash menu / Command palette**: type `/` in the editor, or press `Alt+Shift+P` and search for `QuickAdd`.
+- **Global floating panel (desktop only)**: bind a global shortcut to **Open QuickAdd global panel** in plugin shortcut settings (unbound by default). Pressing it when SiYuan is in the background opens a small always-on-top window to capture or create notes; when SiYuan is already focused, it opens the regular QuickAdd panel. Window size (default `560×675`) and position are remembered automatically.
+
+> If a shortcut stops working after SiYuan settings sync, check or reassign it in **Settings → Shortcuts → Plugins → QuickAdd**—your custom bindings are preserved.
+
+---
+
+## Core Features
+
+Open **Manage actions** from the ⚡ panel (or right-click ⚡ → **Open QuickAdd settings**) to add, edit, reorder, enable/disable, or import/export actions. Five action types are supported:
+
+### 1. Capture
+
+Insert Markdown into a target document—great for quick thoughts, tasks, or clippings:
+- **Current document**: append, prepend, insert after the current block, or insert as a child block.
+- **Cursor position**: insert directly at the cursor (supports undo).
+- **Today's daily note**: uses your notebook's SiYuan daily-note settings.
+- **Specified path / document ID**: write to a fixed document (missing documents at a path are created automatically).
+- **Document created or opened in this macro**: target a document produced by an earlier step in a macro.
+
+### 2. Create document
+
+Create a new note from inline Markdown or a template file in `data/templates`:
+- **Content**: supports QuickAdd variables as well as SiYuan's native template syntax (`{{.title}}`, `{{.now | date "2006-01-02"}}`, etc.).
+- **Title**: supports variables and date formats; leaving it empty creates SiYuan's default untitled document.
+- **If a same-title document exists**: opens the existing document by default, or you can configure it to create another one.
+
+**5 ways to choose the save location:**
+
+| Location mode | Best for |
 | --- | --- |
-| **Capture** | Insert Markdown at the cursor or write it to the current document, a specified document, or today's daily note. |
-| **Create document** | Create a document from inline Markdown or a SiYuan template file. Configure the title and location, or choose a location each time you run the action. |
-| **Macro** | Run several actions in order. Enter each variable once. |
-| **Choose actions** | Pick one action or select several and run them in the configured order. |
+| Fixed notebook + parent path | Archiving notes into a dedicated folder (e.g. `Study / Coding`) |
+| Same folder as current document | Quickly adding a sibling note |
+| Subdocument of current document | Breaking down subtopics |
+| Current notebook root | Quick inbox notes |
+| Choose location every time | Reusing one action across multiple notebooks and folders |
 
-Click the lightning icon in the toolbar or press `Ctrl+Alt+Q` to open the QuickAdd panel. Use the arrow keys to select an action, `Enter` to run it, and `Esc` to close the panel. You can also search for QuickAdd in the command palette (`Alt+Shift+P` by default) or type `/` in the editor.
+> Tip: In the location picker, click `▸` to expand/collapse folders, click a folder name to select it, or type to search. Press `Enter` to confirm the location before entering the title. If you enable **Choose subpath when running** under a fixed parent path, you can pick an existing subfolder or type a new name to create it on the fly.
 
-Customize the panel shortcut and individual action shortcuts in SiYuan under **Settings → Shortcuts → Plugins**.
+### 3. Macro
 
-You can also bind a **global shortcut** for **Open QuickAdd global panel** there (unbound by default; desktop only, not supported on HarmonyOS). When SiYuan is not focused, pressing that global shortcut opens a small always-on-top floating window to run actions. Actions that choose a location at runtime ask for the save location first (**Next**), then for the title and other inputs (with **Back** to change the location while keeping your typed title). When SiYuan is already focused, the same shortcut opens the normal QuickAdd panel instead. The floating window defaults to `560×675` (minimum `360×380`) and remembers the size and position you resize or move it to, both larger and smaller.
+Chain multiple actions together in order—for example, **create a weekly note, then append a checklist to it**.
+- **Ask once**: if multiple steps share the same prompt (like `{{input:Topic}}`), QuickAdd only asks you once per run.
+- **Pass documents between steps**:
+  - Give a template step a **Step alias (`as`)** (e.g. `plan` or `summary`), then reference its document ID in later steps with `{{created:plan}}` or `{{created:summary}}`.
+  - To write into the most recently created or opened document, set a later Capture step's target to **Document created or opened in this macro** or **Current document**.
 
-QuickAdd restores missing shortcut entries after SiYuan 3.8.x configuration synchronization and preserves custom bindings. If the default shortcut still does not fire, confirm or reassign it under **Settings → Shortcuts → Plugins → QuickAdd**.
+### 4. Choose actions
 
-## Installation
+Group several actions into one picker so you can decide what to run on the fly:
+- **Single-select** runs one chosen action immediately; **multi-select** runs checked actions in their configured order.
+- Actions are grouped by their **Group** field, sharing context and prompt answers across the run.
+- Execution stops on the first error by default; turn off **Stop when an action fails** to continue and see a summary at the end.
 
-Install **QuickAdd** from the SiYuan Bazaar. For a manual installation, extract `package.zip` into `<workspace>/data/plugins/siyuan-quickadd` so `plugin.json` sits directly inside that directory. The [manual installation section](README.zh-CN.md#安装) shows the `petals.json` entry and reload steps.
+### 5. Run plugin command
 
-## Quick start
+Trigger actions or commands from other SiYuan plugins directly inside QuickAdd panels, shortcuts, or macros:
+- **Plugin name**: the `name` from the target plugin's `plugin.json` (e.g. `siyuan-annotation`).
+- **Action ID**: the target plugin's action ID, command `langKey`, or full command ID (`plugin/<name>/<langKey>`). Avoid pasting the display label from the command palette (`Plugin: Command`), as it will not match.
+- **Mode**: `auto` (default) calls `executeAction` / `executeCommand` if available and falls back to SiYuan's standard `addCommand` commands; you can also force `api` or `command`.
 
-Open QuickAdd from the toolbar. A fresh installation includes two example actions:
-
-- **Quick capture** appends a line in the form `- HH:mm Content` to the current document.
-- **New note** creates a document at the notebook root using the date and your title.
-
-Use **Manage actions** to add, edit, reorder, enable, disable, import, or export actions. Saved action names, group names, and templates keep their original wording when you switch the interface language.
-
-Open QuickAdd settings from the command palette by searching **Open QuickAdd settings**, by right-clicking the ⚡ toolbar button, or from the gear beside QuickAdd under **Settings → Bazaar → Downloaded → Plugins**.
+---
 
 ## Variables
 
-Use variables in content, titles, and paths. In the action editor, compact variable chips appear directly under supported inputs (hover for a tooltip; click a chip to insert at the cursor, or copy it when no input was focused), and the **Variable reference table** at the bottom of the form can be expanded for the full grouped table.
+Variables work in titles, paths, capture content, and inline templates. Clickable variable chips appear right below inputs in the action editor, and a collapsible **Variable reference table** sits at the bottom of the form.
 
-| Variable | Value |
-| --- | --- |
-| `{{date}}` / `{{DATE}}` | Current date, for example `2026-11-08` |
-| `{{date:YYYY-MM-DD}}` | Custom format. Supported tokens include `YYYY YY MM M DD D HH H mm m ss s SSS ddd dddd`. Use `[text]` to include literal text. |
-| `{{time}}` / `{{TIME}}` | Current time, for example `09:30` |
-| `{{datetime}}` | Current date and time |
-| `{{input:prompt}}` / `{{VALUE:prompt}}` | Ask for a value before running. Identical prompts share one answer. |
-| `{{input}}` / `{{VALUE}}` | Ask for a value with the default prompt |
-| `{{title}}` / `{{TITLE}}` | Current context document title (the new document's own title inside its body) |
-| `{{docId}}`, `{{docPath}}`, `{{notebook}}` | Current document information |
-| `{{created:alias}}` | Document ID recorded by an earlier step with Step alias (`as`) in the same run. **The alias name is fully user-defined** (e.g. `as: doc1` -> `{{created:doc1}}`, or `as: summary` -> `{{created:summary}}`). Recommended for cross-step links, independent of creation order |
-| `{{planid}}` / `{{reviewid}}` | Legacy fixed-name variables kept for backward compatibility: prefer steps whose `as` is `plan` / `review`, falling back to the 1st / 2nd created document without an `as` when neither alias is set. For custom aliases, use `{{created:yourAlias}}` instead |
-| `{{firstCreatedId}}` | ID of the first newly created document in this run (reused existing documents do not count) |
-| `{{lastCreatedId}}`, `{{lastCreatedTitle}}`, `{{lastCreatedPath}}` | ID, title, and full logical path of the most recently created document |
-| `{{clipboard}}` / `{{CLIPBOARD}}` | System clipboard |
-| `{{selection}}` | Selected text |
-| `{{random:6}}` | Six-character random string |
-| `{{cursor}}` | Cursor marker removed when the template is rendered |
+| Variable | Description | Example / Notes |
+| --- | --- | --- |
+| `{{date}}` | Current date | `2026-11-08` |
+| `{{date:format}}` | Custom date format | e.g. `{{date:YYYY-MM-DD}}`; wrap literal text in `[text]` |
+| `{{time}}` | Current time | `09:30` |
+| `{{datetime}}` | Current date and time | `2026-11-08 09:30` |
+| `{{input:prompt}}` | Ask for input before running | Identical prompts share one answer; `{{input}}` uses the default prompt |
+| `{{clipboard}}` | System clipboard text | — |
+| `{{selection}}` | Currently selected text | — |
+| `{{title}}` | Current document title | Inside a new document's body, refers to that new document's own title |
+| `{{docId}}` / `{{docPath}}` / `{{notebook}}` | Current document ID / logical path / notebook | — |
+| `{{created:alias}}` | Document ID from an earlier macro step | Set **Step alias (`as`)** on that template step first |
+| `{{firstCreatedId}}` | ID of the first newly created document in this run | Reused existing documents do not count |
+| `{{lastCreatedId}}` / `{{lastCreatedTitle}}` / `{{lastCreatedPath}}` | ID / title / path of the most recently created document | — |
+| `{{random:6}}` | 6-character random string | — |
+| `{{cursor}}` | Cursor marker | Removed when rendered |
 
-- **Where syntax applies**: QuickAdd variables (`{{date:YYYY-MM-DD}}`, `{{input:...}}`, `{{created:alias}}`) work in titles, paths, template bodies, and capture content. SiYuan template syntax `{{now | date "2006-01-02"}}`, `{{.title}}`, and `{{.id}}` works **only in template titles and template bodies** — it is **not supported** in capture content or capture paths.
-- When referencing `{{planid}}` / `{{reviewid}}` / `{{created:alias}}` for a document, write them in **later steps** of the macro. To link the document to itself inside its own template body, use `{{docid}}`.
+> **Note**: QuickAdd variables (`{{date:...}}`, `{{input:...}}`, etc.) work everywhere. SiYuan native template syntax (`{{now | date "2006-01-02"}}`, `{{.title}}`, `{{.id}}`) works **only in template titles and template bodies**, not in Capture content or paths.
+>
+> Legacy `{{planid}}` / `{{reviewid}}` variables are still supported for backward compatibility, though `{{created:yourAlias}}` is recommended for new setups.
 
-## Capture targets
+---
 
-- **Current document** supports appending, prepending, inserting after the current block, and inserting as a child of the current block.
-- **Document created or opened in this macro** uses the document from an earlier macro step.
-- **Cursor position** inserts text directly in the editor with undo support.
-- **Document at a specified path** can create the document if it is missing.
-- **Today's daily note** follows the notebook's SiYuan daily-note settings.
-- **Specified document ID** targets an exact document.
+## Settings
 
-## Document templates
+Open settings by right-clicking the ⚡ toolbar icon, searching **Open QuickAdd settings** in the command palette, or clicking the gear next to QuickAdd in **Settings → Bazaar → Downloaded → Plugins**:
 
-Write inline Markdown or choose a file from `data/templates`. QuickAdd expands its variables before SiYuan renders its own template syntax. If a document with the same title already exists, QuickAdd opens it by default. You can also configure the action to create another document.
+- **Show toolbar button / Show slash menu / Notify after run**: toggle to fit your workflow.
+- **Open new notes in a new window from focused SiYuan too** (off by default): opens newly created notes in a separate window instead of a tab even when triggered from the main window (macros and multi-select runs open at most one window). If a new window hangs while loading due to a stale cache, QuickAdd automatically clears the session cache and reloads it once after 12 seconds.
 
-Choose a fixed notebook and parent path, create beside or under the current document, use the current notebook root, or choose a location every time. In the location picker, paths are shown as a tree: click `▸` to expand or collapse subpaths, click a name to select it and reveal its next level, use **Up one level** to go back, or type to search. Confirm with `Enter` or the confirm button to continue to title input; press `Esc` to cancel without creating anything. Missing parent documents are created on save.
+> Note: Inside detached document windows ("open in new window"), QuickAdd runs in minimal mode without registering duplicate slash menus, commands, or shortcuts.
 
-Same-title documents default to **Open the existing document** (reuse), and you can choose **Create another document** (duplicate).
+---
 
-### Title, body, and step aliases
+## Plugin API (v1.4.0+)
 
-- **Title field**: supports QuickAdd variables (`{{date:YYYY-MM-DD}}`, `{{input:Topic}}`) and SiYuan template date syntax such as `{{now | date "2006-01-02"}}` (variables are expanded before date syntax, so quotes and `|` inside date layouts are not converted to full-width characters). **Leaving the title empty creates SiYuan's default untitled document** (the title no longer defaults to `datetime` and never fails on empty input). Inside the title field, `{{title}}` / `{{.title}}` mean the **runtime context title** (e.g. current document name), so `{{title}} Weekly Notes` works as expected.
-- **`{{title}}` and `{{docid}}` (and `{{.title}}` / `{{.id}}`) inside the body**: documents are created in two steps — an empty document is created first to obtain its real ID and title, then the rendered body is appended. Inside a new document's body they refer to **that document itself**, not a previous document. If appending the body fails, the newly created empty document is removed automatically so no orphan shell is left behind.
-- **Step alias `as` (custom name, recommended)**: in any template action's **Step alias (as)** field, pick any name that fits your workflow (for example `doc1`, `day`, `summary`), and reference it in later steps with `{{created:doc1}}`. `{{planid}}` / `{{reviewid}}` are kept only for legacy compatibility (mapping to `plan` / `review` aliases, or falling back to the 1st / 2nd created document without `as`); for any other alias, use `{{created:yourAlias}}`.
-- **Created vs. reused documents & scope**: each top-level run (and each selected action in a multi-select run) resets the run scope (`createdMap`, `planId`, `reviewId`, `firstCreatedId`) so a second run never links back to the first run's documents. Nested macros within a run share the same scope. Only documents that were **actually created** populate `firstCreatedId`, `lastCreated*` and positional `planId`/`reviewId` slots, and only they create positional `createdMap` entries — reused existing documents do not steal those slots. However:
-  - If the step has an explicit `as`, a reused document's ID **is** written to `createdMap[as]` (and to `{{planid}}`/`{{reviewid}}` for `plan`/`review`).
-  - The macro's **current-document context** (`ctx.docId`, `{{docid}}`, `{{title}}`, and capture `target: "current"`) always updates to the most recently processed document, **decoupled from opening a tab**: `openAfter` (and the global panel's silent mode) only controls whether `openTab` is called. Even with `openAfter: false`, subsequent `target: "current"` captures write into that processed/reused document.
-- **Untitled document paths**: on notebooks without `structuredPaths` (created via `createDocWithMd`), QuickAdd verifies the real title and `hpath` with immediate APIs (not SQL) so `{{docPath}}` / `{{lastCreatedPath}}` end with the document name rather than the parent folder path.
+Other plugins can access the QuickAdd instance via `window.siyuan.ws.app.plugins.find(p => p.name === "siyuan-quickadd")` to trigger actions or register in-memory actions:
 
-Inside a macro, later capture actions can target the document created or opened by an earlier step. Later steps can also refer to the most recently processed (created or reused) document as the current document.
+- `executeAction(actionId, options?) => Promise<boolean>`: run an action by ID (supports `options.vars`, `options.silent`, `options.force`; `multi` actions do not support `vars`).
+- `executeActionDetailed(actionId, options?) => Promise<{ok, cancelled, docId, message, error, actionId, toasted}>`: returns structured status and the created `docId` for chaining.
+- `listActions({includeHidden}?)`: list action metadata (includes disabled actions; omits `hidden: true` actions by default).
+- `registerActions(ownerId, actions, {apiVersion: 1})`: register in-memory actions (never written to `settings.json`; returns a `dispose` function; supports `inputs: [{key, label}]` and `hidden: true`).
+- `unregisterActions(ownerId)` / `onActionsChanged(callback)` / `getApiVersion()`: remove actions by owner, subscribe to changes, or check the API version (currently `1`).
 
-## Choose actions
+> Result toasts obey the **Notify after run** (`notifyOnRun`) setting; pass `options.silent: true` to suppress them as well.
 
-Use single selection to run one action, or multiple selection to run several in the order listed in the configuration. The picker groups actions by their assigned group. Selected actions share context and prompt values, so a later action can use a document created by an earlier one.
+<details>
+<summary>Expand for full code examples (calling &amp; contributing actions)</summary>
 
-By default, execution stops on the first failure. Turn off **Stop when an action fails** to continue and see a summary. Canceling runs nothing. Choose actions entries cannot be nested in a macro or another Choose actions entry.
+### 1. Safely get QuickAdd
+
+```js
+function getQuickAdd(expectedApiVersion = 1) {
+  const plugins = window.siyuan?.ws?.app?.plugins || [];
+  const qa = plugins.find(p => p && p.name === "siyuan-quickadd");
+  if (!qa || typeof qa.executeActionDetailed !== "function") return null;
+  if (typeof qa.getApiVersion === "function" && qa.getApiVersion() !== expectedApiVersion) return null;
+  return qa;
+}
+```
+
+### 2. Run an action and chain on `docId`
+
+```js
+async function runQuickAddTemplateThenFollowUp() {
+  const qa = getQuickAdd();
+  if (!qa) return false;
+
+  const res = await qa.executeActionDetailed("act-template-demo", {
+    vars: { "Title": "My new note" },
+    silent: true,
+  });
+
+  if (!res.ok) {
+    if (res.cancelled) console.log("User cancelled the prompt");
+    else console.error("QuickAdd failed:", res.error);
+    return false;
+  }
+
+  console.log("Created or reused docId:", res.docId);
+  return true;
+}
+```
+
+### 3. Contribute actions to QuickAdd (with reload recovery)
+
+> External actions live in memory only. When the user reloads QuickAdd in Bazaar settings, QuickAdd's in-memory table is cleared, so listen for `ws-main` `reloadPlugin` events to re-register. Returning `true`/`undefined` from `run(ctx, action)` means success, `false` means failure, and `{ message, docId }` shows a custom toast and passes the resulting `docId`.
+
+```js
+const { Plugin, showMessage } = require("siyuan");
+
+module.exports = class MyPlugin extends Plugin {
+  onload() {
+    this.registerWithQuickAdd();
+    this._onWsMain = (event) => {
+      const data = event?.detail;
+      if (data?.cmd !== "reloadPlugin") return;
+      const changed = [...(data.data?.reloadPlugins || []), ...(data.data?.dataChangePlugins || [])];
+      if (changed.includes("siyuan-quickadd")) {
+        setTimeout(() => this.registerWithQuickAdd(), 300);
+      }
+    };
+    this.eventBus.on("ws-main", this._onWsMain);
+  }
+
+  onLayoutReady() {
+    this.registerWithQuickAdd();
+  }
+
+  onunload() {
+    this._qaDispose?.();
+    if (this._onWsMain) this.eventBus.off("ws-main", this._onWsMain);
+  }
+
+  registerWithQuickAdd() {
+    const qa = (window.siyuan?.ws?.app?.plugins || []).find(p => p?.name === "siyuan-quickadd");
+    if (!qa?.registerActions) return false;
+    try {
+      this._qaDispose?.();
+      this._qaDispose = qa.registerActions("my-plugin", [
+        {
+          id: "write-note",
+          name: "My Plugin: turn selection into a note",
+          icon: "🖍️",
+          group: "Extensions",
+          inputs: [{ key: "title", label: "Note title" }],
+          run: async (ctx) => {
+            if (!ctx.selection) {
+              showMessage("Nothing selected", 3000, "error");
+              return false;
+            }
+            const docId = "20261229-xxxxxxx"; // replace with your own creation logic
+            return { message: "Note created", docId };
+          },
+        },
+      ], { apiVersion: 1 });
+      return true;
+    } catch (e) {
+      console.warn("Failed to register with QuickAdd:", e.message || e);
+      return false;
+    }
+  }
+};
+```
+
+</details>
+
+---
 
 ## Development
 
-Install the development dependencies once, then build, test, package, or deploy from the repository root:
+Install dependencies once, then build, test, package, or deploy from the repo root (edit files under `src/`; the root `index.js` is generated):
 
 ```powershell
 npm install
@@ -112,65 +277,26 @@ npm run package
 npm run deploy -- -Target "C:\path\to\workspace\data\plugins\siyuan-quickadd"
 ```
 
-`npm run build` bundles `src/index.js` and its local modules into the single runtime file `index.js`, leaving only `require("siyuan")` for the host. `npm test` rebuilds and runs the regression tests. `npm run package` rebuilds before creating `package.zip`; `npm run deploy` rebuilds before copying the runtime files to the specified plugin directory. Restart SiYuan to load the new files. The root `index.js` is generated; edit files under `src/` instead.
+---
 
-## Known limitations
+## Changelog
 
-- **HarmonyOS is only partially supported**: SiYuan on HarmonyOS runs on a mobile architecture (non-Electron) without multi-window support or `window.require` / Electron modules. Basic actions work, but the **global shortcut floating panel is not supported on HarmonyOS by design**. Mobile phones/tablets have not been tested.
-
-## Version history
+### v1.4.0
+- Added **Run plugin command** action type to invoke other plugins' APIs or standard SiYuan commands.
+- Added the public plugin API (`executeAction`, `executeActionDetailed`, `listActions`, `registerActions`, `unregisterActions`, `onActionsChanged`, `getApiVersion`).
+- Added **Open new notes in a new window from focused SiYuan too** setting and automatic cache-recovery reload for hung document windows.
 
 ### v1.3.1
+- Added **Step alias (`as`)** and `{{created:alias}}`, `{{firstCreatedId}}`, `{{lastCreated*}}` variables, and isolated macro run scopes so repeated runs never link back to previous runs.
+- Switched document creation to a two-step flow so `{{docid}}` and `{{title}}` inside bodies refer to the new document itself; fixed `onExists: "duplicate"` and the 64-row folder truncation in location pickers.
+- Added clickable variable chips below inputs, a collapsible variable reference table, and cleaner dialog spacing.
 
-This release focuses on bug fixes and UI refinements with no breaking schema changes; existing configurations can be upgraded directly.
+<details>
+<summary>Earlier releases (v1.3.0 / v1.2.0 / v1.1.0 / v1.0.3)</summary>
 
-- **Document creation & cross-step reference fixes**
-  - Fixed `{{planid}}` / `{{reviewid}}` retaining stale IDs across runs so running the same macro twice linked back to round-one documents. The run scope is now reset on each top-level run (and at the start of each selected action in multi-select runs); nested macros within one run share it.
-  - Template actions gain an optional **Step alias (`as`) with a fully user-defined name**, referenced later as `{{created:yourAlias}}` — unaffected by helper documents inserted in between. `{{planid}}` / `{{reviewid}}` are kept as fixed-name legacy compatibility variables (matching `as: "plan"` / `"review"`, or falling back to the 1st / 2nd newly created document when those aliases aren't used), so existing macro setups keep working unchanged. Steps with an explicit `as` no longer fill the positional fallback slots.
-  - Exposed `{{firstCreatedId}}`, `{{lastCreatedId}}`, `{{lastCreatedTitle}}`, and `{{lastCreatedPath}}` variables.
-  - **Two-step document creation**: documents are created empty first to obtain their real ID and title, then the rendered body is appended. `{{docid}}` / `{{.id}}` / `{{title}}` inside the body now correctly refer to **this new document itself** (fixing `{{docid}}` pointing to an earlier document and empty `{{title}}` for untitled documents). If appending fails, the empty document is rolled back and deleted automatically.
-  - **Fixed `onExists: "duplicate"` ("Create another document") being ignored on `structuredPaths` notebooks**: previously it reused the existing same-title document and appended duplicate content. It now creates a new leaf node every time while still keeping parent folder documents unique.
-  - **More consistent context behavior**: reusing an existing same-title document (`onExists`) now also updates the macro's current-document context, and `openAfter: false` (not opening a tab) is decoupled from context updates — subsequent `target: "current"` captures write to the most recently processed document. Reused documents no longer pollute `firstCreatedId` / `lastCreatedId` (unless an explicit `as` is set).
-  - Fixed untitled documents on notebooks without `structuredPaths` falling back to the parent folder path for `{{docPath}}`; the path now ends with the document name. An empty title consistently creates SiYuan's built-in untitled document.
+- **v1.3.0**: Added the desktop **global shortcut floating panel**; unified the tree-style location picker with search and keyboard navigation; fixed ghost hover when opening the panel.
+- **v1.2.0**: Bundled into a single `index.js` for HarmonyOS compatibility; auto-restored default shortcuts after SiYuan 3.8.x config sync; added **Open QuickAdd settings** command.
+- **v1.1.0**: Added English UI and customizable shortcuts under **Settings → Shortcuts → Plugins**.
+- **v1.0.3**: Added per-run save-location picker across notebooks.
 
-- **Title & variable enhancements**
-  - Template titles support SiYuan date syntax such as `{{now | date "2006-01-02"}}` without quotes or `|` turning into full-width characters. Note: `{{title}}` in the title field means the runtime context title, while `{{title}}` inside the body means this new document's title.
-
-- **Location picker missing folders fix**
-  - Fixed SiYuan 3.8.x's SQL API defaulting to 64 rows when no `LIMIT` is given, which truncated folder lists in notebooks with many documents and hid folders further down (e.g. ranked 90+). Folder listings now query all matching paths across pickers and the global floating panel.
-
-- **Action editor & dialog UI refinements**
-  - Common fields (title, template body, capture content, paths) now show compact variable chips right below the input: hover for a short tooltip, click to insert at the cursor (or copy to clipboard when no input is focused).
-  - A collapsible **Variable reference table** at the bottom of the form (collapsed by default, remembering its state while switching action types) documents variables by group and clarifies scope — e.g. SiYuan `{{now | date ...}}` syntax is not supported in capture fields.
-  - Removed duplicated hint text, unified button hierarchy and sizes across dialogs (one solid primary button per dialog), and rebuilt dialog padding, footer separation, and form/list spacing on a consistent scale that works well in both light and dark themes.
-
-### v1.3.0
-
-- Added a **global shortcut floating panel (desktop only; not supported on HarmonyOS)**. Bind it under **Settings → Shortcuts → Plugins → QuickAdd → Open QuickAdd global panel** (unbound by default). When SiYuan is not in the foreground, pressing the shortcut opens a standalone floating window: pick a configured command to quickly create a note in its preset folder and open it in a new window, or customize the note's save location right in the panel. Actions that choose a location at runtime run in two steps: pick the save location and click **Next** (or press `Enter`) to fill in the title and other variables; click **Back** (or press `Esc`) to return and adjust the path without losing what you typed. When SiYuan is already focused, the shortcut opens the regular QuickAdd panel instead. The floating window defaults to `560×675` (minimum `360×380`) and remembers its width, height (whether enlarged or shrunk), and screen position the next time it opens.
-- Unified the location picker in the main panel and the global shortcut floating panel with the same tree interaction:
-  - Clicking the triangle `▸` / `▾` only expands or collapses subpaths without changing the selected path; clicking a path name selects it and reveals its next level instead of jumping straight to title input.
-  - **← Up one level** steps back to the parent folder, with **Expand all / Collapse all** right beside it. Keyword search is supported and still finds deeply nested paths while they are collapsed.
-  - Confirm a location with `Enter` (or `Enter` on an arrow-key-highlighted row) or the footer confirm button to continue to title and other variable inputs.
-- Improved keyboard and mouse interaction in the panel: a stationary mouse resting over the list when the panel opens no longer causes "ghost hover" that steals the selection or breaks `↑` / `↓` navigation. Hover selection only takes over when the mouse actually moves.
-
-### v1.2.0
-
-- Fixed startup on native HarmonyOS SiYuan by shipping a single bundle with no Node.js runtime dependencies. [Issue #3](https://github.com/Ouaaye/siyuan-quickadd/issues/3)
-- Fixed the default-shortcut regression introduced in v1.1.0: that release removed the direct `keydown` handler and relied on SiYuan's plugin keymap, which SiYuan 3.8.x overwrites during startup configuration synchronization. QuickAdd now restores missing shortcut entries while preserving custom bindings from **Settings → Shortcuts → Plugins**.
-- Fixed SiYuan 3.8.x loading the older plugin when `workspaceDir` is unavailable, which hid the toolbar button and settings entry; added **Open QuickAdd settings** to the command palette and toolbar context menu.
-- Fixed repeated shortcut presses opening multiple QuickAdd panels; an existing panel is now focused instead.
-- Added HarmonyOS native clipboard support and declared the `harmony` backend in the plugin manifest.
-- Windows desktop remains tested. HarmonyOS native verification is pending.
-
-### v1.1.0
-
-- Added an English interface for the action panel, editor, and notifications. QuickAdd follows SiYuan's interface language and preserves saved names, groups, and templates. [Issue #1](https://github.com/Ouaaye/siyuan-quickadd/issues/1)
-- Added customizable shortcuts for the QuickAdd panel and individual actions in SiYuan's shortcut settings.
-- Updated the search field so the icon and input share a background and the outer border shows the theme color on focus.
-- Updated Bazaar compatibility to list the desktop app on Windows, macOS, and Linux. Windows has been tested. macOS and Linux still need testing.
-
-### v1.0.3
-
-- Added a per-run save-location picker for Create document actions, with support for switching notebooks and choosing or entering a path.
-- Added path search, arrow-key navigation, `Enter` to confirm, and `Esc` to cancel.
-- Kept the existing fixed-location, current-document, and child-path modes compatible with saved actions.
+</details>

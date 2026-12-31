@@ -39,6 +39,15 @@ function collectInputsFromAction(action, list, stack, actions) {
         return out;
     }
     const nextChain = action.id ? chain.concat(action.id) : chain;
+    // 外部注入动作可显式声明 inputs: [{key, label}]，纳入统一输入收集（按 key 去重）
+    if (Array.isArray(action.inputs)) {
+        action.inputs.forEach((item) => {
+            if (!item) return;
+            const key = String(item.key || item.name || item.id || "").trim();
+            if (!key || out.some((entry) => entry.key === key)) return;
+            out.push({key, label: String(item.label || key).trim() || key});
+        });
+    }
     if (action.type === "capture") {
         collectInputs(action.capture && action.capture.content, out);
     } else if (action.type === "template") {
@@ -48,6 +57,13 @@ function collectInputsFromAction(action, list, stack, actions) {
         if ((tpl.source || "inline") === "inline") {
             collectInputs(tpl.content, out);
         }
+    } else if (action.type === "plugin") {
+        const vars = (action.plugin && action.plugin.vars) || {};
+        Object.keys(vars).forEach((key) => {
+            if (typeof vars[key] === "string") {
+                collectInputs(vars[key], out);
+            }
+        });
     } else if (action.type === "macro") {
         ((action.macro && action.macro.steps) || []).forEach((step) => {
             const child = resolveStepAction(step, actions);

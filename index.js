@@ -47,12 +47,47 @@ var require_zh_CN = __commonJS({
       showSlashHint: "\u5728\u7F16\u8F91\u5668\u8F93\u5165 / \u65F6\u5217\u51FA\u6240\u6709\u52A8\u4F5C",
       notifyOnRun: "\u6267\u884C\u540E\u63D0\u793A",
       notifyOnRunHint: "\u52A8\u4F5C\u6267\u884C\u5B8C\u6210\u540E\u663E\u793A\u7ED3\u679C\u63D0\u793A",
+      openInNewWindow: "\u7126\u70B9\u7A97\u53E3\u5185\u65B0\u5EFA\u7B14\u8BB0\u4E5F\u5F39\u51FA\u65B0\u7A97\u53E3",
+      openInNewWindowHint: "\u5F00\u542F\u540E\uFF0C\u5728\u601D\u6E90\u7A97\u53E3\u5185\u901A\u8FC7\u9762\u677F/\u5FEB\u6377\u952E/\u659C\u6760\u6267\u884C\u65B0\u5EFA\u6587\u6863\u3001\u8BB0\u5F55\u7B49\u52A8\u4F5C\u65F6\uFF0C\u4E0E\u5168\u5C40\u9762\u677F\u4E00\u81F4\uFF1A\u4E0D\u5728\u6807\u7B7E\u680F\u6253\u5F00\uFF0C\u800C\u662F\u5F39\u51FA\u65B0\u7A97\u53E3\u663E\u793A\u6587\u6863\uFF08\u9ED8\u8BA4\u5173\u95ED\uFF0C\u4FDD\u6301\u6807\u7B7E\u9875\u6253\u5F00\uFF09\u3002\u72EC\u7ACB\u7A97\u53E3\u9996\u6B21\u5F39\u51FA\u7EA6\u9700 1\u20132 \u79D2\u52A0\u8F7D\uFF1B\u82E5\u672C\u673A\u6D4F\u89C8\u5668\u7F13\u5B58\u635F\u574F\u5BFC\u81F4\u7A97\u53E3\u957F\u65F6\u95F4\u65E0\u54CD\u5E94\uFF0C\u63D2\u4EF6\u4F1A\u81EA\u52A8\u6E05\u7F13\u5B58\u91CD\u8F7D\u4E00\u6B21\u3002",
+      detachedWindowRecovering: "\u68C0\u6D4B\u5230\u65B0\u7A97\u53E3\u52A0\u8F7D\u8D85\u65F6\uFF0C\u6B63\u5728\u81EA\u52A8\u6E05\u7406\u7F13\u5B58\u5E76\u91CD\u65B0\u52A0\u8F7D\u2026",
+      detachedWindowStillStuck: "\u65B0\u7A97\u53E3\u4ECD\u672A\u80FD\u6B63\u5E38\u52A0\u8F7D\uFF1A\u53EF\u80FD\u662F\u672C\u673A\u7F13\u5B58\u635F\u574F\u3002\u8BF7\u5B8C\u5168\u9000\u51FA\u601D\u6E90\u540E\u5220\u9664 SiYuan-Electron/Cache \u4E0E Code Cache \u76EE\u5F55\u518D\u91CD\u542F\u3002",
       manageHint: "\u65B0\u589E\u3001\u7F16\u8F91\u3001\u6392\u5E8F\u3001\u5BFC\u5165\u5BFC\u51FA\u52A8\u4F5C",
       openManager: "\u6253\u5F00\u52A8\u4F5C\u7BA1\u7406",
       capture: "\u8BB0\u5F55",
       template: "\u65B0\u5EFA\u6587\u6863",
       macro: "\u5B8F",
       multi: "\u9009\u62E9\u52A8\u4F5C",
+      pluginAction: "\u8FD0\u884C\u63D2\u4EF6\u547D\u4EE4",
+      pluginName: "\u63D2\u4EF6\u540D\u79F0",
+      pluginNameHint: "\u76EE\u6807\u63D2\u4EF6 plugin.json \u4E2D\u7684 name\uFF0C\u4F8B\u5982 siyuan-annotation",
+      pluginActionId: "\u52A8\u4F5C ID (actionId)",
+      pluginActionIdHint: "\u8C03\u7528\u76EE\u6807\u63D2\u4EF6\u5B9E\u4F8B\u4E0A\u7684 executeAction(actionId, vars, context)\uFF0C\u4F8B\u5982 open-annotations\u3001annotate-selection\u3001choose-notebook",
+      pluginActionVars: "\u4F20\u7ED9\u52A8\u4F5C\u7684\u53C2\u6570\uFF08\u53EF\u9009\uFF09",
+      pluginActionVarsHint: "\u6BCF\u884C\u4E00\u4E2A key=value\uFF1B\u652F\u6301 {{input:\u63D0\u793A\u8BED}} \u7B49 QuickAdd \u53D8\u91CF\uFF08\u4F1A\u5408\u5E76\u4E00\u6B21\u5F39\u7A97\u8F93\u5165\uFF09\u3002\u7559\u7A7A\u5219\u53EA\u4F20\u7A7A\u5BF9\u8C61\u3002",
+      pluginActionIncomplete: "\u8BF7\u586B\u5199\u76EE\u6807\u63D2\u4EF6\u540D\u79F0\u548C\u52A8\u4F5C ID",
+      pluginNotInstalled: "\u672A\u5B89\u88C5\u6216\u672A\u542F\u7528\u63D2\u4EF6\uFF1A{plugin}",
+      pluginNoExecuteApi: "\u63D2\u4EF6 {plugin} \u672A\u66B4\u9732 executeAction \u63A5\u53E3\uFF0C\u4E14\u672A\u627E\u5230\u5BF9\u5E94\u547D\u4EE4",
+      pluginCommandNotFound: "\u672A\u627E\u5230\u547D\u4EE4\uFF1A{plugin} / {action}\uFF08\u586B langKey \u6216\u5B8C\u6574\u547D\u4EE4 ID\uFF09",
+      pluginCommandDisabled: "\u76EE\u6807\u601D\u6E90\u547D\u4EE4\u5F53\u524D\u5904\u4E8E\u7981\u7528\u72B6\u6001",
+      pluginMode: "\u8C03\u7528\u65B9\u5F0F",
+      pluginModeAuto: "\u81EA\u52A8\uFF08\u4F18\u5148 executeAction\uFF0C\u56DE\u9000\u601D\u6E90\u547D\u4EE4\uFF09",
+      pluginModeApi: "\u4EC5\u8C03\u7528\u63D2\u4EF6\u63A5\u53E3 executeAction",
+      pluginModeCommand: "\u4EC5\u8FD0\u884C\u601D\u6E90\u547D\u4EE4\uFF08plugin.commands\uFF09",
+      pluginActionFailed: "\u63D2\u4EF6 {plugin} \u7684\u52A8\u4F5C {action} \u6267\u884C\u672A\u6210\u529F",
+      pluginActionOk: "\u5DF2\u6267\u884C\u63D2\u4EF6\u52A8\u4F5C",
+      pluginActionError: "\u63D2\u4EF6\u52A8\u4F5C\u6267\u884C\u51FA\u9519\uFF1A{name}",
+      actionRunFailed: "\u52A8\u4F5C\u300C{name}\u300D\u6267\u884C\u672A\u6210\u529F",
+      externalActionsSection: "\u5916\u90E8\u63D2\u4EF6\u63D0\u4F9B\u7684\u52A8\u4F5C",
+      externalTag: "\u6765\u81EA {owner}",
+      externalActionReadOnly: "\u7531\u8D21\u732E\u63D2\u4EF6\u6CE8\u518C/\u6CE8\u9500\uFF0C\u53EA\u8BFB\uFF1B\u91CD\u542F\u6216\u91CD\u8F7D\u540E\u7531\u5BF9\u65B9\u91CD\u65B0\u6CE8\u518C",
+      externalOwnerRequired: "\u6CE8\u518C\u5916\u90E8\u52A8\u4F5C\u9700\u8981\u975E\u7A7A\u7684 ownerId\uFF08\u5EFA\u8BAE\u7528\u63D2\u4EF6\u540D\uFF09",
+      actionDisabledError: "\u52A8\u4F5C\u300C{name}\u300D\u5DF2\u88AB\u7981\u7528\uFF08\u53EF\u7528 force: true \u5F3A\u5236\u6267\u884C\uFF09",
+      actionFailedGeneric: "\u52A8\u4F5C\u6267\u884C\u5931\u8D25\u6216\u5DF2\u53D6\u6D88",
+      externalApiMismatch: "\u5916\u90E8\u52A8\u4F5C\u63A5\u53E3\u7248\u672C\u4E0D\u5339\u914D\uFF1A\u8D21\u732E\u65B9\u4F7F\u7528 v{version}\uFF0C\u5F53\u524D\u652F\u6301 v{supported}",
+      externalActionsArrayRequired: "\u5916\u90E8\u52A8\u4F5C\u5217\u8868\u5FC5\u987B\u662F\u6570\u7EC4",
+      externalActionFieldsRequired: "\u6BCF\u4E2A\u5916\u90E8\u52A8\u4F5C\u5FC5\u987B\u5305\u542B\u975E\u7A7A id \u548C name",
+      externalActionConflict: "\u5916\u90E8\u52A8\u4F5C ID \u51B2\u7A81\uFF1A{id}",
+      externalActionRunnerRequired: "\u5916\u90E8\u52A8\u4F5C {id} \u5FC5\u987B\u63D0\u4F9B run(ctx, action) \u51FD\u6570\u6216 type:'plugin' \u914D\u7F6E",
       ungrouped: "\u672A\u5206\u7EC4",
       enterValues: "\u586B\u5199\u5185\u5BB9",
       enterValuesHint: "\u586B\u5B8C\u540E\u76F4\u63A5\u6309 Enter \u6267\u884C\uFF0CEsc \u53D6\u6D88\u3002",
@@ -344,12 +379,47 @@ var require_en_US = __commonJS({
       showSlashHint: "List QuickAdd actions when you type / in the editor",
       notifyOnRun: "Show action results",
       notifyOnRunHint: "Show a notification when an action finishes",
+      openInNewWindow: "Open new notes in a new window from focused SiYuan too",
+      openInNewWindowHint: "When enabled, running create/capture actions from the panel, hotkeys, or slash menu inside SiYuan opens the resulting document in a separate window (like the global panel) instead of a tab (off by default). Detached windows take ~1\u20132s to load; if a corrupted local browser cache freezes the new window, QuickAdd automatically clears cache and reloads it once.",
+      detachedWindowRecovering: "New window failed to load in time; clearing cache and reloading automatically\u2026",
+      detachedWindowStillStuck: "The new window still failed to load. Your local browser cache may be corrupted: fully quit SiYuan, delete SiYuan-Electron/Cache and Code Cache folders, then restart.",
       manageHint: "Add, edit, reorder, import, and export actions",
       openManager: "Open action manager",
       capture: "Capture",
       template: "Create document",
       macro: "Macro",
       multi: "Choose actions",
+      pluginAction: "Run plugin command",
+      pluginName: "Plugin name",
+      pluginNameHint: "The name field in target plugin's plugin.json, e.g. siyuan-annotation",
+      pluginActionId: "Action ID (actionId)",
+      pluginActionIdHint: "Calls executeAction(actionId, vars, context) on the target plugin instance, e.g. open-annotations, annotate-selection, choose-notebook",
+      pluginActionVars: "Variables passed to action (optional)",
+      pluginActionVarsHint: "One key=value per line; supports QuickAdd variables like {{input:Label}} (asked once per run). Leave blank to pass an empty object.",
+      pluginActionIncomplete: "Please fill in both plugin name and action ID",
+      pluginNotInstalled: "Plugin is not installed or enabled: {plugin}",
+      pluginNoExecuteApi: "Plugin {plugin} does not expose executeAction and no matching command was found",
+      pluginCommandNotFound: "Command not found: {plugin} / {action} (use langKey or full command ID)",
+      pluginCommandDisabled: "The target SiYuan command is currently disabled",
+      pluginMode: "Invocation mode",
+      pluginModeAuto: "Auto (executeAction first, fallback to SiYuan command)",
+      pluginModeApi: "Plugin API only (executeAction)",
+      pluginModeCommand: "SiYuan command only (plugin.commands)",
+      pluginActionFailed: "Plugin {plugin} action {action} did not succeed",
+      pluginActionOk: "Plugin command executed",
+      pluginActionError: "Plugin command failed: {name}",
+      actionRunFailed: 'Action "{name}" did not succeed',
+      externalActionsSection: "Actions provided by other plugins",
+      externalTag: "By {owner}",
+      externalActionReadOnly: "Registered/unregistered by its plugin (read-only); re-registered on reload",
+      externalOwnerRequired: "Registering external actions requires a non-empty ownerId (e.g. plugin name)",
+      actionDisabledError: 'Action "{name}" is disabled (pass force: true to run anyway)',
+      actionFailedGeneric: "Action failed or was cancelled",
+      externalApiMismatch: "External action API version mismatch: contributor uses v{version}, supported v{supported}",
+      externalActionsArrayRequired: "External actions must be an array",
+      externalActionFieldsRequired: "Each external action must have non-empty id and name",
+      externalActionConflict: "External action ID conflict: {id}",
+      externalActionRunnerRequired: "External action {id} must provide a run(ctx, action) function or type:'plugin' config",
       ungrouped: "Ungrouped",
       enterValues: "Enter values",
       enterValuesHint: "Press Enter to run or Esc to cancel.",
@@ -780,6 +850,14 @@ var require_vars = __commonJS({
         return out;
       }
       const nextChain = action.id ? chain.concat(action.id) : chain;
+      if (Array.isArray(action.inputs)) {
+        action.inputs.forEach((item) => {
+          if (!item) return;
+          const key = String(item.key || item.name || item.id || "").trim();
+          if (!key || out.some((entry) => entry.key === key)) return;
+          out.push({ key, label: String(item.label || key).trim() || key });
+        });
+      }
       if (action.type === "capture") {
         collectInputs2(action.capture && action.capture.content, out);
       } else if (action.type === "template") {
@@ -789,6 +867,13 @@ var require_vars = __commonJS({
         if ((tpl.source || "inline") === "inline") {
           collectInputs2(tpl.content, out);
         }
+      } else if (action.type === "plugin") {
+        const vars = action.plugin && action.plugin.vars || {};
+        Object.keys(vars).forEach((key) => {
+          if (typeof vars[key] === "string") {
+            collectInputs2(vars[key], out);
+          }
+        });
       } else if (action.type === "macro") {
         (action.macro && action.macro.steps || []).forEach((step) => {
           const child = resolveStepAction(step, actions);
@@ -1636,12 +1721,21 @@ var require_settings = __commonJS({
         stopOnError: true
       };
     }
+    function defaultActionPlugin() {
+      return {
+        name: "",
+        actionId: "",
+        mode: "auto",
+        vars: {}
+      };
+    }
     function defaultSettings2() {
       return {
         version: 1,
         showTopBar: true,
         showSlash: true,
         notifyOnRun: true,
+        openInNewWindow: false,
         actions: [
           {
             id: "act-capture-demo",
@@ -1676,7 +1770,7 @@ var require_settings = __commonJS({
         hotkey: "",
         enabled: true
       }, raw || {});
-      if (!["capture", "template", "macro", "multi"].includes(action.type)) {
+      if (!["capture", "template", "macro", "multi", "plugin"].includes(action.type)) {
         action.type = "capture";
       }
       if (!action.id) {
@@ -1711,6 +1805,14 @@ var require_settings = __commonJS({
           action.multi.mode = "one";
         }
         action.multi.stopOnError = action.multi.stopOnError !== false;
+      } else if (action.type === "plugin") {
+        const rawPlugin = Object.assign(defaultActionPlugin(), action.plugin || {});
+        action.plugin = {
+          name: String(rawPlugin.name || "").trim(),
+          actionId: String(rawPlugin.actionId || "").trim(),
+          mode: ["auto", "api", "command"].includes(rawPlugin.mode) ? rawPlugin.mode : "auto",
+          vars: rawPlugin.vars && typeof rawPlugin.vars === "object" && !Array.isArray(rawPlugin.vars) ? Object.assign({}, rawPlugin.vars) : {}
+        };
       }
       return action;
     }
@@ -1725,12 +1827,14 @@ var require_settings = __commonJS({
       data.showTopBar = data.showTopBar !== false;
       data.showSlash = data.showSlash !== false;
       data.notifyOnRun = data.notifyOnRun !== false;
+      data.openInNewWindow = data.openInNewWindow === true;
       return data;
     }
     module2.exports = {
       defaultActionCapture,
       defaultActionTemplate,
       defaultActionMulti,
+      defaultActionPlugin,
       defaultSettings: defaultSettings2,
       normalizeAction: normalizeAction2,
       normalizeSettings: normalizeSettings2
@@ -1748,11 +1852,13 @@ var require_actions = __commonJS({
       trimSlashes,
       joinHPath: joinHPath2,
       sanitizeTitle: sanitizeTitle2,
-      toast: toast2
+      toast: toast2,
+      delay
     } = require_utils();
     var {
       defaultActionCapture,
       defaultActionTemplate,
+      defaultActionPlugin,
       normalizeAction: normalizeAction2
     } = require_settings();
     var {
@@ -1799,6 +1905,140 @@ var require_actions = __commonJS({
         console.error("[quickadd] openTab failed", e);
       }
       void ctx;
+    }
+    function openDocumentWindow2(id) {
+      if (!id) {
+        return false;
+      }
+      let beforeIds = null;
+      try {
+        const desktopRequire = typeof window !== "undefined" && window.require;
+        const remote = desktopRequire && desktopRequire("@electron/remote");
+        if (remote && remote.BrowserWindow) {
+          beforeIds = new Set(remote.BrowserWindow.getAllWindows().map((w) => w.id));
+        }
+      } catch (e) {
+        beforeIds = null;
+      }
+      let usedWindow = false;
+      try {
+        const hostOpenWindow = hostRequire().openWindow;
+        if (typeof hostOpenWindow === "function") {
+          hostOpenWindow({ doc: { id } });
+          usedWindow = true;
+        }
+      } catch (e) {
+        console.error("[quickadd] openWindow failed", e);
+      }
+      if (!usedWindow) {
+        console.warn("[quickadd] openWindow unavailable, fallback to openTab");
+        openDocument(id);
+        return false;
+      }
+      if (beforeIds) {
+        watchDetachedWindow(beforeIds, id);
+      }
+      return true;
+    }
+    function watchDetachedWindow(beforeIds, docId) {
+      const desktopRequire = typeof window !== "undefined" && window.require;
+      let remote = null;
+      try {
+        remote = desktopRequire && desktopRequire("@electron/remote");
+      } catch (e) {
+        return;
+      }
+      if (!remote || !remote.BrowserWindow) return;
+      const findNewWindow = () => {
+        try {
+          return remote.BrowserWindow.getAllWindows().find((w) => !beforeIds.has(w.id) && !w.isDestroyed() && /window\.html/i.test(w.webContents.getURL() || ""));
+        } catch (e) {
+          return null;
+        }
+      };
+      let attempts = 0;
+      const pollFind = setInterval(() => {
+        const win = findNewWindow();
+        attempts++;
+        if (!win && attempts < 16) return;
+        clearInterval(pollFind);
+        if (win) {
+          runWindowHealthCheck(win, false, docId);
+        }
+      }, 500);
+    }
+    var WINDOW_PROBE_SCRIPT = "(() => { const el = document.querySelector('.protyle:not(.fn__none) .protyle-wysiwyg') || document.querySelector('.protyle-wysiwyg'); return { hasLoading: !!document.getElementById('loading'), ready: !!(window.siyuan && window.siyuan.isReady), editor: !!document.querySelector('.protyle-wysiwyg'), docId: (el && el.getAttribute('data-node-id')) || '' }; })()";
+    function runWindowHealthCheck(win, isRetry, docId) {
+      setTimeout(async () => {
+        try {
+          if (!win || win.isDestroyed()) return;
+          const wc = win.webContents;
+          if (!wc || wc.isDestroyed()) return;
+          let healthy = false;
+          let finished = false;
+          let probedDocId = "";
+          const timeout = new Promise((resolve) => setTimeout(() => {
+            finished = true;
+            resolve(false);
+          }, 2500));
+          const probe = (async () => {
+            if (!wc || wc.isDestroyed() || finished) return false;
+            try {
+              const state = await wc.executeJavaScript(WINDOW_PROBE_SCRIPT, true);
+              if (state) {
+                healthy = state.editor || state.ready && !state.hasLoading;
+                probedDocId = String(state.docId || "");
+              }
+            } catch (e) {
+              healthy = false;
+            }
+          })();
+          await Promise.race([probe, timeout]);
+          if (win.isDestroyed() || healthy) return;
+          if (docId && probedDocId && probedDocId !== String(docId)) {
+            return;
+          }
+          if (!isRetry) {
+            console.warn("[quickadd] detached window did not become ready in 12s; clearing session cache and reloading");
+            try {
+              if (wc.session && typeof wc.session.clearCache === "function") {
+                await wc.session.clearCache();
+              }
+            } catch (e) {
+            }
+            if (win.isDestroyed() || !wc || wc.isDestroyed()) return;
+            try {
+              wc.reloadIgnoringCache();
+            } catch (e) {
+            }
+            toast2(t2("detachedWindowRecovering"), "info", 6e3);
+            runWindowHealthCheck(win, true, docId);
+          } else {
+            toast2(t2("detachedWindowStillStuck"), "error", 8e3);
+          }
+        } catch (e) {
+        }
+      }, 12e3);
+    }
+    function listAllActions2(app) {
+      const current = app || getApp2();
+      const own = current && current.settings && Array.isArray(current.settings.actions) ? current.settings.actions : [];
+      const external = current && typeof current.getVisibleExternalActions === "function" ? current.getVisibleExternalActions() : [];
+      return own.concat(external.filter((item) => !item._ext || !item._ext.hidden));
+    }
+    function findActionById2(id, options) {
+      const app = getApp2();
+      const own = app && app.settings && Array.isArray(app.settings.actions) ? app.settings.actions : [];
+      const wanted = String(id || "");
+      let found = own.find((item) => item.id === wanted);
+      if (!found && app && app.externalActions instanceof Map) {
+        found = app.externalActions.get(wanted);
+      }
+      const opts = options || {};
+      if (found && opts.enabledOnly && found.enabled === false) {
+        return null;
+      }
+      return found || null;
     }
     function resetExecutionScope(ctx) {
       if (!ctx) {
@@ -2120,12 +2360,24 @@ var require_actions = __commonJS({
       ctx.vars = Object.assign({}, vars, result);
       return true;
     }
-    async function runActionWithContext2(action, ctx, stack) {
-      if (!action || action.enabled === false) {
+    async function runActionWithContext2(action, ctx, stack, options) {
+      if (!action) {
+        return null;
+      }
+      if (action.enabled === false && !(options && options.force === true)) {
         return null;
       }
       if (!stack || !stack.length) {
         resetExecutionScope(ctx);
+      }
+      if (action._ext && typeof action._ext.run === "function") {
+        if (Array.isArray(action.inputs) && action.inputs.length) {
+          const ready = await prepareActionInputs(action, ctx);
+          if (!ready) {
+            throw cancelledActionError();
+          }
+        }
+        return runActionInternal2(action, ctx, stack || []);
       }
       if (action.type === "multi") {
         throw new Error(t2("nestedChooseAction"));
@@ -2209,19 +2461,127 @@ var require_actions = __commonJS({
       if (step.action && typeof step.action === "object") {
         return normalizeAction2(step.action);
       }
-      const id = step.actionId;
-      const source = Array.isArray(actions) ? actions : getApp2() && getApp2().settings && getApp2().settings.actions || [];
-      return source.find((item) => item.id === id) || null;
+      if (Array.isArray(actions)) {
+        return actions.find((item) => item.id === step.actionId) || null;
+      }
+      return findActionById2(step.actionId) || null;
+    }
+    async function runExternalAction(action, ctx) {
+      const ext = action._ext || {};
+      const result = await ext.run(ctx, action);
+      if (result === false) {
+        throw new Error(t2("actionRunFailed", { name: action.name }));
+      }
+      return {
+        docId: result && typeof result === "object" && result.docId || "",
+        message: result && typeof result === "object" && result.message || t2("pluginActionOk")
+      };
+    }
+    function findSiYuanCommand(pluginInstance, actionId) {
+      const commands = Array.isArray(pluginInstance && pluginInstance.commands) ? pluginInstance.commands : [];
+      const wanted = String(actionId || "").trim();
+      const pluginName = String(pluginInstance && pluginInstance.name || "");
+      const fullPrefix = "plugin/" + pluginName + "/";
+      const encPrefix = "plugin/" + encodeURIComponent(pluginName) + "/";
+      return commands.find((cmd) => {
+        if (!cmd) return false;
+        const langKey = String(cmd.langKey || "");
+        return langKey === wanted || fullPrefix + langKey === wanted || encPrefix + encodeURIComponent(langKey) === wanted;
+      }) || null;
+    }
+    async function runSiYuanCommand(command) {
+      if (command.enabled && command.enabled() === false) {
+        const error = new Error(t2("pluginCommandDisabled"));
+        error.disabled = true;
+        throw error;
+      }
+      const result = typeof command.callback === "function" ? command.callback() : typeof command.editorCallback === "function" ? command.editorCallback(getAppActiveEditorOrNull(), null) : void 0;
+      const settled = await Promise.resolve(result);
+      return { ok: settled !== false, raw: settled, viaCommand: true };
+    }
+    function getAppActiveEditorOrNull() {
+      try {
+        const host = hostRequire();
+        return typeof host.getActiveEditor === "function" ? host.getActiveEditor(true) || host.getActiveEditor(false) || null : null;
+      } catch (e) {
+        return null;
+      }
+    }
+    async function executePluginAction2(action, ctx) {
+      const cfg = Object.assign(defaultActionPlugin(), action.plugin || {});
+      if (!cfg.name || !cfg.actionId) {
+        throw new Error(t2("pluginActionIncomplete"));
+      }
+      const mode = ["auto", "api", "command"].includes(cfg.mode) ? cfg.mode : "auto";
+      const host = typeof window !== "undefined" ? window : globalThis;
+      const plugins = host.siyuan && host.siyuan.ws && host.siyuan.ws.app && host.siyuan.ws.app.plugins || [];
+      const target = plugins.find((item) => item && item.name === cfg.name);
+      if (!target) {
+        throw new Error(t2("pluginNotInstalled", { plugin: cfg.name }));
+      }
+      const vars = {};
+      Object.keys(cfg.vars || {}).forEach((key) => {
+        vars[key] = typeof cfg.vars[key] === "string" ? renderVars2(cfg.vars[key], ctx) : cfg.vars[key];
+      });
+      try {
+        let ok;
+        let raw = null;
+        let via = "";
+        if (mode !== "command" && (typeof target.executeAction === "function" || typeof target.executeCommand === "function")) {
+          if (typeof target.executeAction === "function") {
+            raw = await target.executeAction(cfg.actionId, vars, { source: "quickadd", vars });
+            via = "executeAction";
+          } else {
+            raw = await target.executeCommand(cfg.actionId, vars, { source: "quickadd", vars });
+            via = "executeCommand";
+          }
+          ok = raw !== false;
+        } else if (mode === "api") {
+          throw new Error(t2("pluginNoExecuteApi", { plugin: cfg.name }));
+        }
+        if (ok === void 0) {
+          const cmd = findSiYuanCommand(target, cfg.actionId);
+          if (!cmd) {
+            throw new Error(t2("pluginNoExecuteApi", { plugin: cfg.name }) + " / " + t2("pluginCommandNotFound", { plugin: cfg.name, action: cfg.actionId }));
+          }
+          const cmdResult = await runSiYuanCommand(cmd);
+          ok = cmdResult.ok;
+          raw = cmdResult.raw;
+          via = "command";
+        }
+        if (ok === false) {
+          const err = new Error(t2("pluginActionFailed", { plugin: cfg.name, action: cfg.actionId }));
+          err.actionFailed = true;
+          throw err;
+        }
+        return {
+          docId: raw && typeof raw === "object" && raw.docId || "",
+          raw,
+          via,
+          message: raw && typeof raw === "object" && raw.message || t2("pluginActionOk")
+        };
+      } catch (e) {
+        if (e && (e.actionFailed || e.disabled || e.cancelled || e.message && e.message.indexOf(cfg.name) !== -1)) {
+          throw e;
+        }
+        throw new Error(t2("pluginActionError", { name: e && e.message || String(e) }));
+      }
     }
     async function runActionInternal2(action, ctx, stack) {
       if (!action) {
         return null;
+      }
+      if (action._ext && typeof action._ext.run === "function") {
+        return runExternalAction(action, ctx);
       }
       if (action.type === "capture") {
         return executeCapture2(action, ctx);
       }
       if (action.type === "template") {
         return executeTemplate2(action, ctx);
+      }
+      if (action.type === "plugin") {
+        return executePluginAction2(action, ctx);
       }
       if (action.type === "macro") {
         return executeMacro2(action, ctx, stack);
@@ -2231,16 +2591,112 @@ var require_actions = __commonJS({
       }
       return null;
     }
-    async function runAction2(action) {
+    function macroWantsToOpen(action, seen) {
+      if (!action || seen.has(action.id)) {
+        return false;
+      }
+      seen.add(action.id);
+      return (action.macro && action.macro.steps || []).some((step) => {
+        const child = resolveStepAction(step);
+        if (!child || child.type === "multi") {
+          return false;
+        }
+        if (child.type === "macro") {
+          return macroWantsToOpen(child, seen);
+        }
+        return actionWantsToOpen(child);
+      });
+    }
+    function actionWantsToOpen(action) {
+      if (!action) {
+        return false;
+      }
+      if (action._ext) {
+        return true;
+      }
+      if (action.type === "template") {
+        return (action.template || {}).openAfter !== false;
+      }
+      if (action.type === "capture") {
+        const cap = action.capture || {};
+        return cap.openAfter === true && cap.target !== "cursor";
+      }
+      if (action.type === "macro") {
+        return macroWantsToOpen(action, /* @__PURE__ */ new Set());
+      }
+      return false;
+    }
+    async function openDocumentWindowWhenReady(id) {
+      if (!id) {
+        return false;
+      }
+      try {
+        const host = typeof window !== "undefined" ? window : globalThis;
+        for (let i = 0; i < 8; i++) {
+          const dialogs = host.siyuan && Array.isArray(host.siyuan.dialogs) ? host.siyuan.dialogs : [];
+          if (!dialogs.length) {
+            break;
+          }
+          await delay(50);
+        }
+        await delay(220);
+      } catch (e) {
+      }
+      for (let attempt = 0; attempt < 5; attempt++) {
+        try {
+          const info = await postOk("/api/block/getBlockInfo", { id });
+          if (info && info.rootID) {
+            break;
+          }
+        } catch (e) {
+        }
+        await delay(120 * (attempt + 1));
+      }
+      return openDocumentWindow2(id);
+    }
+    async function openActionResultWindow(action, result, ctx) {
+      if (!actionWantsToOpen(action)) {
+        return;
+      }
+      const docId = ctx.firstCreatedId || result && result.docId || "";
+      if (docId) {
+        await openDocumentWindowWhenReady(docId);
+      }
+    }
+    async function runActionWithOpenPreference2(action, presetVars, options) {
+      const app = getApp2();
+      const useWindow = !!(app && app.settings && app.settings.openInNewWindow === true);
+      const ctx = await buildContext2(action);
+      if (presetVars && typeof presetVars === "object") {
+        ctx.vars = Object.assign({}, presetVars);
+      }
+      const runOptions = options && options.force === true ? { force: true } : void 0;
+      if (!useWindow) {
+        const result2 = await runActionWithContext2(action, ctx, [], runOptions);
+        return { result: result2, ctx, useWindow: false };
+      }
+      ctx.suppressOpen = true;
+      const result = await runActionWithContext2(action, ctx, [], runOptions);
+      await openActionResultWindow(action, result, ctx);
+      return { result, ctx, useWindow: true };
+    }
+    async function runAction2(action, report) {
+      const rep = report || {};
+      const mark = (key) => {
+        rep[key] = true;
+      };
       if (!action) {
         return;
       }
+      const app = getApp2();
       if (action.type === "multi") {
         const multi = action.multi || {};
-        const children = (multi.children || []).map((id) => getApp2().settings.actions.find((item) => item.id === id)).filter((item) => item && item.enabled !== false && item.type !== "multi");
+        const children = (multi.children || []).map((id) => findActionById2(id)).filter((item) => item && item.enabled !== false && item.type !== "multi");
         if (!children.length) {
           toast2(t2("emptyChooseAction"), "error");
-          return;
+          mark("failed");
+          mark("toasted");
+          return false;
         }
         try {
           const ctx = await buildContext2(action);
@@ -2254,48 +2710,70 @@ var require_actions = __commonJS({
           });
           const selected = multiple ? picked : picked ? [picked] : [];
           if (!selected || !selected.length) {
-            return;
+            mark("cancelled");
+            return false;
+          }
+          const useWindow = !!(app.settings && app.settings.openInNewWindow === true);
+          if (useWindow) {
+            ctx.suppressOpen = true;
           }
           const outcome = await executeMultiSelection2(selected, ctx, {
             stopOnError: multi.stopOnError !== false
           });
-          getApp2().markRecent(action.id);
+          if (useWindow) {
+            const openerResult = outcome.results.filter((item) => actionWantsToOpen(item.action)).find((item) => item.result && item.result.docId);
+            if (openerResult) {
+              await openDocumentWindowWhenReady(openerResult.result.docId);
+            }
+          }
+          app.markRecent(action.id);
           if (multiple && outcome.errors.length) {
             toast2(t2("actionsRunWithFailures", { count: outcome.results.length, failed: outcome.errors.length }), "error", 6e3);
-          } else if (getApp2().settings.notifyOnRun !== false) {
+            mark("failed");
+            mark("toasted");
+            return false;
+          } else if (app.settings.notifyOnRun !== false) {
             if (multiple) {
               toast2(t2("actionsRun", { count: outcome.results.length }));
             } else if (outcome.lastResult && outcome.lastResult.message) {
               toast2(outcome.lastResult.message);
             }
           }
+          return true;
         } catch (e) {
           if (e && e.cancelled) {
-            return;
+            mark("cancelled");
+            return false;
           }
           console.error("[quickadd] multi action failed", e);
           const prefix = e && e.actionName ? "\u300C" + e.actionName + "\u300D\u6267\u884C\u5931\u8D25\uFF1A" : "";
           toast2(prefix + (e && e.message || String(e)), "error", 6e3);
+          mark("failed");
+          mark("toasted");
+          return false;
         }
-        return;
       }
       try {
-        const ctx = await buildContext2(action);
-        const result = await runActionWithContext2(action, ctx, []);
-        getApp2().markRecent(action.id);
-        if (getApp2().settings.notifyOnRun !== false && result && result.message) {
-          toast2(result.message);
+        const { result } = await runActionWithOpenPreference2(action);
+        if (app && app.settings) {
+          app.markRecent(action.id);
+          if (app.settings.notifyOnRun !== false && result && result.message) {
+            toast2(result.message);
+          }
         }
       } catch (e) {
         if (e && e.cancelled) {
+          mark("cancelled");
           return;
         }
         console.error("[quickadd] run failed", e);
         toast2(e && e.message || String(e), "error", 6e3);
+        mark("failed");
+        mark("toasted");
       }
     }
     function runActionById2(id) {
-      const action = getApp2() && getApp2().settings.actions.find((item) => item.id === id);
+      const action = findActionById2(id);
       if (!action) {
         toast2(t2("missingAction"), "error");
         return;
@@ -2307,7 +2785,7 @@ var require_actions = __commonJS({
       if (!app || !app.settings) {
         return { ok: false, msg: t2("globalPanelNotReady") };
       }
-      const action = app.settings.actions.find((item) => item.id === id && item.enabled !== false);
+      const action = findActionById2(id, { enabledOnly: true });
       if (!action) {
         return { ok: false, msg: t2("missingAction") };
       }
@@ -2335,10 +2813,29 @@ var require_actions = __commonJS({
         return { ok: false, msg: e && e.message || String(e) };
       }
     }
+    async function runActionDetailed2(action, presetVars, options) {
+      const { result, ctx } = await runActionWithOpenPreference2(action, presetVars, options);
+      const docId = ctx.firstCreatedId || result && result.docId || "";
+      const ok = !!(result || docId);
+      return {
+        ok,
+        docId,
+        message: result && result.message || "",
+        result: result || null,
+        actionId: action ? action.id : "",
+        error: ok ? "" : action && action.enabled === false ? t2("actionDisabledError", { name: action.name }) : t2("actionFailedGeneric")
+      };
+    }
     module2.exports = {
       configureActions: configureActions2,
       normalizeTags: normalizeTags2,
       openDocument,
+      openDocumentWindow: openDocumentWindow2,
+      listAllActions: listAllActions2,
+      findActionById: findActionById2,
+      actionWantsToOpen,
+      executePluginAction: executePluginAction2,
+      findSiYuanCommand,
       rememberActionDocument: rememberActionDocument2,
       executeCapture: executeCapture2,
       readWorkspaceFile,
@@ -2356,7 +2853,11 @@ var require_actions = __commonJS({
       runActionInternal: runActionInternal2,
       runAction: runAction2,
       runActionById: runActionById2,
-      runActionByIdForGlobal: runActionByIdForGlobal2
+      runActionByIdForGlobal: runActionByIdForGlobal2,
+      runActionWithOpenPreference: runActionWithOpenPreference2,
+      runActionDetailed: runActionDetailed2,
+      watchDetachedWindow,
+      runWindowHealthCheck
     };
   }
 });
@@ -3060,6 +3561,7 @@ var require_ui = __commonJS({
       defaultActionCapture,
       defaultActionTemplate,
       defaultActionMulti,
+      defaultActionPlugin,
       normalizeAction: normalizeAction2
     } = require_settings();
     var {
@@ -3113,8 +3615,38 @@ var require_ui = __commonJS({
       return `<span class="qa-emoji">${escapeHtml2(icon)}</span>`;
     };
     QuickAddUI2.typeLabel = function(type) {
-      return { capture: t2("capture"), template: t2("template"), macro: t2("macro"), multi: t2("multi") }[type] || type;
+      return { capture: t2("capture"), template: t2("template"), macro: t2("macro"), multi: t2("multi"), plugin: t2("pluginAction") }[type] || type;
     };
+    function listCandidateActions() {
+      const app = getApp2();
+      if (app && typeof app.getVisibleExternalActions === "function") {
+        const own = app.settings && app.settings.actions || [];
+        return own.concat(app.getVisibleExternalActions());
+      }
+      return app && app.settings && app.settings.actions || [];
+    }
+    function serializePluginVars(vars) {
+      return Object.keys(vars || {}).map((key) => key + "=" + String(vars[key] == null ? "" : vars[key])).join("\n");
+    }
+    function parsePluginVars(text) {
+      const vars = {};
+      String(text || "").split(/\r?\n/).forEach((line) => {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith("#")) {
+          return;
+        }
+        const eq = trimmed.indexOf("=");
+        if (eq <= 0) {
+          return;
+        }
+        const key = trimmed.slice(0, eq).trim();
+        const value = trimmed.slice(eq + 1).trim();
+        if (key) {
+          vars[key] = value;
+        }
+      });
+      return vars;
+    }
     QuickAddUI2.groupActions = function(actions) {
       const groups = [];
       const byName = /* @__PURE__ */ new Map();
@@ -3453,7 +3985,9 @@ var require_ui = __commonJS({
       activePanel = state;
       const opts = options || {};
       const multiple = opts.multiple === true;
-      const source = opts.actions || getApp2() && getApp2().settings.actions || [];
+      const app = getApp2();
+      const fallbackActions = app && typeof app.getVisibleExternalActions === "function" ? (app.settings && app.settings.actions || []).concat(app.getVisibleExternalActions()) : app && app.settings && app.settings.actions || [];
+      const source = opts.actions || fallbackActions;
       const actions = source.filter((item) => item.enabled !== false);
       const recent = getApp2() && getApp2().settings.recent || {};
       const ordered = actions.slice().sort((a, b) => {
@@ -3909,6 +4443,16 @@ var require_ui = __commonJS({
         }
         return locHtml + QuickAddUI2.field(t2("title"), inputHtml("template.title", tpl.title, t2("titleExample")) + inlineVarHints("template.title"), t2("titleHint")) + QuickAddUI2.field(t2("asAlias"), inputHtml("template.as", tpl.as || "", t2("asAliasExample")), t2("asAliasHint")) + QuickAddUI2.field(t2("contentSource"), selectHtml("template.source", source, sourceOptions)) + sourceHtml + QuickAddUI2.field(t2("tags"), inputHtml("template.tags", tpl.tags, t2("tagsExample")), t2("tagsHint")) + QuickAddUI2.field(t2("duplicateTitle"), selectHtml("template.onExists", tpl.onExists || "open", existsOptions)) + checkboxHtml("template.openAfter", tpl.openAfter !== false, t2("openAfterCreate"));
       }
+      if (action.type === "plugin") {
+        const cfg = Object.assign(defaultActionPlugin(), action.plugin || {});
+        const installed = (typeof window !== "undefined" && window.siyuan && window.siyuan.ws && window.siyuan.ws.app && window.siyuan.ws.app.plugins || []).map((item) => item && item.name).filter(Boolean);
+        const listOptions = Array.from(new Set(installed)).map((name) => `<option value="${escapeAttr(name)}"></option>`).join("");
+        return QuickAddUI2.field(t2("pluginName"), `<input class="b3-text-field fn__block" data-field="plugin.name" list="qa-plugin-list" value="${escapeAttr(cfg.name)}" placeholder="siyuan-annotation"><datalist id="qa-plugin-list">${listOptions}</datalist>`, t2("pluginNameHint")) + QuickAddUI2.field(t2("pluginMode"), selectHtml("plugin.mode", cfg.mode || "auto", [
+          { value: "auto", label: t2("pluginModeAuto") },
+          { value: "api", label: t2("pluginModeApi") },
+          { value: "command", label: t2("pluginModeCommand") }
+        ])) + QuickAddUI2.field(t2("pluginActionId"), inputHtml("plugin.actionId", cfg.actionId, "open-annotations"), t2("pluginActionIdHint")) + QuickAddUI2.field(t2("pluginActionVars"), textareaHtml("plugin.varsText", serializePluginVars(cfg.vars), "notebook=20260101-xxxx\ncontent={{input:\u6279\u6CE8\u5185\u5BB9}}", 4), t2("pluginActionVarsHint"));
+      }
       if (action.type === "macro") {
         const steps = action.macro && action.macro.steps || [];
         const rows = steps.map((step, index) => {
@@ -3927,7 +4471,7 @@ var require_ui = __commonJS({
     <button class="b3-button b3-button--text qa-step-del" title="${escapeAttr(t2("remove"))}">\u2715</button>
 </div>`;
         }).join("");
-        const candidates = (getApp2() && getApp2().settings && getApp2().settings.actions || []).filter((item) => item.id !== action.id && item.type !== "multi");
+        const candidates = listCandidateActions().filter((item) => item.id !== action.id && item.type !== "multi");
         const addOptions = candidates.map((item) => `<option value="${escapeAttr(item.id)}">${escapeHtml2(item.name)}\uFF08${QuickAddUI2.typeLabel(item.type)}\uFF09</option>`).join("");
         return `<div class="qa-field">
   <div class="qa-field__label">${escapeHtml2(t2("steps"))}</div>
@@ -3943,7 +4487,7 @@ var require_ui = __commonJS({
       if (action.type === "multi") {
         const multi = Object.assign(defaultActionMulti(), action.multi || {});
         const children = multi.children || [];
-        const candidates = (getApp2() && getApp2().settings && getApp2().settings.actions || []).filter((item) => item.id !== action.id && item.type !== "multi");
+        const candidates = listCandidateActions().filter((item) => item.id !== action.id && item.type !== "multi");
         const childRow = (item) => `<label class="qa-check qa-check--row">
   <input type="checkbox" data-child-id="${escapeAttr(item.id)}"${children.includes(item.id) ? " checked" : ""}>
   <span class="qa-step__icon">${QuickAddUI2.icon(item)}</span>
@@ -4006,6 +4550,7 @@ var require_ui = __commonJS({
         rerenderOn('[data-field="template.source"]');
         rerenderOn('[data-field="template.location"]');
         rerenderOn('[data-field="multi.mode"]');
+        rerenderOn('[data-field="plugin.mode"]');
         const pickFolder = body.querySelector(".qa-pick-folder");
         if (pickFolder) {
           pickFolder.addEventListener("click", async () => {
@@ -4095,12 +4640,16 @@ var require_ui = __commonJS({
           draft.multi = draft.multi || defaultActionMulti();
           draft.multi.children = Array.from(childBoxes).filter((box) => box.checked).map((box) => box.getAttribute("data-child-id"));
         }
+        if (draft.plugin) {
+          draft.plugin.vars = parsePluginVars(draft.plugin.varsText !== void 0 ? draft.plugin.varsText : serializePluginVars(draft.plugin.vars));
+          delete draft.plugin.varsText;
+        }
       };
       dialog = QuickAddUI2.dialogShell(opts.title || (isNew ? t2("newAction") : t2("editAction")), `<div class="qa-editor">
   <div class="qa-editor-head">
     <input class="b3-text-field qa-icon-input" data-field="icon" value="${escapeAttr(draft.icon)}" title="${escapeAttr(t2("iconHint"))}">
     <input class="b3-text-field fn__flex-1 qa-name-input" data-field="name" value="${escapeAttr(draft.name)}" placeholder="${escapeAttr(t2("actionName"))}">
-    <select class="b3-select qa-type-select">${["capture", "template", "macro", "multi"].map((type) => `<option value="${type}"${draft.type === type ? " selected" : ""}>${QuickAddUI2.typeLabel(type)}</option>`).join("")}</select>
+    <select class="b3-select qa-type-select">${["capture", "template", "macro", "multi", "plugin"].map((type) => `<option value="${type}"${draft.type === type ? " selected" : ""}>${QuickAddUI2.typeLabel(type)}</option>`).join("")}</select>
   </div>
   <div class="qa-field qa-field--inline">
     <div class="qa-field__label">${escapeHtml2(t2("hotkey"))}</div>
@@ -4181,6 +4730,9 @@ ${isNew ? "" : `<button class="b3-button b3-button--warning qa-delete">${escapeH
         if (draft.type === "multi" && !draft.multi) {
           draft.multi = defaultActionMulti();
         }
+        if (draft.type === "plugin" && !draft.plugin) {
+          draft.plugin = defaultActionPlugin();
+        }
         renderBody();
       });
       dialog.element.querySelector(".qa-save").addEventListener("click", async () => {
@@ -4231,6 +4783,7 @@ ${isNew ? "" : `<button class="b3-button b3-button--warning qa-delete">${escapeH
       let dialog = null;
       const render = () => {
         const actions = getApp2().settings.actions;
+        const external = typeof getApp2().getVisibleExternalActions === "function" ? getApp2().getVisibleExternalActions() : [];
         const rows = actions.map((action, index) => {
           const shortcut = getApp2().actionShortcut(action.id);
           return `<div class="qa-manager-row" data-id="${escapeAttr(action.id)}">
@@ -4246,12 +4799,28 @@ ${isNew ? "" : `<button class="b3-button b3-button--warning qa-delete">${escapeH
   <button class="b3-button b3-button--text qa-remove">${escapeHtml2(t2("delete"))}</button>
 </div>`;
         }).join("");
+        const externalRows = external.map((action) => `<div class="qa-manager-row qa-manager-row--external">
+  <span class="qa-item__type" title="${escapeAttr(t2("externalActionReadOnly"))}">${escapeHtml2(t2("externalTag", { owner: action._ext && action._ext.owner || "" }))}</span>
+  <span class="qa-item__icon">${QuickAddUI2.icon(action)}</span>
+  <span class="qa-manager-name">${escapeHtml2(action.name)}</span>
+  <span class="qa-item__type">${QuickAddUI2.typeLabel(action.type)}</span>
+  <span class="fn__flex-1"></span>
+  <span class="qa-field__hint">${escapeHtml2(t2("externalActionReadOnly"))}</span>
+</div>`).join("");
         dialog.element.querySelector(".qa-manager-list").innerHTML = rows || `<div class="qa-empty">${escapeHtml2(t2("empty"))}</div>`;
+        const extContainer = dialog.element.querySelector(".qa-manager-external");
+        if (extContainer) {
+          extContainer.innerHTML = externalRows ? `<div class="qa-manager-head" style="margin-top:12px"><span class="qa-field__label">${escapeHtml2(t2("externalActionsSection"))}</span></div>${externalRows}` : "";
+        }
         dialog.element.querySelector(".qa-manager-count").textContent = t2("actionCount", { count: actions.length });
         dialog.element.querySelectorAll(".qa-manager-row").forEach((row) => {
           const id = row.getAttribute("data-id");
-          const action = getApp2().settings.actions.find((item) => item.id === id);
-          row.querySelector(".qa-switch").addEventListener("change", async (event) => {
+          const action = id && getApp2().settings.actions.find((item) => item.id === id);
+          const toggle = row.querySelector(".qa-switch");
+          if (!action || !toggle) {
+            return;
+          }
+          toggle.addEventListener("change", async (event) => {
             action.enabled = event.target.checked;
             await getApp2().saveSettings();
           });
@@ -4291,6 +4860,7 @@ ${isNew ? "" : `<button class="b3-button b3-button--warning qa-delete">${escapeH
     <button class="b3-button b3-button--outline qa-new">${escapeHtml2(t2("newAction"))}</button>
   </div>
   <div class="qa-manager-list"></div>
+  <div class="qa-manager-external"></div>
 </div>`, `<button class="b3-button b3-button--outline qa-import">${escapeHtml2(t2("import"))}</button>
 <button class="b3-button b3-button--outline qa-export">${escapeHtml2(t2("export"))}</button>
 <span class="fn__flex-1"></span>
@@ -4813,7 +5383,13 @@ var {
   normalizeTags,
   prepareTemplateFolderChoice,
   resolveTemplateLocation,
-  runActionByIdForGlobal
+  runActionByIdForGlobal,
+  findActionById,
+  listAllActions,
+  executePluginAction,
+  openDocumentWindow,
+  runActionWithOpenPreference,
+  runActionDetailed
 } = require_actions();
 var {
   configureUI,
@@ -4839,7 +5415,7 @@ var App = null;
 var getApp = () => App;
 configureVars({
   resolveStepAction: require_actions().resolveStepAction,
-  getActions: () => App && App.settings && App.settings.actions || []
+  getActions: () => App ? listAllActions(App) : []
 });
 configureContext({ ui: QuickAddUI });
 configureActions({ getApp, ui: QuickAddUI });
@@ -4847,11 +5423,26 @@ configureUI({ getApp });
 var runActionById = require_actions().runActionById;
 var typeBodyHtml = QuickAddUI.typeBodyHtml;
 var { openGlobalPanel, isAppWindowFocused } = require_global_panel();
+function isDetachedDocumentWindow() {
+  try {
+    const loc = globalThis.window && globalThis.window.location;
+    if (!loc) return false;
+    if (typeof loc.pathname === "string" && loc.pathname.endsWith("/window.html")) return true;
+    const doc = globalThis.document;
+    return !!(doc && typeof doc.getElementById === "function" && doc.body && doc.body.classList && doc.body.classList.contains("body--window") && !doc.getElementById("toolbar"));
+  } catch (e) {
+    return false;
+  }
+}
 var QuickAddPlugin = class extends Plugin {
   constructor(options) {
     super(options);
     this.settings = defaultSettings();
     this._commands = /* @__PURE__ */ new Map();
+    this.externalActions = /* @__PURE__ */ new Map();
+    this.externalOwners = /* @__PURE__ */ new Map();
+    this._actionChangeListeners = /* @__PURE__ */ new Set();
+    this.apiVersion = 1;
   }
   async onload() {
     App = this;
@@ -4861,6 +5452,10 @@ var QuickAddPlugin = class extends Plugin {
     this.settings = normalizeSettings(saved);
     if (!saved) {
       await this.saveData(DATA_FILE, this.settings);
+    }
+    if (isDetachedDocumentWindow()) {
+      console.log("[quickadd] loaded in detached window (minimal mode)", this.settings.actions.length, "actions");
+      return;
     }
     this.setupTopBar();
     this.setupSetting();
@@ -4896,6 +5491,9 @@ var QuickAddPlugin = class extends Plugin {
     } catch (e) {
     }
     this.protyleSlash = [];
+    this.externalActions.clear();
+    this.externalOwners.clear();
+    this._actionChangeListeners.clear();
     App = null;
   }
   setupGlobalPanel() {
@@ -4943,7 +5541,7 @@ var QuickAddPlugin = class extends Plugin {
           return;
         }
         const panel = openGlobalPanel(
-          () => this.settings.actions,
+          () => listAllActions(this),
           () => QuickAddUI.openPanel()
         );
         this._globalPanel = panel;
@@ -4999,7 +5597,7 @@ var QuickAddPlugin = class extends Plugin {
     const panelId = Number(message.winId) || 0;
     const requestId = message.requestId;
     try {
-      const action = this.settings.actions.find((item) => item.id === String(message.actionId));
+      const action = findActionById(String(message.actionId));
       if (!action) throw new Error(t("missingAction"));
       const notebooks = await listNotebooks();
       if (!notebooks.length) throw new Error(t("noNotebooks"));
@@ -5041,13 +5639,7 @@ var QuickAddPlugin = class extends Plugin {
       result = { ok: false, msg: e && e.message || String(e) };
     }
     if (result.ok && result.docId) {
-      try {
-        if (typeof siyuan.openWindow === "function") {
-          siyuan.openWindow({ doc: { id: result.docId } });
-        }
-      } catch (e) {
-        console.error("[quickadd] global document window failed", e);
-      }
+      openDocumentWindow(result.docId);
     }
     this.replyGlobalResult(panelId, result);
   }
@@ -5098,8 +5690,8 @@ var QuickAddPlugin = class extends Plugin {
   async saveSettings() {
     this.settings = normalizeSettings(this.settings);
     await this.saveData(DATA_FILE, this.settings);
-    this.refreshSlash();
     this.refreshCommands();
+    this._emitActionsChanged();
   }
   markRecent(id) {
     this.settings.recent = this.settings.recent || {};
@@ -5142,7 +5734,7 @@ var QuickAddPlugin = class extends Plugin {
       const id = action.id;
       command.langText = t("runAction", { name: action.name });
       command.enabled = () => {
-        const current = App && App.settings.actions.find((item) => item.id === id);
+        const current = findActionById(id);
         return !!current && current.enabled !== false;
       };
     });
@@ -5165,7 +5757,7 @@ var QuickAddPlugin = class extends Plugin {
         void QuickAddUI.openPanel();
       }
     };
-    this.protyleSlash = [panelEntry].concat(this.settings.actions.filter((action) => action.enabled !== false).map((action) => ({
+    this.protyleSlash = [panelEntry].concat(listAllActions(this).filter((action) => action.enabled !== false).map((action) => ({
       id: "qa-" + action.id,
       filter: ["qa", "quickadd", action.name],
       html: `<div class="b3-list-item__first">${QuickAddUI.icon(action)}<span class="b3-list-item__text">${escapeHtml(action.name)}</span><span class="b3-list-item__meta">QuickAdd</span></div>`,
@@ -5185,6 +5777,225 @@ var QuickAddPlugin = class extends Plugin {
   actionShortcut(actionId) {
     return this._commands.get(actionId)?.customHotkey || "";
   }
+  /* ------------------------------------------------------------------ */
+  /* 对外开放接口（供其他插件调用 / 注入动作）                              */
+  /* 契约对称批注插件：实例上暴露 executeAction(actionId, options): Promise<boolean> */
+  /* ------------------------------------------------------------------ */
+  getApiVersion() {
+    return this.apiVersion;
+  }
+  /* 列出可被外部调用的动作摘要；默认不含 hidden 动作 */
+  listActions(options) {
+    const opts = options || {};
+    const own = this.settings && Array.isArray(this.settings.actions) ? this.settings.actions : [];
+    const ext = Array.from(this.externalActions.values());
+    return own.concat(ext).filter((action) => opts.includeHidden || !action._ext || !action._ext.hidden).map((action) => ({
+      id: action.id,
+      name: action.name,
+      type: action.type,
+      group: action.group || "",
+      icon: action.icon || "",
+      enabled: action.enabled !== false,
+      external: !!action._ext,
+      owner: action._ext ? action._ext.owner : "",
+      hidden: !!(action._ext && action._ext.hidden)
+    }));
+  }
+  _emitActionsChanged() {
+    this.refreshSlash();
+    this._actionChangeListeners.forEach((fn) => {
+      try {
+        fn(this.listActions({ includeHidden: true }));
+      } catch (e) {
+        console.error("[quickadd] action listener error", e);
+      }
+    });
+  }
+  /* 订阅动作列表变化（自建动作保存、外部动作注入/注销），返回取消订阅函数 */
+  onActionsChanged(callback) {
+    if (typeof callback !== "function") {
+      return () => {
+      };
+    }
+    this._actionChangeListeners.add(callback);
+    return () => {
+      this._actionChangeListeners.delete(callback);
+    };
+  }
+  /* 详细版执行：返回 {ok, cancelled, docId, message, error, actionId, toasted}。
+   * 非多选动作不弹提示（notifyOnRun 开启且非 silent 时仅弹动作自带的成功消息）；
+   * 多选（multi）动作会走面板执行路径（runAction），其选择面板/结果提示由面板流程内部弹出，
+   * 以 toasted 标记本次调用是否已弹过提示，供 executeAction 避免重复提示。适合插件间编程调用。 */
+  async executeActionDetailed(actionId, options) {
+    const opts = options || {};
+    const id = String(actionId || "").trim();
+    const action = findActionById(id);
+    if (!action) {
+      return { ok: false, cancelled: false, docId: "", message: "", error: t("missingAction"), actionId: id, toasted: false };
+    }
+    if (action.enabled === false && !opts.force) {
+      return { ok: false, cancelled: false, docId: "", message: "", error: t("actionDisabledError", { name: action.name }), actionId: id, toasted: false };
+    }
+    try {
+      if (action.type === "multi" && !(action._ext && typeof action._ext.run === "function")) {
+        const report = { cancelled: false, failed: false, toasted: false };
+        const ok = await runAction(action, report) === true;
+        const cancelled = !ok && report.cancelled === true;
+        let error = "";
+        if (!ok) {
+          error = cancelled ? t("canceled") : t("actionFailedGeneric");
+        }
+        return { ok, cancelled, docId: "", message: "", error, actionId: id, toasted: report.toasted === true };
+      }
+      const detail = await runActionDetailed(action, opts.vars, { force: opts.force === true });
+      if (!detail.ok) {
+        return { ok: false, cancelled: false, docId: "", message: "", error: detail.error || t("actionFailedGeneric"), actionId: id, toasted: false };
+      }
+      let toasted = false;
+      if (this.settings.notifyOnRun !== false && !opts.silent && detail.message) {
+        toast(detail.message);
+        toasted = true;
+      }
+      return { ok: true, cancelled: false, docId: detail.docId, message: detail.message, error: "", actionId: id, toasted };
+    } catch (e) {
+      const cancelled = !!(e && e.cancelled);
+      console.error("[quickadd] executeActionDetailed failed", id, e);
+      return {
+        ok: false,
+        cancelled,
+        docId: "",
+        message: "",
+        error: e && e.message || String(e),
+        actionId: id,
+        toasted: false
+      };
+    }
+  }
+  /* 按动作 ID 执行 QuickAdd 动作（含外部注入的 hidden 动作），成功返回 true，取消/失败返回 false */
+  async executeAction(actionId, options) {
+    const opts = options || {};
+    const result = await this.executeActionDetailed(actionId, opts);
+    if (result.ok) {
+      this.markRecent(actionId);
+      return true;
+    }
+    if (!opts.silent && !result.cancelled && !result.toasted) {
+      toast(result.error || t("actionFailedGeneric"), "error", 6e3);
+    }
+    return false;
+  }
+  /* 贡献方注册动作：只存内存、按 owner 隔离；再次注册同一 owner 会整体替换其旧动作（幂等） */
+  registerActions(ownerId, actions, options) {
+    const opts = options || {};
+    const owner = String(ownerId || "").trim();
+    if (!owner) {
+      throw new Error(t("externalOwnerRequired"));
+    }
+    if (opts.apiVersion !== void 0 && opts.apiVersion !== this.apiVersion) {
+      throw new Error(t("externalApiMismatch", { version: opts.apiVersion, supported: this.apiVersion }));
+    }
+    if (!Array.isArray(actions)) {
+      throw new Error(t("externalActionsArrayRequired"));
+    }
+    const prefix = "ext:" + owner + ":";
+    const nextIds = /* @__PURE__ */ new Set();
+    const prepared = [];
+    actions.forEach((raw) => {
+      if (!raw || typeof raw !== "object") {
+        return;
+      }
+      const localId = String(raw.id || "").trim();
+      const name = String(raw.name || "").trim();
+      if (!localId || !name) {
+        throw new Error(t("externalActionFieldsRequired"));
+      }
+      const id = localId.startsWith(prefix) ? localId : prefix + localId;
+      if (nextIds.has(id)) {
+        throw new Error(t("externalActionConflict", { id }));
+      }
+      const existing = findActionById(id);
+      if (existing && !(existing._ext && existing._ext.owner === owner)) {
+        throw new Error(t("externalActionConflict", { id }));
+      }
+      nextIds.add(id);
+      const run = typeof raw.run === "function" ? raw.run : null;
+      if (!run && !(raw.type === "plugin" && raw.plugin)) {
+        throw new Error(t("externalActionRunnerRequired", { id }));
+      }
+      const item = Object.assign({}, raw, {
+        id,
+        name,
+        icon: raw.icon || "\u{1F9E9}",
+        group: raw.group !== void 0 ? String(raw.group) : "",
+        enabled: raw.enabled !== false,
+        hotkey: "",
+        type: raw.type === "plugin" ? "plugin" : "capture"
+      });
+      if (Array.isArray(raw.inputs)) {
+        item.inputs = raw.inputs.map((input) => {
+          if (!input || typeof input !== "object") return null;
+          const key = String(input.key || input.name || "").trim();
+          if (!key) return null;
+          return { key, label: String(input.label || key).trim() || key };
+        }).filter(Boolean);
+      } else {
+        delete item.inputs;
+      }
+      item._ext = {
+        owner,
+        hidden: raw.hidden !== void 0 ? !!raw.hidden : !!opts.hidden,
+        run: run || null,
+        dispose: typeof raw.dispose === "function" ? raw.dispose : null
+      };
+      if (item.type === "plugin" && item.plugin) {
+        item.plugin = Object.assign({}, item.plugin);
+      }
+      prepared.push(item);
+    });
+    this.unregisterActions(owner);
+    prepared.forEach((item) => this.externalActions.set(item.id, item));
+    const batch = new Set(prepared.map((item) => item.id));
+    this.externalOwners.set(owner, batch);
+    this._emitActionsChanged();
+    return () => {
+      if (this.externalOwners.get(owner) === batch) {
+        this.unregisterActions(owner);
+      }
+    };
+  }
+  unregisterActions(ownerId) {
+    const owner = String(ownerId || "").trim();
+    const ids = this.externalOwners.get(owner);
+    let removed = 0;
+    if (ids) {
+      ids.forEach((id) => {
+        const item = this.externalActions.get(id);
+        if (item && item._ext && typeof item._ext.dispose === "function") {
+          try {
+            item._ext.dispose();
+          } catch (e) {
+          }
+        }
+        if (this.externalActions.delete(id)) {
+          removed++;
+        }
+      });
+      this.externalOwners.delete(owner);
+    }
+    if (removed) {
+      this._emitActionsChanged();
+    }
+    return removed;
+  }
+  getVisibleExternalActions() {
+    const out = [];
+    this.externalActions.forEach((item) => {
+      if (!item._ext || !item._ext.hidden) {
+        out.push(item);
+      }
+    });
+    return out;
+  }
   setupSetting() {
     this.setting = new Setting({
       confirmCallback: async () => {
@@ -5192,11 +6003,11 @@ var QuickAddPlugin = class extends Plugin {
         this.syncTopBar();
       }
     });
-    const makeSwitch = (key) => () => {
+    const makeSwitch = (key, defaultTrue = true) => () => {
       const input = document.createElement("input");
       input.type = "checkbox";
       input.className = "b3-switch fn__flex-center";
-      input.checked = this.settings[key] !== false;
+      input.checked = defaultTrue ? this.settings[key] !== false : this.settings[key] === true;
       input.addEventListener("change", () => {
         this.settings[key] = input.checked;
       });
@@ -5218,6 +6029,12 @@ var QuickAddPlugin = class extends Plugin {
       title: t("notifyOnRun"),
       description: t("notifyOnRunHint"),
       createActionElement: makeSwitch("notifyOnRun"),
+      direction: "column"
+    });
+    this.setting.addItem({
+      title: t("openInNewWindow"),
+      description: t("openInNewWindowHint"),
+      createActionElement: makeSwitch("openInNewWindow", false),
       direction: "column"
     });
     this.setting.addItem({
@@ -5276,5 +6093,14 @@ module.exports.__test = {
   prepareTemplateFolderChoice,
   resolveTemplateLocation,
   QuickAddUI,
-  defaultSettings
+  defaultSettings,
+  executePluginAction,
+  listAllActions,
+  findActionById,
+  runActionWithOpenPreference,
+  configureActions,
+  actionWantsToOpen: require_actions().actionWantsToOpen,
+  runActionById: require_actions().runActionById,
+  runWindowHealthCheck: require_actions().runWindowHealthCheck,
+  isDetachedDocumentWindow
 };

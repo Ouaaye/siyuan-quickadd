@@ -45,12 +45,22 @@ function defaultActionMulti() {
     };
 }
 
+function defaultActionPlugin() {
+    return {
+        name: "",
+        actionId: "",
+        mode: "auto",
+        vars: {},
+    };
+}
+
 function defaultSettings() {
     return {
         version: 1,
         showTopBar: true,
         showSlash: true,
         notifyOnRun: true,
+        openInNewWindow: false,
         actions: [
             {
                 id: "act-capture-demo",
@@ -86,7 +96,7 @@ function normalizeAction(raw) {
         hotkey: "",
         enabled: true,
     }, raw || {});
-    if (!["capture", "template", "macro", "multi"].includes(action.type)) {
+    if (!["capture", "template", "macro", "multi", "plugin"].includes(action.type)) {
         action.type = "capture";
     }
     if (!action.id) {
@@ -123,6 +133,16 @@ function normalizeAction(raw) {
             action.multi.mode = "one";
         }
         action.multi.stopOnError = action.multi.stopOnError !== false;
+    } else if (action.type === "plugin") {
+        const rawPlugin = Object.assign(defaultActionPlugin(), action.plugin || {});
+        action.plugin = {
+            name: String(rawPlugin.name || "").trim(),
+            actionId: String(rawPlugin.actionId || "").trim(),
+            mode: ["auto", "api", "command"].includes(rawPlugin.mode) ? rawPlugin.mode : "auto",
+            vars: rawPlugin.vars && typeof rawPlugin.vars === "object" && !Array.isArray(rawPlugin.vars)
+                ? Object.assign({}, rawPlugin.vars)
+                : {},
+        };
     }
     return action;
 }
@@ -138,6 +158,7 @@ function normalizeSettings(raw) {
     data.showTopBar = data.showTopBar !== false;
     data.showSlash = data.showSlash !== false;
     data.notifyOnRun = data.notifyOnRun !== false;
+    data.openInNewWindow = data.openInNewWindow === true;
     return data;
 }
 
@@ -146,6 +167,7 @@ module.exports = {
     defaultActionCapture,
     defaultActionTemplate,
     defaultActionMulti,
+    defaultActionPlugin,
     defaultSettings,
     normalizeAction,
     normalizeSettings,

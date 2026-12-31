@@ -23,6 +23,7 @@ const {
     defaultActionCapture,
     defaultActionTemplate,
     defaultActionMulti,
+    defaultActionPlugin,
     normalizeAction,
 } = require("./settings");
 const {
@@ -83,8 +84,41 @@ QuickAddUI.icon = function(action) {
 };
 
 QuickAddUI.typeLabel = function(type) {
-    return ({capture: t("capture"), template: t("template"), macro: t("macro"), multi: t("multi")})[type] || type;
+    return ({capture: t("capture"), template: t("template"), macro: t("macro"), multi: t("multi"), plugin: t("pluginAction")})[type] || type;
 };
+
+function listCandidateActions() {
+    const app = getApp();
+    if (app && typeof app.getVisibleExternalActions === "function") {
+        const own = (app.settings && app.settings.actions) || [];
+        return own.concat(app.getVisibleExternalActions());
+    }
+    return (app && app.settings && app.settings.actions) || [];
+}
+
+function serializePluginVars(vars) {
+    return Object.keys(vars || {}).map((key) => key + "=" + String(vars[key] == null ? "" : vars[key])).join("\n");
+}
+
+function parsePluginVars(text) {
+    const vars = {};
+    String(text || "").split(/\r?\n/).forEach((line) => {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith("#")) {
+            return;
+        }
+        const eq = trimmed.indexOf("=");
+        if (eq <= 0) {
+            return;
+        }
+        const key = trimmed.slice(0, eq).trim();
+        const value = trimmed.slice(eq + 1).trim();
+        if (key) {
+            vars[key] = value;
+        }
+    });
+    return vars;
+}
 
 /* ------------------------------------------------------------------ */
 /* 选择动作：按动作分组稳定归类                                        */
@@ -442,7 +476,11 @@ QuickAddUI.openPanel = function(options) {
     activePanel = state;
     const opts = options || {};
     const multiple = opts.multiple === true;
-    const source = opts.actions || (getApp() && getApp().settings.actions) || [];
+    const app = getApp();
+    const fallbackActions = (app && typeof app.getVisibleExternalActions === "function")
+        ? ((app.settings && app.settings.actions) || []).concat(app.getVisibleExternalActions())
+        : ((app && app.settings && app.settings.actions) || []);
+    const source = opts.actions || fallbackActions;
         const actions = source.filter((item) => item.enabled !== false);
         const recent = (getApp() && getApp().settings.recent) || {};
         const ordered = actions.slice().sort((a, b) => {
@@ -948,6 +986,22 @@ QuickAddUI.typeBodyHtml = function(draft, notebooks, templateFiles) {
             + QuickAddUI.field(t("duplicateTitle"), selectHtml("template.onExists", tpl.onExists || "open", existsOptions))
             + checkboxHtml("template.openAfter", tpl.openAfter !== false, t("openAfterCreate"));
     }
+    if (action.type === "plugin") {
+        const cfg = Object.assign(defaultActionPlugin(), action.plugin || {});
+        const installed = ((typeof window !== "undefined" && window.siyuan && window.siyuan.ws
+            && window.siyuan.ws.app && window.siyuan.ws.app.plugins) || [])
+            .map((item) => item && item.name).filter(Boolean);
+        const listOptions = Array.from(new Set(installed)).map((name) =>
+            `<option value="${escapeAttr(name)}"></option>`).join("");
+        return QuickAddUI.field(t("pluginName"), `<input class="b3-text-field fn__block" data-field="plugin.name" list="qa-plugin-list" value="${escapeAttr(cfg.name)}" placeholder="siyuan-annotation"><datalist id="qa-plugin-list">${listOptions}</datalist>`, t("pluginNameHint"))
+            + QuickAddUI.field(t("pluginMode"), selectHtml("plugin.mode", cfg.mode || "auto", [
+                {value: "auto", label: t("pluginModeAuto")},
+                {value: "api", label: t("pluginModeApi")},
+                {value: "command", label: t("pluginModeCommand")},
+            ]))
+            + QuickAddUI.field(t("pluginActionId"), inputHtml("plugin.actionId", cfg.actionId, "open-annotations"), t("pluginActionIdHint"))
+            + QuickAddUI.field(t("pluginActionVars"), textareaHtml("plugin.varsText", serializePluginVars(cfg.vars), "notebook=20260101-xxxx\ncontent={{input:批注内容}}", 4), t("pluginActionVarsHint"));
+    }
     if (action.type === "macro") {
         const steps = (action.macro && action.macro.steps) || [];
         const rows = steps.map((step, index) => {
@@ -966,7 +1020,7 @@ QuickAddUI.typeBodyHtml = function(draft, notebooks, templateFiles) {
     <button class="b3-button b3-button--text qa-step-del" title="${escapeAttr(t("remove"))}">✕</button>
 </div>`;
         }).join("");
-        const candidates = ((getApp() && getApp().settings && getApp().settings.actions) || [])
+        const candidates = listCandidateActions()
             .filter((item) => item.id !== action.id && item.type !== "multi");
         const addOptions = candidates.map((item) => `<option value="${escapeAttr(item.id)}">${escapeHtml(item.name)}（${QuickAddUI.typeLabel(item.type)}）</option>`).join("");
         return `<div class="qa-field">
@@ -983,7 +1037,7 @@ QuickAddUI.typeBodyHtml = function(draft, notebooks, templateFiles) {
     if (action.type === "multi") {
         const multi = Object.assign(defaultActionMulti(), action.multi || {});
         const children = multi.children || [];
-        const candidates = ((getApp() && getApp().settings && getApp().settings.actions) || [])
+        const candidates = listCandidateActions()
             .filter((item) => item.id !== action.id && item.type !== "multi");
         const childRow = (item) => `<label class="qa-check qa-check--row">
   <input type="checkbox" data-child-id="${escapeAttr(item.id)}"${children.includes(item.id) ? " checked" : ""}>
@@ -1051,6 +1105,7 @@ QuickAddUI.openEditor = async function(action, options) {
         rerenderOn('[data-field="template.source"]');
         rerenderOn('[data-field="template.location"]');
         rerenderOn('[data-field="multi.mode"]');
+        rerenderOn('[data-field="plugin.mode"]');
         const pickFolder = body.querySelector(".qa-pick-folder");
         if (pickFolder) {
             pickFolder.addEventListener("click", async () => {
@@ -1143,13 +1198,17 @@ QuickAddUI.openEditor = async function(action, options) {
                 .filter((box) => box.checked)
                 .map((box) => box.getAttribute("data-child-id"));
         }
+        if (draft.plugin) {
+            draft.plugin.vars = parsePluginVars(draft.plugin.varsText !== undefined ? draft.plugin.varsText : serializePluginVars(draft.plugin.vars));
+            delete draft.plugin.varsText;
+        }
     };
 
     dialog = QuickAddUI.dialogShell(opts.title || (isNew ? t("newAction") : t("editAction")), `<div class="qa-editor">
   <div class="qa-editor-head">
     <input class="b3-text-field qa-icon-input" data-field="icon" value="${escapeAttr(draft.icon)}" title="${escapeAttr(t("iconHint"))}">
     <input class="b3-text-field fn__flex-1 qa-name-input" data-field="name" value="${escapeAttr(draft.name)}" placeholder="${escapeAttr(t("actionName"))}">
-    <select class="b3-select qa-type-select">${["capture", "template", "macro", "multi"].map((type) => `<option value="${type}"${draft.type === type ? " selected" : ""}>${QuickAddUI.typeLabel(type)}</option>`).join("")}</select>
+    <select class="b3-select qa-type-select">${["capture", "template", "macro", "multi", "plugin"].map((type) => `<option value="${type}"${draft.type === type ? " selected" : ""}>${QuickAddUI.typeLabel(type)}</option>`).join("")}</select>
   </div>
   <div class="qa-field qa-field--inline">
     <div class="qa-field__label">${escapeHtml(t("hotkey"))}</div>
@@ -1235,6 +1294,9 @@ ${isNew ? "" : `<button class="b3-button b3-button--warning qa-delete">${escapeH
         if (draft.type === "multi" && !draft.multi) {
             draft.multi = defaultActionMulti();
         }
+        if (draft.type === "plugin" && !draft.plugin) {
+            draft.plugin = defaultActionPlugin();
+        }
         renderBody();
     });
     dialog.element.querySelector(".qa-save").addEventListener("click", async () => {
@@ -1285,6 +1347,8 @@ QuickAddUI.openManager = function() {
     let dialog = null;
     const render = () => {
         const actions = getApp().settings.actions;
+        const external = typeof getApp().getVisibleExternalActions === "function"
+            ? getApp().getVisibleExternalActions() : [];
         const rows = actions.map((action, index) => {
             const shortcut = getApp().actionShortcut(action.id);
             return `<div class="qa-manager-row" data-id="${escapeAttr(action.id)}">
@@ -1300,12 +1364,30 @@ QuickAddUI.openManager = function() {
   <button class="b3-button b3-button--text qa-remove">${escapeHtml(t("delete"))}</button>
 </div>`;
         }).join("");
+        const externalRows = external.map((action) => `<div class="qa-manager-row qa-manager-row--external">
+  <span class="qa-item__type" title="${escapeAttr(t("externalActionReadOnly"))}">${escapeHtml(t("externalTag", {owner: (action._ext && action._ext.owner) || ""}))}</span>
+  <span class="qa-item__icon">${QuickAddUI.icon(action)}</span>
+  <span class="qa-manager-name">${escapeHtml(action.name)}</span>
+  <span class="qa-item__type">${QuickAddUI.typeLabel(action.type)}</span>
+  <span class="fn__flex-1"></span>
+  <span class="qa-field__hint">${escapeHtml(t("externalActionReadOnly"))}</span>
+</div>`).join("");
         dialog.element.querySelector(".qa-manager-list").innerHTML = rows || `<div class="qa-empty">${escapeHtml(t("empty"))}</div>`;
+        const extContainer = dialog.element.querySelector(".qa-manager-external");
+        if (extContainer) {
+            extContainer.innerHTML = externalRows
+                ? `<div class="qa-manager-head" style="margin-top:12px"><span class="qa-field__label">${escapeHtml(t("externalActionsSection"))}</span></div>${externalRows}`
+                : "";
+        }
         dialog.element.querySelector(".qa-manager-count").textContent = t("actionCount", {count: actions.length});
         dialog.element.querySelectorAll(".qa-manager-row").forEach((row) => {
             const id = row.getAttribute("data-id");
-            const action = getApp().settings.actions.find((item) => item.id === id);
-            row.querySelector(".qa-switch").addEventListener("change", async (event) => {
+            const action = id && getApp().settings.actions.find((item) => item.id === id);
+            const toggle = row.querySelector(".qa-switch");
+            if (!action || !toggle) {
+                return;
+            }
+            toggle.addEventListener("change", async (event) => {
                 action.enabled = event.target.checked;
                 await getApp().saveSettings();
             });
@@ -1345,6 +1427,7 @@ QuickAddUI.openManager = function() {
     <button class="b3-button b3-button--outline qa-new">${escapeHtml(t("newAction"))}</button>
   </div>
   <div class="qa-manager-list"></div>
+  <div class="qa-manager-external"></div>
 </div>`, `<button class="b3-button b3-button--outline qa-import">${escapeHtml(t("import"))}</button>
 <button class="b3-button b3-button--outline qa-export">${escapeHtml(t("export"))}</button>
 <span class="fn__flex-1"></span>

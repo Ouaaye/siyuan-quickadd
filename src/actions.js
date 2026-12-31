@@ -7,10 +7,12 @@ const {
     joinHPath,
     sanitizeTitle,
     toast,
+    delay,
 } = require("./utils");
 const {
     defaultActionCapture,
     defaultActionTemplate,
+    defaultActionPlugin,
     normalizeAction,
 } = require("./settings");
 const {
@@ -61,6 +63,153 @@ function openDocument(id, ctx) {
         console.error("[quickadd] openTab failed", e);
     }
     void ctx;
+}
+
+/* 与全局一致的新窗口打开：非桌面端或缺少 openWindow 时退回 openTab；带新窗口卡死自动恢复守护 */
+function openDocumentWindow(id) {
+    if (!id) {
+        return false;
+    }
+    let beforeIds = null;
+    try {
+        const desktopRequire = typeof window !== "undefined" && window.require;
+        const remote = desktopRequire && desktopRequire("@electron/remote");
+        if (remote && remote.BrowserWindow) {
+            beforeIds = new Set(remote.BrowserWindow.getAllWindows().map((w) => w.id));
+        }
+    } catch (e) {
+        beforeIds = null;
+    }
+    let usedWindow = false;
+    try {
+        const hostOpenWindow = hostRequire().openWindow;
+        if (typeof hostOpenWindow === "function") {
+            hostOpenWindow({doc: {id: id}});
+            usedWindow = true;
+        }
+    } catch (e) {
+        console.error("[quickadd] openWindow failed", e);
+    }
+    if (!usedWindow) {
+        console.warn("[quickadd] openWindow unavailable, fallback to openTab");
+        openDocument(id);
+        return false;
+    }
+    if (beforeIds) {
+        watchDetachedWindow(beforeIds, id);
+    }
+    return true;
+}
+
+/* 守护由 QuickAdd 打开的新窗口：12 秒内编辑器未就绪时，清坏缓存并无缓存重载一次（只处理、可恢复） */
+function watchDetachedWindow(beforeIds, docId) {
+    const desktopRequire = typeof window !== "undefined" && window.require;
+    let remote = null;
+    try {
+        remote = desktopRequire && desktopRequire("@electron/remote");
+    } catch (e) {
+        return;
+    }
+    if (!remote || !remote.BrowserWindow) return;
+    const findNewWindow = () => {
+        try {
+            return remote.BrowserWindow.getAllWindows().find((w) =>
+                !beforeIds.has(w.id) && !w.isDestroyed() && /window\.html/i.test(w.webContents.getURL() || ""));
+        } catch (e) {
+            return null;
+        }
+    };
+    let attempts = 0;
+    const pollFind = setInterval(() => {
+        const win = findNewWindow();
+        attempts++;
+        if (!win && attempts < 16) return; // 最多等 8 秒窗口出现
+        clearInterval(pollFind);
+        if (win) {
+            runWindowHealthCheck(win, false, docId);
+        }
+    }, 500);
+}
+
+/* 探针：读取页面内状态与当前文档根块 ID（读不到时 docId 为空串，不参与误伤判断） */
+const WINDOW_PROBE_SCRIPT = "(() => {" +
+    " const el = document.querySelector('.protyle:not(.fn__none) .protyle-wysiwyg') || document.querySelector('.protyle-wysiwyg');" +
+    " return {" +
+    " hasLoading: !!document.getElementById('loading')," +
+    " ready: !!(window.siyuan && window.siyuan.isReady)," +
+    " editor: !!document.querySelector('.protyle-wysiwyg')," +
+    " docId: (el && el.getAttribute('data-node-id')) || ''" +
+    " }; })()";
+
+function runWindowHealthCheck(win, isRetry, docId) {
+    setTimeout(async () => {
+        try {
+            if (!win || win.isDestroyed()) return;
+            const wc = win.webContents;
+            if (!wc || wc.isDestroyed()) return;
+            // 读取页面内状态；若渲染进程卡死或仍在 loading 遮罩/无文档编辑器，视为异常
+            let healthy = false;
+            let finished = false;
+            let probedDocId = "";
+            const timeout = new Promise((resolve) => setTimeout(() => { finished = true; resolve(false); }, 2500));
+            const probe = (async () => {
+                if (!wc || wc.isDestroyed() || finished) return false;
+                try {
+                    const state = await wc.executeJavaScript(WINDOW_PROBE_SCRIPT, true);
+                    if (state) {
+                        healthy = state.editor || (state.ready && !state.hasLoading);
+                        probedDocId = String(state.docId || "");
+                    }
+                } catch (e) {
+                    healthy = false;
+                }
+            })();
+            await Promise.race([probe, timeout]);
+            if (win.isDestroyed() || healthy) return;
+            // 窗口里显示的已是另一篇文档（并发打开的其他窗口）：不介入，避免清缓存重载误伤
+            if (docId && probedDocId && probedDocId !== String(docId)) {
+                return;
+            }
+            if (!isRetry) {
+                console.warn("[quickadd] detached window did not become ready in 12s; clearing session cache and reloading");
+                try {
+                    if (wc.session && typeof wc.session.clearCache === "function") {
+                        await wc.session.clearCache();
+                    }
+                } catch (e) { /* ignore */ }
+                if (win.isDestroyed() || !wc || wc.isDestroyed()) return;
+                try { wc.reloadIgnoringCache(); } catch (e) { /* ignore */ }
+                toast(t("detachedWindowRecovering"), "info", 6000);
+                runWindowHealthCheck(win, true, docId);
+            } else {
+                toast(t("detachedWindowStillStuck"), "error", 8000);
+            }
+        } catch (e) { /* ignore */ }
+    }, 12000);
+}
+
+function listAllActions(app) {
+    const current = app || getApp();
+    const own = (current && current.settings && Array.isArray(current.settings.actions))
+        ? current.settings.actions : [];
+    const external = current && typeof current.getVisibleExternalActions === "function"
+        ? current.getVisibleExternalActions() : [];
+    return own.concat(external.filter((item) => !item._ext || !item._ext.hidden));
+}
+
+function findActionById(id, options) {
+    const app = getApp();
+    const own = (app && app.settings && Array.isArray(app.settings.actions)) ? app.settings.actions : [];
+    const wanted = String(id || "");
+    let found = own.find((item) => item.id === wanted);
+    if (!found && app && app.externalActions instanceof Map) {
+        found = app.externalActions.get(wanted);
+    }
+    const opts = options || {};
+    if (found && opts.enabledOnly && found.enabled === false) {
+        return null;
+    }
+    return found || null;
 }
 
 /* 顶层单次执行开始时重置本轮作用域记录，避免跨执行残留旧的 planId/reviewId。
@@ -414,13 +563,26 @@ async function prepareActionInputs(action, ctx) {
 /* 宏和“多选执行”都复用这里，确保同一个上下文可以连续传递             */
 /* ------------------------------------------------------------------ */
 
-async function runActionWithContext(action, ctx, stack) {
-    if (!action || action.enabled === false) {
+async function runActionWithContext(action, ctx, stack, options) {
+    if (!action) {
+        return null;
+    }
+    // options.force 仅由外部 API 顶层入口传入（默认 false），用于越过 disabled 拦截；宏/多选子步骤调用点不传
+    if (action.enabled === false && !(options && options.force === true)) {
         return null;
     }
     // stack 为空表示顶层入口；嵌套 executeMacro 传入非空 nextChain，共享同一轮作用域
     if (!stack || !stack.length) {
         resetExecutionScope(ctx);
+    }
+    if (action._ext && typeof action._ext.run === "function") {
+        if (Array.isArray(action.inputs) && action.inputs.length) {
+            const ready = await prepareActionInputs(action, ctx);
+            if (!ready) {
+                throw cancelledActionError();
+            }
+        }
+        return runActionInternal(action, ctx, stack || []);
     }
     if (action.type === "multi") {
         throw new Error(t("nestedChooseAction"));
@@ -513,20 +675,141 @@ function resolveStepAction(step, actions) {
     if (step.action && typeof step.action === "object") {
         return normalizeAction(step.action);
     }
-    const id = step.actionId;
-    const source = Array.isArray(actions) ? actions : ((getApp() && getApp().settings && getApp().settings.actions) || []);
-    return source.find((item) => item.id === id) || null;
+    if (Array.isArray(actions)) {
+        return actions.find((item) => item.id === step.actionId) || null;
+    }
+    return findActionById(step.actionId) || null;
+}
+
+/* 外部插件动作：支持直接执行注入的运行时动作（run 函数），不走普通表单配置 */
+async function runExternalAction(action, ctx) {
+    const ext = action._ext || {};
+    const result = await ext.run(ctx, action);
+    if (result === false) {
+        throw new Error(t("actionRunFailed", {name: action.name}));
+    }
+    return {
+        docId: (result && typeof result === "object" && result.docId) || "",
+        message: (result && typeof result === "object" && result.message) || t("pluginActionOk"),
+    };
+}
+
+/* 按 langKey 或全局 ID 匹配插件用 addCommand 注册的标准思源命令并执行 */
+function findSiYuanCommand(pluginInstance, actionId) {
+    const commands = Array.isArray(pluginInstance && pluginInstance.commands) ? pluginInstance.commands : [];
+    const wanted = String(actionId || "").trim();
+    const pluginName = String(pluginInstance && pluginInstance.name || "");
+    const fullPrefix = "plugin/" + pluginName + "/";
+    const encPrefix = "plugin/" + encodeURIComponent(pluginName) + "/";
+    return commands.find((cmd) => {
+        if (!cmd) return false;
+        const langKey = String(cmd.langKey || "");
+        return langKey === wanted
+            || (fullPrefix + langKey) === wanted
+            || (encPrefix + encodeURIComponent(langKey)) === wanted;
+    }) || null;
+}
+
+async function runSiYuanCommand(command) {
+    if (command.enabled && command.enabled() === false) {
+        const error = new Error(t("pluginCommandDisabled"));
+        error.disabled = true;
+        throw error;
+    }
+    // 与思源命令面板调用行为一致：优先 callback（常规命令回调）；支持 Promise 返回值
+    const result = typeof command.callback === "function"
+        ? command.callback()
+        : (typeof command.editorCallback === "function" ? command.editorCallback(getAppActiveEditorOrNull(), null) : undefined);
+    const settled = await Promise.resolve(result);
+    return {ok: settled !== false, raw: settled, viaCommand: true};
+}
+
+function getAppActiveEditorOrNull() {
+    try {
+        const host = hostRequire();
+        return typeof host.getActiveEditor === "function" ? (host.getActiveEditor(true) || host.getActiveEditor(false) || null) : null;
+    } catch (e) {
+        return null;
+    }
+}
+
+async function executePluginAction(action, ctx) {
+    const cfg = Object.assign(defaultActionPlugin(), action.plugin || {});
+    if (!cfg.name || !cfg.actionId) {
+        throw new Error(t("pluginActionIncomplete"));
+    }
+    const mode = ["auto", "api", "command"].includes(cfg.mode) ? cfg.mode : "auto";
+    const host = typeof window !== "undefined" ? window : globalThis;
+    const plugins = (host.siyuan && host.siyuan.ws && host.siyuan.ws.app && host.siyuan.ws.app.plugins) || [];
+    const target = plugins.find((item) => item && item.name === cfg.name);
+    if (!target) {
+        throw new Error(t("pluginNotInstalled", {plugin: cfg.name}));
+    }
+    const vars = {};
+    Object.keys(cfg.vars || {}).forEach((key) => {
+        vars[key] = typeof cfg.vars[key] === "string" ? renderVars(cfg.vars[key], ctx) : cfg.vars[key];
+    });
+    try {
+        let ok;
+        let raw = null;
+        let via = "";
+        if (mode !== "command" && (typeof target.executeAction === "function" || typeof target.executeCommand === "function")) {
+            if (typeof target.executeAction === "function") {
+                raw = await target.executeAction(cfg.actionId, vars, {source: "quickadd", vars});
+                via = "executeAction";
+            } else {
+                raw = await target.executeCommand(cfg.actionId, vars, {source: "quickadd", vars});
+                via = "executeCommand";
+            }
+            ok = raw !== false;
+        } else if (mode === "api") {
+            throw new Error(t("pluginNoExecuteApi", {plugin: cfg.name}));
+        }
+        if (ok === undefined) {
+            // 回退到思源标准命令：按 langKey 查找 plugin.commands 并执行 callback
+            const cmd = findSiYuanCommand(target, cfg.actionId);
+            if (!cmd) {
+                throw new Error(t("pluginNoExecuteApi", {plugin: cfg.name}) + " / " + t("pluginCommandNotFound", {plugin: cfg.name, action: cfg.actionId}));
+            }
+            const cmdResult = await runSiYuanCommand(cmd);
+            ok = cmdResult.ok;
+            raw = cmdResult.raw;
+            via = "command";
+        }
+        if (ok === false) {
+            const err = new Error(t("pluginActionFailed", {plugin: cfg.name, action: cfg.actionId}));
+            err.actionFailed = true;
+            throw err;
+        }
+        return {
+            docId: (raw && typeof raw === "object" && raw.docId) || "",
+            raw: raw,
+            via: via,
+            message: (raw && typeof raw === "object" && raw.message) || t("pluginActionOk"),
+        };
+    } catch (e) {
+        if (e && (e.actionFailed || e.disabled || e.cancelled || (e.message && e.message.indexOf(cfg.name) !== -1))) {
+            throw e;
+        }
+        throw new Error(t("pluginActionError", {name: (e && e.message) || String(e)}));
+    }
 }
 
 async function runActionInternal(action, ctx, stack) {
     if (!action) {
         return null;
     }
+    if (action._ext && typeof action._ext.run === "function") {
+        return runExternalAction(action, ctx);
+    }
     if (action.type === "capture") {
         return executeCapture(action, ctx);
     }
     if (action.type === "template") {
         return executeTemplate(action, ctx);
+    }
+    if (action.type === "plugin") {
+        return executePluginAction(action, ctx);
     }
 
     if (action.type === "macro") {
@@ -538,18 +821,122 @@ async function runActionInternal(action, ctx, stack) {
     return null;
 }
 
-async function runAction(action) {
+function macroWantsToOpen(action, seen) {
+    if (!action || seen.has(action.id)) {
+        return false;
+    }
+    seen.add(action.id);
+    return ((action.macro && action.macro.steps) || []).some((step) => {
+        const child = resolveStepAction(step);
+        if (!child || child.type === "multi") {
+            return false;
+        }
+        if (child.type === "macro") {
+            return macroWantsToOpen(child, seen);
+        }
+        return actionWantsToOpen(child);
+    });
+}
+
+/* 判断动作原本是否会在面板执行时打开文档：开关只把 openTab 换成 openWindow，绝不把 openAfter:false 变成打开 */
+function actionWantsToOpen(action) {
+    if (!action) {
+        return false;
+    }
+    if (action._ext) {
+        return true; // 外部 run 返回了 docId 才表示产生了目标文档
+    }
+    if (action.type === "template") {
+        return (action.template || {}).openAfter !== false;
+    }
+    if (action.type === "capture") {
+        const cap = action.capture || {};
+        return cap.openAfter === true && cap.target !== "cursor";
+    }
+    if (action.type === "macro") {
+        return macroWantsToOpen(action, new Set());
+    }
+    return false;
+}
+
+async function openDocumentWindowWhenReady(id) {
+    if (!id) {
+        return false;
+    }
+    // 等思源 Dialog.destroy 的延迟清理与焦点恢复（约 200ms）完成，避免新窗口和主窗口抢焦点
+    try {
+        const host = typeof window !== "undefined" ? window : globalThis;
+        for (let i = 0; i < 8; i++) {
+            const dialogs = (host.siyuan && Array.isArray(host.siyuan.dialogs)) ? host.siyuan.dialogs : [];
+            if (!dialogs.length) {
+                break;
+            }
+            await delay(50);
+        }
+        await delay(220);
+    } catch (e) { /* ignore */ }
+    // 确认内核能查到该文档块信息再让新窗口加载，避免刚建完立即 openWindow 读到未就绪元数据
+    for (let attempt = 0; attempt < 5; attempt++) {
+        try {
+            const info = await postOk("/api/block/getBlockInfo", {id});
+            if (info && info.rootID) {
+                break;
+            }
+        } catch (e) { /* retry */ }
+        await delay(120 * (attempt + 1));
+    }
+    return openDocumentWindow(id);
+}
+
+async function openActionResultWindow(action, result, ctx) {
+    if (!actionWantsToOpen(action)) {
+        return;
+    }
+    const docId = ctx.firstCreatedId || (result && result.docId) || "";
+    if (docId) {
+        await openDocumentWindowWhenReady(docId);
+    }
+}
+
+async function runActionWithOpenPreference(action, presetVars, options) {
+    const app = getApp();
+    const useWindow = !!(app && app.settings && app.settings.openInNewWindow === true);
+    const ctx = await buildContext(action);
+    if (presetVars && typeof presetVars === "object") {
+        ctx.vars = Object.assign({}, presetVars);
+    }
+    const runOptions = options && options.force === true ? {force: true} : undefined;
+    if (!useWindow) {
+        const result = await runActionWithContext(action, ctx, [], runOptions);
+        return {result, ctx, useWindow: false};
+    }
+    ctx.suppressOpen = true;
+    const result = await runActionWithContext(action, ctx, [], runOptions);
+    await openActionResultWindow(action, result, ctx);
+    return {result, ctx, useWindow: true};
+}
+
+/* report（可选）用于向调用方如实回报结果：{cancelled, failed, toasted}
+ * cancelled: 用户在面板/输入中途取消；failed: 执行失败；toasted: 内部是否已弹过提示 toast */
+async function runAction(action, report) {
+    const rep = report || {};
+    const mark = (key) => {
+        rep[key] = true;
+    };
     if (!action) {
         return;
     }
+    const app = getApp();
     if (action.type === "multi") {
         const multi = action.multi || {};
         const children = (multi.children || [])
-            .map((id) => getApp().settings.actions.find((item) => item.id === id))
+            .map((id) => findActionById(id))
             .filter((item) => item && item.enabled !== false && item.type !== "multi");
         if (!children.length) {
             toast(t("emptyChooseAction"), "error");
-            return;
+            mark("failed");
+            mark("toasted");
+            return false;
         }
         try {
             const ctx = await buildContext(action);
@@ -563,49 +950,74 @@ async function runAction(action) {
             });
             const selected = multiple ? picked : (picked ? [picked] : []);
             if (!selected || !selected.length) {
-                return;
+                mark("cancelled");
+                return false;
+            }
+            const useWindow = !!(app.settings && app.settings.openInNewWindow === true);
+            if (useWindow) {
+                ctx.suppressOpen = true;
             }
             const outcome = await executeMultiSelection(selected, ctx, {
                 stopOnError: multi.stopOnError !== false,
             });
-            getApp().markRecent(action.id);
+            if (useWindow) {
+                // 在“想打开”的子动作里找第一个产生了 docId 的结果，避免末尾插件命令无 docId 导致窗口丢失
+                const openerResult = outcome.results
+                    .filter((item) => actionWantsToOpen(item.action))
+                    .find((item) => item.result && item.result.docId);
+                if (openerResult) {
+                    await openDocumentWindowWhenReady(openerResult.result.docId);
+                }
+            }
+            app.markRecent(action.id);
             if (multiple && outcome.errors.length) {
                 toast(t("actionsRunWithFailures", {count: outcome.results.length, failed: outcome.errors.length}), "error", 6000);
-            } else if (getApp().settings.notifyOnRun !== false) {
+                mark("failed");
+                mark("toasted");
+                return false;
+            } else if (app.settings.notifyOnRun !== false) {
                 if (multiple) {
                     toast(t("actionsRun", {count: outcome.results.length}));
                 } else if (outcome.lastResult && outcome.lastResult.message) {
                     toast(outcome.lastResult.message);
                 }
             }
+            return true;
         } catch (e) {
             if (e && e.cancelled) {
-                return;
+                mark("cancelled");
+                return false;
             }
             console.error("[quickadd] multi action failed", e);
             const prefix = e && e.actionName ? "「" + e.actionName + "」执行失败：" : "";
             toast(prefix + ((e && e.message) || String(e)), "error", 6000);
+            mark("failed");
+            mark("toasted");
+            return false;
         }
-        return;
     }
     try {
-        const ctx = await buildContext(action);
-        const result = await runActionWithContext(action, ctx, []);
-        getApp().markRecent(action.id);
-        if (getApp().settings.notifyOnRun !== false && result && result.message) {
-            toast(result.message);
+        const {result} = await runActionWithOpenPreference(action);
+        if (app && app.settings) {
+            app.markRecent(action.id);
+            if (app.settings.notifyOnRun !== false && result && result.message) {
+                toast(result.message);
+            }
         }
     } catch (e) {
         if (e && e.cancelled) {
+            mark("cancelled");
             return;
         }
         console.error("[quickadd] run failed", e);
         toast((e && e.message) || String(e), "error", 6000);
+        mark("failed");
+        mark("toasted");
     }
 }
 
 function runActionById(id) {
-    const action = getApp() && getApp().settings.actions.find((item) => item.id === id);
+    const action = findActionById(id);
     if (!action) {
         toast(t("missingAction"), "error");
         return;
@@ -618,7 +1030,7 @@ async function runActionByIdForGlobal(id, presetVars, locationChoice) {
     if (!app || !app.settings) {
         return {ok: false, msg: t("globalPanelNotReady")};
     }
-    const action = app.settings.actions.find((item) => item.id === id && item.enabled !== false);
+    const action = findActionById(id, {enabledOnly: true});
     if (!action) {
         return {ok: false, msg: t("missingAction")};
     }
@@ -647,12 +1059,34 @@ async function runActionByIdForGlobal(id, presetVars, locationChoice) {
     }
 }
 
+/* 供外部 API 使用：直接执行非 multi 动作并返回完整执行结果（不弹 toast、不标 recent）
+ * options.force=true 时允许执行 enabled:false 的动作（仅顶层一次，不传递给宏/多选子步骤） */
+async function runActionDetailed(action, presetVars, options) {
+    const {result, ctx} = await runActionWithOpenPreference(action, presetVars, options);
+    const docId = ctx.firstCreatedId || (result && result.docId) || "";
+    const ok = !!(result || docId);
+    return {
+        ok,
+        docId,
+        message: (result && result.message) || "",
+        result: result || null,
+        actionId: action ? action.id : "",
+        error: ok ? "" : (action && action.enabled === false ? t("actionDisabledError", {name: action.name}) : t("actionFailedGeneric")),
+    };
+}
+
 /* ------------------------------------------------------------------ */
 
 module.exports = {
     configureActions,
     normalizeTags,
     openDocument,
+    openDocumentWindow,
+    listAllActions,
+    findActionById,
+    actionWantsToOpen,
+    executePluginAction,
+    findSiYuanCommand,
     rememberActionDocument,
     executeCapture,
     readWorkspaceFile,
@@ -671,4 +1105,8 @@ module.exports = {
     runAction,
     runActionById,
     runActionByIdForGlobal,
+    runActionWithOpenPreference,
+    runActionDetailed,
+    watchDetachedWindow,
+    runWindowHealthCheck,
 };
